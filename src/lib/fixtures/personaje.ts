@@ -6,6 +6,7 @@ export const personajeDeMuestra: Personaje = {
   atributos: { cuerpo: 5, mente: 4, alma: 5 },
   tags: [
     'faccion/fuerzas_armadas',
+    'subfaccion/ejercito_regular',
     'rango/sargento',
     'especialidad/combate/lider',
     'ascendencia/latina',
@@ -29,5 +30,6 @@ export const casillaDeMuestra: Casilla = {
   id: 'fuerzas_armadas-1',
   faccion: 'fuerzas_armadas',
   numero: 1,
+  subfaccion: 'ejercito_regular',
   puesto: { orden: 1, nombre: 'Sargento', rango: 'sargento', especialidad: 'especialidad/combate/lider' },
 };

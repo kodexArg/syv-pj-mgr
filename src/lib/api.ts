@@ -43,6 +43,7 @@ export interface Puesto {
   nombre: string;
   rango: string;
   especialidad: string | null;
+  subfaccion?: string;
   vestidura?: Vestidura;
   variantes?: Variante[];
 }
@@ -51,6 +52,7 @@ export interface Escuadra {
   slug: string;
   title: string;
   faccion: string;
+  subfaccion?: string;
   vestidura_base?: Vestidura;
   puestos: Puesto[];
 }
