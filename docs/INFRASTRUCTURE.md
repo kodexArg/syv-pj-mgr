@@ -22,7 +22,7 @@
 ## Acceso
 
 - Aplicación de Access `syv-pj-api` en `kodexarg.cloudflareaccess.com`, con destinos `syv-pj-api.kodexarg.com` y `syv-pj-mgr.kodexarg.com`.
-- Política: solo el correo autorizado, con login de Google.
+- Política única `Only gcavedal@gmail.com`: solo ese correo, con login de Google. Es una regla permanente del proyecto, no un estado provisorio.
 - `workers_dev` y `preview_urls` en `false`: no hay hostname fuera de Access.
 
 ## Dominio
