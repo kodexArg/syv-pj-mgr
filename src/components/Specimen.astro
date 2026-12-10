@@ -1,0 +1,42 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  description?: string;
+  file?: string;
+  layout?: 'row' | 'stack' | 'grid';
+  flush?: boolean;
+  class?: string;
+}
+
+const { id, title, description, file, layout = 'row', flush = false, class: className } = Astro.props;
+
+const stages = {
+  padded: 'p-6 md:p-8',
+  flush: 'overflow-hidden',
+};
+
+const layouts = {
+  row: 'flex flex-wrap items-center gap-4',
+  stack: 'space-y-6',
+  grid: 'grid gap-6 md:grid-cols-2',
+};
+---
+
+<div id={id} class:list={['scroll-mt-20 flex flex-col gap-4', className]}>
+  <div class="flex flex-col gap-1.5">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h3 class="text-base font-medium tracking-tight text-ink">
+        <a href={`#${id}`} class="group inline-flex items-baseline gap-2 rounded-xs">
+          {title}
+          <span aria-hidden="true" class="font-mono text-sm text-subtle opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">#</span>
+        </a>
+      </h3>
+      {file && <code class="font-mono text-xs text-subtle">{file}</code>}
+    </div>
+    {description && <p class="max-w-2xl text-sm leading-relaxed text-muted">{description}</p>}
+  </div>
+  <div class:list={['min-w-0 rounded-lg border border-line bg-canvas', stages[flush ? 'flush' : 'padded'], layouts[layout]]}>
+    <slot />
+  </div>
+</div>

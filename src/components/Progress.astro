@@ -1,0 +1,40 @@
+---
+interface Props {
+  value: number;
+  max?: number;
+  label: string;
+  showValue?: boolean;
+  tone?: 'ink' | 'accent' | 'success' | 'warning' | 'danger';
+  class?: string;
+}
+
+const { value, max = 100, label, showValue = false, tone = 'ink', class: className } = Astro.props;
+
+const fills = {
+  ink: 'bg-ink',
+  accent: 'bg-accent',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  danger: 'bg-danger',
+};
+
+const clamped = Math.min(Math.max(value, 0), max);
+const percent = max > 0 ? Math.round((clamped / max) * 100) : 0;
+---
+
+<div class:list={['flex w-full flex-col gap-2', className]}>
+  <div class="flex items-baseline justify-between gap-3 text-sm">
+    <span class="text-muted">{label}</span>
+    {showValue && <span aria-hidden="true" class="font-mono text-xs tabular-nums text-ink">{percent}%</span>}
+  </div>
+  <div
+    role="progressbar"
+    aria-label={label}
+    aria-valuenow={clamped}
+    aria-valuemin={0}
+    aria-valuemax={max}
+    class="h-1.5 w-full overflow-hidden rounded-sm bg-raised"
+  >
+    <div class:list={['h-full rounded-sm', fills[tone]]} style={`width: ${percent}%`}></div>
+  </div>
+</div>

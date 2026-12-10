@@ -1,0 +1,30 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import LinkGrid from '../../components/LinkGrid.astro';
+import PageIntro from '../../components/PageIntro.astro';
+---
+
+<AppLayout title="Cadena de Mando" seccion="cadena-de-mando">
+  <PageIntro
+    eyebrow="Juego"
+    title="Cadena de Mando"
+    description="Solo los dos ejércitos del juego: la Confederación y el Ejército Rojo. Todo nace al azar y después se ajusta."
+  />
+  <LinkGrid
+    label="Herramientas"
+    items={[
+      {
+        eyebrow: '32 puestos',
+        title: 'Creador de ejército',
+        description: 'Completá las dos escuadras de 16 puestos, re-sorteá a quien quieras y mandalo a editar.',
+        href: '/cadena-de-mando/ejercito',
+      },
+      {
+        eyebrow: '1 personaje',
+        title: 'Creador de personaje',
+        description: 'Sorteá un soldado de cualquiera de los dos ejércitos y fijá los aspectos que te gusten.',
+        href: '/cadena-de-mando/personaje',
+      },
+    ]}
+  />
+</AppLayout>

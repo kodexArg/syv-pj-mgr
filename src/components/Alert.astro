@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  tone?: 'info' | 'success' | 'warning' | 'danger';
+  role?: 'status' | 'alert' | 'note';
+  class?: string;
+}
+
+const { title, tone = 'info', role = 'note', class: className } = Astro.props;
+
+const tones = {
+  info: { box: 'border-info/30 bg-info/10', icon: 'text-info', name: 'info' },
+  success: { box: 'border-success/30 bg-success/10', icon: 'text-success', name: 'check-circle' },
+  warning: { box: 'border-warning/30 bg-warning/10', icon: 'text-warning', name: 'alert-triangle' },
+  danger: { box: 'border-danger/30 bg-danger/10', icon: 'text-danger', name: 'alert-circle' },
+} as const;
+
+const current = tones[tone];
+---
+
+<div
+  role={role}
+  class:list={['flex gap-3 rounded-lg border p-4 text-sm', current.box, className]}
+>
+  <Icon name={current.name} size={18} class:list={['mt-0.5', current.icon]} />
+  <div class="flex min-w-0 flex-col gap-1">
+    {title && <p class="font-medium text-ink">{title}</p>}
+    <div class="leading-relaxed text-muted"><slot /></div>
+  </div>
+</div>

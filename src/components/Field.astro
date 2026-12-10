@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  optionalLabel?: string;
+  requiredLabel?: string;
+  labelHidden?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  label,
+  hint,
+  error,
+  required = false,
+  optionalLabel,
+  requiredLabel = 'obligatorio',
+  labelHidden = false,
+  class: className,
+} = Astro.props;
+---
+
+<div class:list={['flex flex-col gap-1.5', className]}>
+  <label for={id} class:list={[labelHidden ? 'sr-only' : 'text-sm font-medium text-ink']}>
+    {label}
+    {required && <span aria-hidden="true" class="ml-0.5 text-muted">*</span>}
+    {required && <span class="sr-only">({requiredLabel})</span>}
+    {!required && optionalLabel && <span class="ml-1 font-normal text-muted">({optionalLabel})</span>}
+  </label>
+  <slot />
+  {hint && <p id={`${id}-hint`} class="text-xs leading-relaxed text-muted">{hint}</p>}
+  {
+    error && (
+      <p id={`${id}-error`} class="flex items-start gap-1.5 text-xs leading-relaxed text-danger">
+        <Icon name="alert-circle" size={14} class="mt-0.5 shrink-0" />
+        <span>{error}</span>
+      </p>
+    )
+  }
+</div>

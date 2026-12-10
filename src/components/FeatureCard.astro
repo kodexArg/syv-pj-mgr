@@ -1,0 +1,19 @@
+---
+import Heading from './Heading.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  marker?: string;
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+}
+
+const { title, description, marker, headingLevel = 3, class: className } = Astro.props;
+---
+
+<article class:list={['flex flex-col gap-3 p-6', className]}>
+  {marker && <span class="font-mono text-xs text-subtle">{marker}</span>}
+  <Heading text={title} level={headingLevel} size={5} />
+  <p class="text-sm leading-relaxed text-muted text-pretty">{description}</p>
+</article>

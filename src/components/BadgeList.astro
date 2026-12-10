@@ -1,0 +1,22 @@
+---
+interface Item {
+  label: string;
+  detail?: string;
+}
+
+interface Props {
+  items: Item[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class:list={['flex flex-wrap gap-2', className]}>
+  {items.map((item) => (
+    <li class="inline-flex h-8 items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm">
+      <span class="font-medium text-ink">{item.label}</span>
+      {item.detail && <span class="font-mono text-xs text-muted">{item.detail}</span>}
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,17 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import CharacterCreator from '../../components/CharacterCreator.svelte';
+import PageIntro from '../../components/PageIntro.astro';
+import Workspace from '../../components/Workspace.astro';
+---
+
+<AppLayout title="Creador de personaje" seccion="personaje">
+  <PageIntro
+    eyebrow="Cadena de Mando"
+    title="Creador de personaje"
+    description="Primero todo al azar. Después fijá aspecto por aspecto y volvé a sortear lo que queda libre."
+  />
+  <Workspace>
+    <CharacterCreator client:only="svelte" volverHref="/cadena-de-mando/ejercito" />
+  </Workspace>
+</AppLayout>

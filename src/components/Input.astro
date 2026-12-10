@@ -1,0 +1,100 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Field from './Field.astro';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'size' | 'type'> {
+  id: string;
+  name?: string;
+  label: string;
+  type?: 'text' | 'email' | 'password' | 'search' | 'url' | 'tel' | 'number' | 'date';
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  readonly?: boolean;
+  autocomplete?: string;
+  optionalLabel?: string;
+  labelHidden?: boolean;
+  size?: 'sm' | 'md';
+  class?: string;
+}
+
+const {
+  id,
+  name = id,
+  label,
+  type = 'text',
+  value,
+  placeholder,
+  hint,
+  error,
+  required = false,
+  disabled = false,
+  readonly = false,
+  autocomplete,
+  optionalLabel,
+  labelHidden = false,
+  size = 'md',
+  class: className,
+  'aria-describedby': extraDescribedBy,
+  ...rest
+} = Astro.props;
+
+const describedBy =
+  [extraDescribedBy, hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+
+const hasLeading = Astro.slots.has('leading');
+const hasTrailing = Astro.slots.has('trailing');
+
+const sizes = {
+  sm: 'h-8',
+  md: 'h-10',
+};
+
+const states = {
+  default: 'border-line-strong hover:border-muted disabled:hover:border-line-strong',
+  error: 'border-danger',
+};
+---
+
+<Field {id} {label} {hint} {error} {required} {optionalLabel} {labelHidden} class={className}>
+  <div class="relative">
+    {
+      hasLeading && (
+        <span class="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center text-subtle">
+          <slot name="leading" />
+        </span>
+      )
+    }
+    <input
+      {...rest}
+      {id}
+      {name}
+      {type}
+      {value}
+      {placeholder}
+      {autocomplete}
+      required={required}
+      disabled={disabled}
+      readonly={readonly}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={describedBy}
+      class:list={[
+        'block w-full rounded-md border bg-surface px-3 text-sm text-ink transition-colors duration-150 placeholder:text-subtle disabled:cursor-not-allowed disabled:opacity-50',
+        sizes[size],
+        error ? states.error : states.default,
+        hasLeading && 'pl-10',
+        hasTrailing && 'pr-10',
+      ]}
+    />
+    {
+      hasTrailing && (
+        <span class="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-center text-subtle">
+          <slot name="trailing" />
+        </span>
+      )
+    }
+  </div>
+</Field>

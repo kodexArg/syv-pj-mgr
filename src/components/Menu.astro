@@ -1,0 +1,19 @@
+---
+import Popover from './Popover.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  align?: 'start' | 'end';
+  class?: string;
+}
+
+const { id, label, variant, align, class: className } = Astro.props;
+---
+
+<Popover id={id} label={label} variant={variant} align={align} class={className}>
+  <ul class="flex min-w-44 flex-col gap-0.5">
+    <slot />
+  </ul>
+</Popover>

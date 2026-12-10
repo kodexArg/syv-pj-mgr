@@ -1,0 +1,64 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  text: string;
+  label?: string;
+  copiedLabel?: string;
+  class?: string;
+}
+
+const { text, label, copiedLabel = 'Copiado', class: className } = Astro.props;
+---
+
+<span class:list={['inline-flex', className]}>
+  <button
+    type="button"
+    data-copy={text}
+    data-copied-label={copiedLabel}
+    aria-label={label ?? 'Copiar'}
+    class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-raised hover:text-ink"
+  >
+    <span data-copy-idle class="inline-flex"><Icon name="copy" size={16} /></span>
+    <span data-copy-done hidden class="inline-flex text-success"><Icon name="check" size={16} /></span>
+  </button>
+  <span data-copy-status aria-live="polite" class="sr-only"></span>
+</span>
+
+<script>
+  const timers = new WeakMap<HTMLElement, number>();
+
+  document.addEventListener('click', async (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLElement>('[data-copy]');
+    if (!button) return;
+
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy ?? '');
+    } catch {
+      return;
+    }
+
+    const idle = button.querySelector<HTMLElement>('[data-copy-idle]');
+    const done = button.querySelector<HTMLElement>('[data-copy-done]');
+    const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+
+    if (idle) idle.hidden = true;
+    if (done) done.hidden = false;
+    if (status) {
+      status.textContent = '';
+      status.textContent = button.dataset.copiedLabel ?? '';
+    }
+
+    window.clearTimeout(timers.get(button));
+    timers.set(
+      button,
+      window.setTimeout(() => {
+        if (idle) idle.hidden = false;
+        if (done) done.hidden = true;
+        if (status) status.textContent = '';
+      }, 2000),
+    );
+  });
+</script>

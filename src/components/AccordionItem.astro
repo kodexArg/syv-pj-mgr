@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  name?: string;
+  open?: boolean;
+  class?: string;
+}
+
+const { title, name, open = false, class: className } = Astro.props;
+---
+
+<details name={name} open={open} class:list={['group', className]}>
+  <summary
+    class="flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-medium text-ink transition-colors duration-150 hover:text-muted [&::-webkit-details-marker]:hidden"
+  >
+    <span>{title}</span>
+    <Icon name="chevron-down" size={16} class="shrink-0 text-muted transition-transform duration-150 group-open:rotate-180" />
+  </summary>
+  <div class="pb-4 text-sm leading-relaxed text-muted">
+    <slot />
+  </div>
+</details>

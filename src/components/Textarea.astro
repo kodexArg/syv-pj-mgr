@@ -1,0 +1,70 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Field from './Field.astro';
+
+interface Props extends HTMLAttributes<'textarea'> {
+  id: string;
+  name?: string;
+  label: string;
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  readonly?: boolean;
+  autocomplete?: string;
+  optionalLabel?: string;
+  labelHidden?: boolean;
+  rows?: number;
+  class?: string;
+}
+
+const {
+  id,
+  name = id,
+  label,
+  value = '',
+  placeholder,
+  hint,
+  error,
+  required = false,
+  disabled = false,
+  readonly = false,
+  autocomplete,
+  optionalLabel,
+  labelHidden = false,
+  rows = 4,
+  class: className,
+  'aria-describedby': extraDescribedBy,
+  ...rest
+} = Astro.props;
+
+const describedBy =
+  [extraDescribedBy, hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+
+const states = {
+  default: 'border-line-strong hover:border-muted disabled:hover:border-line-strong',
+  error: 'border-danger',
+};
+---
+
+<Field {id} {label} {hint} {error} {required} {optionalLabel} {labelHidden} class={className}>
+  <textarea
+    {...rest}
+    {id}
+    {name}
+    {rows}
+    {placeholder}
+    {autocomplete}
+    required={required}
+    disabled={disabled}
+    readonly={readonly}
+    aria-invalid={error ? 'true' : undefined}
+    aria-describedby={describedBy}
+    class:list={[
+      'block min-h-20 w-full resize-y rounded-md border bg-surface px-3 py-2 text-sm leading-relaxed text-ink transition-colors duration-150 placeholder:text-subtle disabled:cursor-not-allowed disabled:opacity-50',
+      error ? states.error : states.default,
+    ]}>{value}</textarea
+  >
+</Field>

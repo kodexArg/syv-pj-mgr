@@ -1,0 +1,75 @@
+---
+interface Column {
+  key: string;
+  label: string;
+  align?: 'start' | 'end';
+  mono?: boolean;
+}
+
+interface Props {
+  caption: string;
+  captionHidden?: boolean;
+  columns: Column[];
+  rows: Record<string, string | number>[];
+  class?: string;
+}
+
+const { caption, captionHidden = false, columns, rows, class: className } = Astro.props;
+
+const aligns = {
+  start: 'text-start',
+  end: 'text-end',
+};
+
+const cellClass = (column: Column) => [
+  aligns[column.align ?? 'start'],
+  column.mono && 'font-mono tabular-nums',
+];
+---
+
+<div
+  tabindex="0"
+  role="region"
+  aria-label={caption}
+  class:list={['overflow-x-auto rounded-lg border border-line', className]}
+>
+  <table class="w-full border-collapse text-sm">
+    <caption class:list={captionHidden ? 'sr-only' : 'border-b border-line px-4 py-3 text-start text-sm text-muted'}>
+      {caption}
+    </caption>
+    <thead>
+      <tr class="border-b border-line">
+        {
+          columns.map((column) => (
+            <th
+              scope="col"
+              class:list={['h-10 px-4 text-xs font-medium whitespace-nowrap text-muted', cellClass(column)]}
+            >
+              {column.label}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-line">
+      {
+        rows.map((row) => (
+          <tr>
+            {columns.map((column, index) =>
+              index === 0 ? (
+                <th
+                  scope="row"
+                  class:list={['h-11 px-4 font-medium whitespace-nowrap text-ink', cellClass(column)]}
+                >
+                  {row[column.key]}
+                </th>
+              ) : (
+                <td class:list={['h-11 px-4 text-muted', cellClass(column)]}>{row[column.key]}</td>
+              ),
+            )}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

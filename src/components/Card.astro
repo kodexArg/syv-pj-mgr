@@ -1,0 +1,64 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+  href?: string;
+  headingLevel?: 2 | 3 | 4;
+  tone?: 'surface' | 'canvas';
+  padding?: 'sm' | 'md' | 'lg';
+  as?: 'div' | 'article' | 'section' | 'li';
+  class?: string;
+}
+
+const {
+  title,
+  description,
+  href,
+  headingLevel = 3,
+  tone = 'surface',
+  padding = 'md',
+  as = 'div',
+  class: className,
+} = Astro.props;
+
+const Root = href ? 'a' : as;
+const Heading = `h${headingLevel}`;
+
+const tones = {
+  surface: 'bg-surface',
+  canvas: 'bg-canvas',
+};
+
+const paddings = {
+  sm: 'p-4',
+  md: 'p-5',
+  lg: 'p-6',
+};
+
+const hasHeader = Astro.slots.has('header');
+const hasFooter = Astro.slots.has('footer');
+const hasBody = Astro.slots.has('default');
+---
+
+<Root
+  href={href}
+  class:list={[
+    'flex flex-col gap-4 rounded-lg border border-line',
+    tones[tone],
+    paddings[padding],
+    href && 'transition-colors duration-150 hover:border-line-strong',
+    className,
+  ]}
+>
+  {hasHeader && <div><slot name="header" /></div>}
+  {
+    (title || description) && (
+      <div class="flex flex-col gap-1.5">
+        {title && <Heading class="text-base font-medium tracking-tight text-ink">{title}</Heading>}
+        {description && <p class="text-sm leading-relaxed text-muted">{description}</p>}
+      </div>
+    )
+  }
+  {hasBody && <div class="text-sm leading-relaxed text-muted"><slot /></div>}
+  {hasFooter && <div class="mt-auto border-t border-line pt-4"><slot name="footer" /></div>}
+</Root>

@@ -1,0 +1,16 @@
+---
+interface Props {
+  lines?: number;
+  class?: string;
+}
+
+const { lines = 1, class: className } = Astro.props;
+const count = Math.max(1, lines);
+const items = Array.from({ length: count }, (_, index) =>
+  count > 1 && index === count - 1 ? 'w-2/3' : 'w-full',
+);
+---
+
+<div aria-hidden="true" class:list={['flex flex-col gap-2', className]}>
+  {items.map((width) => <div class:list={['h-4 animate-pulse rounded-md bg-raised', width]} />)}
+</div>

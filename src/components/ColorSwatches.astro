@@ -1,0 +1,28 @@
+---
+interface Swatch {
+  name: string;
+  token: string;
+  className: string;
+}
+
+interface Props {
+  swatches: Swatch[];
+  class?: string;
+}
+
+const { swatches, class: className } = Astro.props;
+---
+
+<div class:list={['@container', className]}>
+  <ul class="grid grid-cols-2 gap-x-4 gap-y-6 @md:grid-cols-4 @3xl:grid-cols-7">
+    {swatches.map((swatch) => (
+      <li class="flex flex-col gap-2">
+        <span class:list={['h-16 rounded-md border border-line-strong', swatch.className]}></span>
+        <span class="flex flex-col gap-0.5">
+          <span class="text-sm font-medium text-ink">{swatch.name}</span>
+          <code class="font-mono text-xs text-muted">{swatch.token}</code>
+        </span>
+      </li>
+    ))}
+  </ul>
+</div>

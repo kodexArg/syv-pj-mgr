@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+
+interface Item {
+  label: string;
+  href: string;
+}
+
+interface Group {
+  title: string;
+  items: Item[];
+}
+
+interface Props {
+  label: string;
+  groups: Group[];
+  class?: string;
+}
+
+const { label, groups, class: className } = Astro.props;
+---
+
+<details class:list={['anchor-nav group rounded-lg border border-line lg:border-0', className]}>
+  <summary class="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+    <span>{label}</span>
+    <Icon name="chevron-down" size={16} class="shrink-0 text-muted transition-transform duration-150 group-open:rotate-180" />
+  </summary>
+  <nav aria-label={label} class="px-4 pt-2 pb-4 lg:p-0">
+    <ul class="flex flex-col gap-6">
+      {groups.map((group) => (
+        <li class="flex flex-col gap-2">
+          <p class="font-mono text-xs uppercase tracking-widest text-subtle">{group.title}</p>
+          <ul class="flex flex-col">
+            {group.items.map((item) => (
+              <li>
+                <a href={item.href} class="flex min-h-7 items-center rounded-xs text-sm text-muted transition-colors duration-150 hover:text-ink">{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</details>
+
+<style>
+  @media (min-width: 64rem) {
+    @supports selector(::details-content) {
+      .anchor-nav::details-content {
+        content-visibility: visible;
+        display: block;
+      }
+
+      .anchor-nav > summary {
+        display: none;
+      }
+    }
+  }
+</style>

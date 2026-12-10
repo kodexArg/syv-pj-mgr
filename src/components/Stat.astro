@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  label: string;
+  value: string;
+  detail?: string;
+  trend?: 'up' | 'down' | 'flat';
+  trendLabel?: string;
+  class?: string;
+}
+
+const { label, value, detail, trend, trendLabel, class: className } = Astro.props;
+
+const trends = {
+  up: { icon: 'arrow-up-right', tone: 'text-success', label: 'En alza' },
+  down: { icon: 'arrow-down-right', tone: 'text-danger', label: 'A la baja' },
+  flat: { icon: 'minus', tone: 'text-muted', label: 'Sin cambios' },
+} as const;
+
+const current = trend ? trends[trend] : undefined;
+---
+
+<dl class:list={['flex flex-col gap-1', className]}>
+  <dt class="text-sm text-muted">{label}</dt>
+  <dd class="font-mono text-3xl font-medium tracking-tight text-ink tabular-nums">{value}</dd>
+  {
+    (current || detail) && (
+      <dd class="flex items-center gap-1.5 text-sm text-muted">
+        {current && (
+          <Icon
+            name={current.icon}
+            size={16}
+            label={trendLabel ?? current.label}
+            class={current.tone}
+          />
+        )}
+        {detail && <span>{detail}</span>}
+      </dd>
+    )
+  }
+</dl>

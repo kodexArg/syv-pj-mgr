@@ -1,0 +1,50 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Field from './Field.astro';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'type'> {
+  id: string;
+  name?: string;
+  label: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  value?: number;
+  hint?: string;
+  disabled?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  name = id,
+  label,
+  min = 0,
+  max = 100,
+  step = 1,
+  value,
+  hint,
+  disabled = false,
+  class: className,
+  'aria-describedby': extraDescribedBy,
+  ...rest
+} = Astro.props;
+
+const describedBy = [extraDescribedBy, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined;
+---
+
+<Field {id} {label} {hint} class={className}>
+  <input
+    {...rest}
+    type="range"
+    {id}
+    {name}
+    {min}
+    {max}
+    {step}
+    {value}
+    disabled={disabled}
+    aria-describedby={describedBy}
+    class="block h-6 w-full cursor-pointer accent-ink disabled:cursor-not-allowed disabled:opacity-50"
+  />
+</Field>

@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+interface Props {
+  names: IconName[];
+  size?: number;
+  class?: string;
+}
+
+const { names, size = 20, class: className } = Astro.props;
+---
+
+<div class:list={['@container', className]}>
+  <ul class="grid grid-cols-1 gap-2 @xs:grid-cols-2 @md:grid-cols-3 @2xl:grid-cols-4">
+    {names.map((name) => (
+      <li class="flex h-10 items-center gap-3 rounded-md border border-line bg-surface px-3">
+        <Icon name={name} size={size} class="text-ink" />
+        <code class="truncate font-mono text-xs text-muted">{name}</code>
+      </li>
+    ))}
+  </ul>
+</div>

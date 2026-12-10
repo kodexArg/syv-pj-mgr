@@ -1,0 +1,23 @@
+---
+interface Sample {
+  label: string;
+  className: string;
+  text: string;
+}
+
+interface Props {
+  samples: Sample[];
+  class?: string;
+}
+
+const { samples, class: className } = Astro.props;
+---
+
+<dl class:list={['divide-y divide-line rounded-lg border border-line', className]}>
+  {samples.map((sample) => (
+    <div class="flex flex-col gap-1 p-5 sm:flex-row sm:items-baseline sm:gap-6">
+      <dt class="w-28 shrink-0 font-mono text-xs text-muted">{sample.label}</dt>
+      <dd class:list={['min-w-0 text-ink', sample.className]}>{sample.text}</dd>
+    </div>
+  ))}
+</dl>

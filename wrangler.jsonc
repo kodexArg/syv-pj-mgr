@@ -1,0 +1,9 @@
+{
+  "name": "syv-pj-mgr",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "syv-pj-mgr.kodexarg.com", "custom_domain": true }],
+  "services": [{ "binding": "BACKEND", "service": "syv-pj-api" }],
+  "observability": { "enabled": true }
+}

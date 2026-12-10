@@ -1,0 +1,42 @@
+---
+import Button from './Button.astro';
+import Container from './Container.astro';
+import Eyebrow from './Eyebrow.astro';
+import Heading from './Heading.astro';
+
+interface Action {
+  label: string;
+  href: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+}
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  actions?: Action[];
+  align?: 'start' | 'center';
+  fill?: boolean;
+  headingLevel?: 1 | 2 | 3 | 4;
+}
+
+const { eyebrow, title, description, actions = [], align = 'start', fill = false, headingLevel = 1 } = Astro.props;
+
+const aligns = {
+  start: 'items-start text-left',
+  center: 'items-center text-center',
+};
+---
+
+<section class:list={[fill ? 'flex flex-1 flex-col justify-center py-24' : 'py-24 md:py-32']}>
+  <Container class:list={['flex flex-col gap-6', aligns[align]]}>
+    {eyebrow && <Eyebrow text={eyebrow} />}
+    <Heading text={title} level={headingLevel} size={1} class="max-w-3xl" />
+    {description && <p class="max-w-xl text-pretty text-lg leading-relaxed text-muted">{description}</p>}
+    {actions.length > 0 && (
+      <div class:list={['mt-4 flex flex-wrap gap-3', align === 'center' && 'justify-center']}>
+        {actions.map((action) => <Button {...action} />)}
+      </div>
+    )}
+  </Container>
+</section>

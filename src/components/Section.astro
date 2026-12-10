@@ -1,0 +1,40 @@
+---
+import Container from './Container.astro';
+import Eyebrow from './Eyebrow.astro';
+import Heading from './Heading.astro';
+
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  tone?: 'canvas' | 'surface';
+  headingLevel?: 2 | 3 | 4;
+  contained?: boolean;
+}
+
+const { id, eyebrow, title, description, tone = 'canvas', headingLevel = 2, contained = true } = Astro.props;
+
+const Wrapper = contained ? Container : 'div';
+
+const tones = {
+  canvas: 'bg-canvas',
+  surface: 'bg-surface',
+};
+
+const paddings = {
+  contained: 'py-20 md:py-28',
+  bare: 'py-14 md:py-20',
+};
+---
+
+<section id={id} class:list={['scroll-mt-20 border-t border-line', tones[tone], paddings[contained ? 'contained' : 'bare']]}>
+  <Wrapper class="flex flex-col gap-12">
+    <div class="flex max-w-2xl flex-col items-start gap-3">
+      {eyebrow && <Eyebrow text={eyebrow} />}
+      <Heading text={title} level={headingLevel} size={2} />
+      {description && <p class="text-pretty leading-relaxed text-muted">{description}</p>}
+    </div>
+    <slot />
+  </Wrapper>
+</section>

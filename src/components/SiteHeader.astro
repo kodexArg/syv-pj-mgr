@@ -1,0 +1,47 @@
+---
+import Container from './Container.astro';
+
+interface Link {
+  label: string;
+  href: string;
+  current?: boolean;
+}
+
+interface Props {
+  brand: string;
+  href?: string;
+  links?: Link[];
+  label?: string;
+  sticky?: boolean;
+}
+
+const { brand, href = '/', links = [], label = 'Principal', sticky = true } = Astro.props;
+---
+
+<header class:list={['border-b border-line bg-canvas', sticky && 'sticky top-0 z-30']}>
+  <Container class="flex h-14 items-center justify-between gap-6">
+    <div class="flex min-w-0 items-center gap-6">
+      <a href={href} class="shrink-0 text-sm font-medium text-ink">{brand}</a>
+      {links.length > 0 && (
+        <nav aria-label={label} class="-mx-1 min-w-0 overflow-x-auto px-1 py-1">
+          <ul class="flex items-center gap-5">
+            {links.map((link) => (
+              <li class="shrink-0">
+                <a
+                  href={link.href}
+                  aria-current={link.current ? 'page' : undefined}
+                  class="text-sm text-muted transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
+    <div class="flex shrink-0 items-center gap-3">
+      <slot />
+    </div>
+  </Container>
+</header>

@@ -1,0 +1,88 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Field from './Field.astro';
+import Icon from './Icon.astro';
+
+interface Props extends Omit<HTMLAttributes<'select'>, 'size'> {
+  id: string;
+  name?: string;
+  label: string;
+  options: { value: string; label: string; disabled?: boolean }[];
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  autocomplete?: string;
+  optionalLabel?: string;
+  labelHidden?: boolean;
+  size?: 'sm' | 'md';
+  class?: string;
+}
+
+const {
+  id,
+  name = id,
+  label,
+  options,
+  value,
+  placeholder,
+  hint,
+  error,
+  required = false,
+  disabled = false,
+  autocomplete,
+  optionalLabel,
+  labelHidden = false,
+  size = 'md',
+  class: className,
+  'aria-describedby': extraDescribedBy,
+  ...rest
+} = Astro.props;
+
+const describedBy =
+  [extraDescribedBy, hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+
+const sizes = {
+  sm: 'h-8',
+  md: 'h-10',
+};
+
+const states = {
+  default: 'border-line-strong hover:border-muted disabled:hover:border-line-strong',
+  error: 'border-danger',
+};
+---
+
+<Field {id} {label} {hint} {error} {required} {optionalLabel} {labelHidden} class={className}>
+  <div class="relative">
+    <select
+      {...rest}
+      {id}
+      {name}
+      {autocomplete}
+      required={required}
+      disabled={disabled}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={describedBy}
+      class:list={[
+        'block w-full appearance-none rounded-md border bg-surface pr-10 pl-3 text-sm text-ink transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50',
+        sizes[size],
+        error ? states.error : states.default,
+      ]}
+    >
+      {placeholder && <option value="" disabled hidden selected={value === undefined || value === ''}>{placeholder}</option>}
+      {
+        options.map((option) => (
+          <option value={option.value} disabled={option.disabled} selected={option.value === value}>
+            {option.label}
+          </option>
+        ))
+      }
+    </select>
+    <span class="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted">
+      <Icon name="chevron-down" size={16} />
+    </span>
+  </div>
+</Field>

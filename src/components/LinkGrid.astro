@@ -1,0 +1,36 @@
+---
+import Card from './Card.astro';
+import Container from './Container.astro';
+
+interface Item {
+  title: string;
+  description: string;
+  href: string;
+  eyebrow?: string;
+}
+
+interface Props {
+  items: Item[];
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<Container class="pb-20">
+  <ul aria-label={label} class="grid gap-4 md:grid-cols-2">
+    {
+      items.map((item) => (
+        <li class="flex">
+          <Card href={item.href} title={item.title} description={item.description} padding="lg" class="flex-1">
+            {item.eyebrow && (
+              <span slot="header" class="font-mono text-xs tracking-widest text-accent uppercase">
+                {item.eyebrow}
+              </span>
+            )}
+          </Card>
+        </li>
+      ))
+    }
+  </ul>
+</Container>

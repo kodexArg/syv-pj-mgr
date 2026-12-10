@@ -1,0 +1,61 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'type'> {
+  id: string;
+  name?: string;
+  label: string;
+  hint?: string;
+  value?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  required?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  name = id,
+  label,
+  hint,
+  value,
+  checked = false,
+  disabled = false,
+  required = false,
+  class: className,
+  'aria-describedby': extraDescribedBy,
+  ...rest
+} = Astro.props;
+
+const describedBy = [extraDescribedBy, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined;
+---
+
+<div class:list={['flex flex-col gap-0.5 has-disabled:opacity-50', className]}>
+  <label for={id} class="flex cursor-pointer items-start gap-3 has-disabled:cursor-not-allowed">
+    <span class="relative flex size-6 shrink-0 items-center justify-center">
+      <input
+        {...rest}
+        type="checkbox"
+        {id}
+        {name}
+        {value}
+        checked={checked}
+        disabled={disabled}
+        required={required}
+        aria-describedby={describedBy}
+        class="peer size-4 cursor-pointer appearance-none rounded-sm border border-line-strong bg-surface transition-colors duration-150 checked:border-ink checked:bg-ink hover:border-muted disabled:cursor-not-allowed disabled:hover:border-line-strong"
+      />
+      <Icon
+        name="check"
+        size={12}
+        class="pointer-events-none absolute text-canvas opacity-0 transition-opacity duration-150 peer-checked:opacity-100"
+      />
+    </span>
+    <span class="py-0.5 text-sm leading-5 text-ink">
+      {label}
+      {required && <span aria-hidden="true" class="ml-0.5 text-muted">*</span>}
+    </span>
+  </label>
+  {hint && <p id={`${id}-hint`} class="pl-9 text-xs leading-relaxed text-muted">{hint}</p>}
+</div>

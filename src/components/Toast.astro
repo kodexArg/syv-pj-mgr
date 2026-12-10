@@ -1,0 +1,54 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+interface Props {
+  title: string;
+  description?: string;
+  tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+  class?: string;
+}
+
+const { title, description, tone = 'neutral', class: className } = Astro.props;
+
+const borders = {
+  neutral: 'border-line',
+  success: 'border-success/30',
+  warning: 'border-warning/30',
+  danger: 'border-danger/30',
+  info: 'border-info/30',
+};
+
+const iconColors = {
+  neutral: 'text-muted',
+  success: 'text-success',
+  warning: 'text-warning',
+  danger: 'text-danger',
+  info: 'text-info',
+};
+
+const icons: Record<NonNullable<Props['tone']>, IconName> = {
+  neutral: 'info',
+  success: 'check-circle',
+  warning: 'alert-triangle',
+  danger: 'alert-circle',
+  info: 'info',
+};
+
+const hasAction = Astro.slots.has('action');
+---
+
+<div role="status" class:list={['flex items-start gap-3 rounded-lg border bg-raised p-4', borders[tone], className]}>
+  <Icon name={icons[tone]} size={18} class:list={['mt-0.5 shrink-0', iconColors[tone]]} />
+  <div class="min-w-0 flex-1 space-y-1">
+    <p class="text-sm font-medium text-ink">{title}</p>
+    {description && <p class="text-sm leading-relaxed text-muted">{description}</p>}
+    {
+      hasAction && (
+        <div class="pt-2">
+          <slot name="action" />
+        </div>
+      )
+    }
+  </div>
+</div>

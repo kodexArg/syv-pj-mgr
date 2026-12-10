@@ -1,0 +1,794 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Accordion from '../components/Accordion.astro';
+import AccordionItem from '../components/AccordionItem.astro';
+import Alert from '../components/Alert.astro';
+import AnchorNav from '../components/AnchorNav.astro';
+import Avatar from '../components/Avatar.astro';
+import Badge from '../components/Badge.astro';
+import BadgeList from '../components/BadgeList.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Button from '../components/Button.astro';
+import CallToAction from '../components/CallToAction.astro';
+import Card from '../components/Card.astro';
+import Checkbox from '../components/Checkbox.astro';
+import Code from '../components/Code.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import ColorSwatches from '../components/ColorSwatches.astro';
+import Container from '../components/Container.astro';
+import CopyButton from '../components/CopyButton.astro';
+import Dialog from '../components/Dialog.astro';
+import Disclosure from '../components/Disclosure.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import FeatureCard from '../components/FeatureCard.astro';
+import FeatureGrid from '../components/FeatureGrid.astro';
+import Field from '../components/Field.astro';
+import Form from '../components/Form.astro';
+import Heading from '../components/Heading.astro';
+import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
+import IconGrid from '../components/IconGrid.astro';
+import Input from '../components/Input.astro';
+import Kbd from '../components/Kbd.astro';
+import Link from '../components/Link.astro';
+import Menu from '../components/Menu.astro';
+import MenuItem from '../components/MenuItem.astro';
+import Pagination from '../components/Pagination.astro';
+import Popover from '../components/Popover.astro';
+import Progress from '../components/Progress.astro';
+import Radio from '../components/Radio.astro';
+import RadioGroup from '../components/RadioGroup.astro';
+import RadiusScale from '../components/RadiusScale.astro';
+import Range from '../components/Range.astro';
+import SearchField from '../components/SearchField.astro';
+import Section from '../components/Section.astro';
+import Select from '../components/Select.astro';
+import Separator from '../components/Separator.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Skeleton from '../components/Skeleton.astro';
+import Specimen from '../components/Specimen.astro';
+import Spinner from '../components/Spinner.astro';
+import SplitLayout from '../components/SplitLayout.astro';
+import Stat from '../components/Stat.astro';
+import Switch from '../components/Switch.astro';
+import Table from '../components/Table.astro';
+import Tabs from '../components/Tabs.astro';
+import Textarea from '../components/Textarea.astro';
+import Toast from '../components/Toast.astro';
+import Tooltip from '../components/Tooltip.astro';
+import TypeScale from '../components/TypeScale.astro';
+import { icons, type IconName } from '../components/icons';
+import AspectRow from '../components/AspectRow.svelte';
+import CharacterSheet from '../components/CharacterSheet.svelte';
+import LinkGrid from '../components/LinkGrid.astro';
+import PageIntro from '../components/PageIntro.astro';
+import SlotCard from '../components/SlotCard.svelte';
+import Workspace from '../components/Workspace.astro';
+import { casillaDeMuestra, personajeDeMuestra } from '../lib/fixtures/personaje';
+
+interface SectionMeta {
+  id: string;
+  title: string;
+  description: string;
+}
+
+interface SpecimenMeta {
+  id: string;
+  section: string;
+  title: string;
+  description?: string;
+  file?: string;
+  layout?: 'row' | 'stack' | 'grid';
+  flush?: boolean;
+}
+
+const sections: SectionMeta[] = [
+  {
+    id: 'fundamentos',
+    title: 'Fundamentos',
+    description: 'Color, tipografía, radios, iconos y los átomos de texto sobre los que se apoya todo lo demás.',
+  },
+  {
+    id: 'acciones',
+    title: 'Acciones',
+    description: 'Botones y superficies que se abren: menús, popovers, tooltips y diálogos.',
+  },
+  {
+    id: 'formularios',
+    title: 'Formularios',
+    description: 'Controles nativos con estilo propio, etiquetas, ayudas y estados de error.',
+  },
+  {
+    id: 'datos',
+    title: 'Datos',
+    description: 'Insignias, métricas, tablas, indicadores de progreso y tarjetas.',
+  },
+  {
+    id: 'feedback',
+    title: 'Feedback',
+    description: 'Avisos, notificaciones y estados vacíos.',
+  },
+  {
+    id: 'navegacion',
+    title: 'Navegación',
+    description: 'Pestañas, acordeones, migas, paginación y la estructura del sitio.',
+  },
+  {
+    id: 'bloques',
+    title: 'Bloques',
+    description: 'Piezas de página completas, hechas con los componentes anteriores.',
+  },
+  {
+    id: 'cadena-de-mando',
+    title: 'Cadena de Mando',
+    description: 'Piezas propias del gestor de personajes: páginas, fichas y casillas de escuadra.',
+  },
+];
+
+const specimens: SpecimenMeta[] = [
+  { id: 'intro-pagina', section: 'cadena-de-mando', title: 'Intro de página', file: 'PageIntro.astro', layout: 'stack', flush: true },
+  { id: 'grilla-enlaces', section: 'cadena-de-mando', title: 'Grilla de enlaces', file: 'LinkGrid.astro', layout: 'stack', flush: true },
+  { id: 'area-trabajo', section: 'cadena-de-mando', title: 'Área de trabajo', file: 'Workspace.astro', layout: 'stack', flush: true },
+  { id: 'fila-aspecto', section: 'cadena-de-mando', title: 'Fila de aspecto', file: 'AspectRow.svelte', description: 'Libre, fijada por el usuario o fijada por el puesto.', layout: 'stack' },
+  { id: 'ficha-personaje', section: 'cadena-de-mando', title: 'Ficha de personaje', file: 'CharacterSheet.svelte', layout: 'stack' },
+  { id: 'casilla', section: 'cadena-de-mando', title: 'Casilla de escuadra', file: 'SlotCard.svelte', layout: 'grid' },
+  { id: 'colores', section: 'fundamentos', title: 'Colores', file: 'ColorSwatches.astro', description: 'Todos los tokens de color de global.css.', layout: 'stack' },
+  { id: 'tipografia', section: 'fundamentos', title: 'Escala tipográfica', file: 'TypeScale.astro', layout: 'stack' },
+  { id: 'radios', section: 'fundamentos', title: 'Radios', file: 'RadiusScale.astro', description: 'Solo existen estos cuatro, más el círculo.' },
+  { id: 'iconos', section: 'fundamentos', title: 'Iconos', file: 'IconGrid.astro', description: 'Cada nombre disponible en icons.ts.', layout: 'stack' },
+  { id: 'iconos-tamanos', section: 'fundamentos', title: 'Tamaños y etiqueta', file: 'Icon.astro', description: 'Decorativo por defecto; con label se expone como imagen.' },
+  { id: 'encabezados', section: 'fundamentos', title: 'Encabezados', file: 'Heading.astro', description: 'El tamaño visual se separa del nivel semántico.', layout: 'stack' },
+  { id: 'eyebrow', section: 'fundamentos', title: 'Eyebrow', file: 'Eyebrow.astro' },
+  { id: 'separadores', section: 'fundamentos', title: 'Separadores', file: 'Separator.astro', layout: 'stack' },
+  { id: 'separador-vertical', section: 'fundamentos', title: 'Separador vertical', file: 'Separator.astro' },
+  { id: 'teclas', section: 'fundamentos', title: 'Teclas', file: 'Kbd.astro' },
+  { id: 'codigo', section: 'fundamentos', title: 'Código en línea', file: 'Code.astro' },
+  { id: 'bloque-codigo', section: 'fundamentos', title: 'Bloque de código', file: 'CodeBlock.astro', layout: 'stack' },
+  { id: 'enlaces', section: 'fundamentos', title: 'Enlaces', file: 'Link.astro' },
+
+  { id: 'botones-md', section: 'acciones', title: 'Botones, tamaño md', file: 'Button.astro', description: 'Altura de 40 px.' },
+  { id: 'botones-sm', section: 'acciones', title: 'Botones, tamaño sm', file: 'Button.astro', description: 'Altura de 32 px.' },
+  { id: 'botones-deshabilitados', section: 'acciones', title: 'Botones deshabilitados', file: 'Button.astro' },
+  { id: 'botones-icono', section: 'acciones', title: 'Botones con icono y como enlace', file: 'Button.astro', description: 'Con href se renderiza como enlace.' },
+  { id: 'copiar', section: 'acciones', title: 'Copiar al portapapeles', file: 'CopyButton.astro' },
+  { id: 'menu', section: 'acciones', title: 'Menú', file: 'Menu.astro / MenuItem.astro' },
+  { id: 'popover', section: 'acciones', title: 'Popover', file: 'Popover.astro' },
+  { id: 'tooltip', section: 'acciones', title: 'Tooltip', file: 'Tooltip.astro', description: 'Aparece con hover o con foco de teclado.' },
+  { id: 'dialogo', section: 'acciones', title: 'Diálogo', file: 'Dialog.astro', description: 'Elemento dialog nativo; se abre con data-dialog-open y se cierra con data-dialog-close.' },
+
+  { id: 'formulario', section: 'formularios', title: 'Formulario completo', file: 'Form.astro', layout: 'stack' },
+  { id: 'campos', section: 'formularios', title: 'Campos de texto', file: 'Input.astro', layout: 'grid' },
+  { id: 'area-texto', section: 'formularios', title: 'Área de texto', file: 'Textarea.astro', layout: 'grid' },
+  { id: 'seleccion', section: 'formularios', title: 'Selección', file: 'Select.astro', layout: 'grid' },
+  { id: 'casillas', section: 'formularios', title: 'Casillas', file: 'Checkbox.astro', layout: 'grid' },
+  { id: 'opciones', section: 'formularios', title: 'Grupos de opciones', file: 'RadioGroup.astro / Radio.astro', layout: 'grid' },
+  { id: 'interruptores', section: 'formularios', title: 'Interruptores', file: 'Switch.astro', layout: 'grid' },
+  { id: 'rango', section: 'formularios', title: 'Rango', file: 'Range.astro', layout: 'grid' },
+  { id: 'busqueda', section: 'formularios', title: 'Búsqueda', file: 'SearchField.astro', layout: 'stack' },
+  { id: 'campo', section: 'formularios', title: 'Campo genérico', file: 'Field.astro', description: 'Etiqueta, ayuda y error alrededor de cualquier control.', layout: 'stack' },
+
+  { id: 'insignias-suaves', section: 'datos', title: 'Insignias suaves', file: 'Badge.astro' },
+  { id: 'insignias-borde', section: 'datos', title: 'Insignias con borde', file: 'Badge.astro' },
+  { id: 'lista-insignias', section: 'datos', title: 'Lista de insignias', file: 'BadgeList.astro' },
+  { id: 'avatares', section: 'datos', title: 'Avatares', file: 'Avatar.astro' },
+  { id: 'metricas', section: 'datos', title: 'Métricas', file: 'Stat.astro', layout: 'grid' },
+  { id: 'tabla', section: 'datos', title: 'Tabla', file: 'Table.astro', layout: 'stack' },
+  { id: 'progreso', section: 'datos', title: 'Progreso', file: 'Progress.astro', layout: 'stack' },
+  { id: 'esqueleto', section: 'datos', title: 'Esqueleto', file: 'Skeleton.astro', layout: 'stack' },
+  { id: 'spinner', section: 'datos', title: 'Spinner', file: 'Spinner.astro' },
+  { id: 'tarjetas', section: 'datos', title: 'Tarjetas', file: 'Card.astro', layout: 'grid' },
+
+  { id: 'alertas', section: 'feedback', title: 'Alertas', file: 'Alert.astro', layout: 'stack' },
+  { id: 'toasts', section: 'feedback', title: 'Toasts', file: 'Toast.astro', layout: 'stack' },
+  { id: 'vacio', section: 'feedback', title: 'Estado vacío', file: 'EmptyState.astro', layout: 'stack' },
+
+  { id: 'pestanas', section: 'navegacion', title: 'Pestañas', file: 'Tabs.astro', layout: 'stack' },
+  { id: 'acordeon', section: 'navegacion', title: 'Acordeón', file: 'Accordion.astro / AccordionItem.astro', description: 'Grupo exclusivo: abrir uno cierra el otro.', layout: 'stack' },
+  { id: 'disclosure', section: 'navegacion', title: 'Disclosure', file: 'Disclosure.astro', layout: 'stack' },
+  { id: 'migas', section: 'navegacion', title: 'Migas de pan', file: 'Breadcrumb.astro' },
+  { id: 'paginacion', section: 'navegacion', title: 'Paginación', file: 'Pagination.astro', layout: 'stack' },
+  { id: 'cabecera', section: 'navegacion', title: 'Cabecera del sitio', file: 'SiteHeader.astro', layout: 'stack', flush: true },
+  { id: 'pie', section: 'navegacion', title: 'Pie del sitio', file: 'SiteFooter.astro', layout: 'stack', flush: true },
+
+  { id: 'hero', section: 'bloques', title: 'Hero', file: 'Hero.astro', layout: 'stack', flush: true },
+  { id: 'caracteristicas', section: 'bloques', title: 'Cuadrícula de características', file: 'FeatureGrid.astro', layout: 'stack' },
+  { id: 'caracteristica', section: 'bloques', title: 'Característica', file: 'FeatureCard.astro', layout: 'grid' },
+  { id: 'llamado', section: 'bloques', title: 'Llamado a la acción', file: 'CallToAction.astro', layout: 'stack', flush: true },
+  { id: 'seccion', section: 'bloques', title: 'Sección', file: 'Section.astro', layout: 'stack', flush: true },
+  { id: 'contenedor', section: 'bloques', title: 'Contenedor', file: 'Container.astro', layout: 'stack' },
+];
+
+const section = (id: string) => {
+  const found = sections.find((item) => item.id === id);
+  if (!found) throw new Error(`Sección desconocida: ${id}`);
+  return found;
+};
+
+const specimen = (id: string) => {
+  const found = specimens.find((item) => item.id === id);
+  if (!found) throw new Error(`Espécimen desconocido: ${id}`);
+  const { section: _section, ...props } = found;
+  return props;
+};
+
+const navGroups = sections.map((item) => ({
+  title: item.title,
+  items: specimens
+    .filter((entry) => entry.section === item.id)
+    .map((entry) => ({ label: entry.title, href: `#${entry.id}` })),
+}));
+
+const swatches = [
+  { name: 'canvas', token: '--color-canvas', className: 'bg-canvas' },
+  { name: 'surface', token: '--color-surface', className: 'bg-surface' },
+  { name: 'raised', token: '--color-raised', className: 'bg-raised' },
+  { name: 'ink', token: '--color-ink', className: 'bg-ink' },
+  { name: 'muted', token: '--color-muted', className: 'bg-muted' },
+  { name: 'subtle', token: '--color-subtle', className: 'bg-subtle' },
+  { name: 'line', token: '--color-line', className: 'bg-line' },
+  { name: 'line-strong', token: '--color-line-strong', className: 'bg-line-strong' },
+  { name: 'accent', token: '--color-accent', className: 'bg-accent' },
+  { name: 'accent-ink', token: '--color-accent-ink', className: 'bg-accent-ink' },
+  { name: 'success', token: '--color-success', className: 'bg-success' },
+  { name: 'warning', token: '--color-warning', className: 'bg-warning' },
+  { name: 'danger', token: '--color-danger', className: 'bg-danger' },
+  { name: 'info', token: '--color-info', className: 'bg-info' },
+];
+
+const typeSamples = [
+  { label: 'text-5xl', className: 'text-5xl font-medium tracking-tight', text: 'Hecho para durar' },
+  { label: 'text-3xl', className: 'text-3xl font-medium tracking-tight', text: 'Hecho para durar' },
+  { label: 'text-xl', className: 'text-xl font-medium tracking-tight', text: 'Hecho para durar' },
+  { label: 'text-base', className: 'text-base leading-relaxed', text: 'Un párrafo de lectura cómoda, con interlineado generoso.' },
+  { label: 'text-sm', className: 'text-sm leading-relaxed text-muted', text: 'Texto secundario para descripciones y ayudas.' },
+  { label: 'text-xs', className: 'text-xs text-subtle', text: 'Etiquetas y notas mínimas' },
+  { label: 'font-mono', className: 'font-mono text-sm', text: 'const valor = 42;' },
+];
+
+const radii = [
+  { name: 'rounded-xs', className: 'rounded-xs', value: '2px' },
+  { name: 'rounded-sm', className: 'rounded-sm', value: '3px' },
+  { name: 'rounded-md', className: 'rounded-md', value: '4px' },
+  { name: 'rounded-lg', className: 'rounded-lg', value: '6px' },
+  { name: 'rounded-full', className: 'rounded-full', value: '9999px' },
+];
+
+const iconNames = Object.keys(icons) as IconName[];
+
+const headingSizes = [1, 2, 3, 4, 5, 6] as const;
+
+const codeSample = `pnpm install
+pnpm dev
+pnpm build`;
+
+const badgeTones = ['neutral', 'accent', 'success', 'warning', 'danger', 'info'] as const;
+
+const badgeItems = [
+  { label: 'Astro', detail: '7.4' },
+  { label: 'Tailwind', detail: '4.3' },
+  { label: 'pnpm', detail: '12' },
+  { label: 'TypeScript', detail: '6.0' },
+];
+
+const tableColumns = [
+  { key: 'componente', label: 'Componente' },
+  { key: 'archivo', label: 'Archivo', mono: true },
+  { key: 'tipo', label: 'Tipo' },
+  { key: 'variantes', label: 'Variantes', align: 'end' as const, mono: true },
+];
+
+const tableRows = [
+  { componente: 'Button', archivo: 'Button.astro', tipo: 'Acción', variantes: 4 },
+  { componente: 'Badge', archivo: 'Badge.astro', tipo: 'Datos', variantes: 12 },
+  { componente: 'Alert', archivo: 'Alert.astro', tipo: 'Feedback', variantes: 4 },
+  { componente: 'Tabs', archivo: 'Tabs.astro', tipo: 'Navegación', variantes: 1 },
+];
+
+const planOptions = [
+  { value: 'basico', label: 'Básico', hint: 'Para empezar' },
+  { value: 'equipo', label: 'Equipo', hint: 'Para varias personas' },
+  { value: 'avanzado', label: 'Avanzado', disabled: true },
+];
+
+const frequencyOptions = [
+  { value: 'diaria', label: 'Diaria' },
+  { value: 'semanal', label: 'Semanal' },
+  { value: 'mensual', label: 'Mensual' },
+];
+
+const sizeOptions = [
+  { value: 's', label: 'Pequeño' },
+  { value: 'm', label: 'Mediano' },
+  { value: 'l', label: 'Grande' },
+];
+
+const countryOptions = [
+  { value: 'ar', label: 'Argentina' },
+  { value: 'cl', label: 'Chile' },
+  { value: 'uy', label: 'Uruguay' },
+];
+
+const tabItems = [
+  { id: 'resumen', label: 'Resumen' },
+  { id: 'detalles', label: 'Detalles' },
+  { id: 'historial', label: 'Historial' },
+];
+
+const breadcrumbItems = [
+  { label: 'Inicio', href: '/' },
+  { label: 'Briefcase', href: '/briefcase' },
+  { label: 'Navegación', href: '#navegacion' },
+  { label: 'Migas de pan' },
+];
+
+const sampleHeaderLinks = [
+  { label: 'Producto', href: '#cabecera', current: true },
+  { label: 'Docs', href: '#cabecera' },
+  { label: 'Contacto', href: '#cabecera' },
+];
+
+const sampleFooterLinks = [
+  { label: 'Privacidad', href: '#pie' },
+  { label: 'Términos', href: '#pie' },
+];
+
+const features = [
+  { title: 'Componentes', description: 'Piezas pequeñas, tipadas y reutilizables.' },
+  { title: 'Tokens', description: 'Una sola fuente para color, radio y tipografía.' },
+  { title: 'Accesibilidad', description: 'Roles, foco y etiquetas desde el origen.' },
+  { title: 'Sin dependencias', description: 'HTML y CSS nativos antes que JavaScript.' },
+];
+---
+
+<BaseLayout
+  title="Briefcase"
+  description="Catálogo de todos los componentes de la plantilla, con el nombre de su archivo."
+  noindex
+>
+  <SiteHeader
+    slot="header"
+    brand="SyV · Personajes"
+    href="/"
+    links={[{ label: 'briefcase', href: '/briefcase', current: true }]}
+  />
+
+  <Hero
+    eyebrow="briefcase"
+    title="Todo lo que trae."
+    description="Cada componente de la plantilla, en vivo y con el nombre de su archivo. Listo para construir cosas bonitas."
+  />
+
+  <SplitLayout>
+    <AnchorNav slot="aside" label="En esta página" groups={navGroups} />
+
+    <Section {...section('fundamentos')} contained={false}>
+      <Specimen {...specimen('colores')}>
+        <ColorSwatches swatches={swatches} />
+      </Specimen>
+      <Specimen {...specimen('tipografia')}>
+        <TypeScale samples={typeSamples} />
+      </Specimen>
+      <Specimen {...specimen('radios')}>
+        <RadiusScale items={radii} />
+      </Specimen>
+      <Specimen {...specimen('iconos')}>
+        <IconGrid names={iconNames} />
+      </Specimen>
+      <Specimen {...specimen('iconos-tamanos')}>
+        <Icon name="briefcase" size={16} />
+        <Icon name="briefcase" size={20} />
+        <Icon name="briefcase" size={24} />
+        <Icon name="briefcase" size={32} />
+        <Icon name="briefcase" size={24} label="Maletín" class="text-accent" />
+      </Specimen>
+      <Specimen {...specimen('encabezados')}>
+        {headingSizes.map((size) => <Heading text={`Encabezado, tamaño ${size}`} level={4} size={size} />)}
+      </Specimen>
+      <Specimen {...specimen('eyebrow')}>
+        <Eyebrow text="Sobretítulo" />
+        <Eyebrow text="Categoría / Sección" />
+      </Specimen>
+      <Specimen {...specimen('separadores')}>
+        <Separator />
+        <Separator label="o continuar con" />
+      </Specimen>
+      <Specimen {...specimen('separador-vertical')}>
+        <Button variant="ghost" size="sm" label="Inicio" href="#separador-vertical" />
+        <Separator orientation="vertical" />
+        <Button variant="ghost" size="sm" label="Docs" href="#separador-vertical" />
+        <Separator orientation="vertical" />
+        <Button variant="ghost" size="sm" label="Contacto" href="#separador-vertical" />
+      </Specimen>
+      <Specimen {...specimen('teclas')}>
+        <Kbd keys={['Ctrl', 'K']} />
+        <Kbd keys={['Ctrl', 'Shift', 'P']} />
+        <Kbd keys={['Esc']} />
+      </Specimen>
+      <Specimen {...specimen('codigo')}>
+        <Code text="pnpm dev" />
+        <Code text="src/components" />
+        <Code text="--color-accent" />
+      </Specimen>
+      <Specimen {...specimen('bloque-codigo')}>
+        <CodeBlock code={codeSample} label="Primeros pasos" />
+      </Specimen>
+      <Specimen {...specimen('enlaces')}>
+        <Link href="#enlaces" label="Enlace interno" />
+        <Link href="https://docs.astro.build" external>Enlace externo</Link>
+      </Specimen>
+    </Section>
+
+    <Section {...section('acciones')} contained={false}>
+      <Specimen {...specimen('botones-md')}>
+        <Button label="Primario" />
+        <Button variant="secondary" label="Secundario" />
+        <Button variant="ghost" label="Fantasma" />
+        <Button variant="danger" label="Peligro" />
+      </Specimen>
+      <Specimen {...specimen('botones-sm')}>
+        <Button size="sm" label="Primario" />
+        <Button size="sm" variant="secondary" label="Secundario" />
+        <Button size="sm" variant="ghost" label="Fantasma" />
+        <Button size="sm" variant="danger" label="Peligro" />
+      </Specimen>
+      <Specimen {...specimen('botones-deshabilitados')}>
+        <Button disabled label="Primario" />
+        <Button disabled variant="secondary" label="Secundario" />
+        <Button disabled variant="ghost" label="Fantasma" />
+        <Button disabled variant="danger" label="Peligro" />
+      </Specimen>
+      <Specimen {...specimen('botones-icono')}>
+        <Button>
+          <Icon name="plus" size={16} />
+          Nuevo
+        </Button>
+        <Button variant="secondary">
+          Continuar
+          <Icon name="arrow-right" size={16} />
+        </Button>
+        <Button variant="secondary" size="sm" aria-label="Más opciones">
+          <Icon name="settings" size={16} />
+        </Button>
+        <Button href="#botones-icono" variant="secondary" label="Como enlace" />
+        <Button href="#botones-icono" variant="secondary" disabled label="Enlace deshabilitado" />
+      </Specimen>
+      <Specimen {...specimen('copiar')}>
+        <Code text="pnpm install" />
+        <CopyButton text="pnpm install" label="Copiar comando" />
+      </Specimen>
+      <Specimen {...specimen('menu')}>
+        <Menu id="demo-menu" label="Acciones">
+          <MenuItem label="Editar" icon="edit" />
+          <MenuItem label="Duplicar" icon="copy" />
+          <MenuItem label="Abrir en otra pestaña" icon="external-link" href="#menu" />
+          <MenuItem label="Archivar" icon="folder" disabled />
+          <MenuItem label="Eliminar" icon="trash" tone="danger" />
+        </Menu>
+        <Menu id="demo-menu-end" label="Alineado al final" variant="ghost" align="end">
+          <MenuItem label="Perfil" icon="user" />
+          <MenuItem label="Ajustes" icon="settings" />
+        </Menu>
+      </Specimen>
+      <Specimen {...specimen('popover')}>
+        <Popover id="demo-popover" label="Abrir popover">
+          <p>Contenido breve que se cierra al hacer clic afuera o con Esc.</p>
+        </Popover>
+        <Popover id="demo-popover-trigger" label="Con disparador propio" variant="ghost">
+          <Icon slot="trigger" name="info" size={16} label="Más información" />
+          <p>El disparador se reemplaza por completo mediante el slot.</p>
+        </Popover>
+      </Specimen>
+      <Specimen {...specimen('tooltip')}>
+        <Tooltip id="demo-tooltip-top" text="Texto de ayuda" label="Arriba" />
+        <Tooltip id="demo-tooltip-bottom" text="Texto de ayuda" label="Abajo" position="bottom" />
+        <Tooltip id="demo-tooltip-icon" text="Copiar enlace">
+          <Button variant="ghost" size="sm" aria-label="Copiar enlace" aria-describedby="demo-tooltip-icon">
+            <Icon name="link" size={16} />
+          </Button>
+        </Tooltip>
+      </Specimen>
+      <Specimen {...specimen('dialogo')}>
+        <Button data-dialog-open="demo-dialog" label="Abrir diálogo" />
+        <Button data-dialog-open="demo-dialog-sm" variant="secondary" label="Abrir diálogo chico" />
+        <Dialog id="demo-dialog" title="Título del diálogo" description="Una descripción corta de lo que ocurre.">
+          <p>El contenido va aquí. Se cierra con Esc, con la equis, con un botón o haciendo clic afuera.</p>
+          <Fragment slot="actions">
+            <Button variant="ghost" data-dialog-close label="Cancelar" />
+            <Button data-dialog-close label="Aceptar" />
+          </Fragment>
+        </Dialog>
+        <Dialog id="demo-dialog-sm" size="sm" title="Diálogo chico">
+          <p>Versión angosta para confirmaciones.</p>
+          <Fragment slot="actions">
+            <Button data-dialog-close size="sm" label="Entendido" />
+          </Fragment>
+        </Dialog>
+      </Specimen>
+    </Section>
+
+    <Section {...section('formularios')} contained={false}>
+      <Specimen {...specimen('formulario')}>
+        <Form label="Formulario de ejemplo" action="#formulario" method="get" class="max-w-lg">
+          <Input id="demo-form-nombre" label="Nombre" placeholder="Nombre y apellido" autocomplete="name" required />
+          <Input
+            id="demo-form-correo"
+            type="email"
+            label="Correo"
+            value="nombre@"
+            hint="Solo para responderte."
+            error="Ingresá un correo válido."
+            autocomplete="email"
+            required
+          />
+          <Select id="demo-form-pais" label="País" placeholder="Elegí una opción" options={countryOptions} />
+          <Textarea id="demo-form-mensaje" label="Mensaje" optionalLabel="opcional" rows={3} hint="Hasta 500 caracteres." />
+          <RadioGroup name="demo-form-plan" legend="Plan" options={planOptions} value="basico" />
+          <Switch id="demo-form-novedades" label="Recibir novedades" checked />
+          <Checkbox id="demo-form-terminos" label="Acepto los términos" required />
+          <Button slot="actions" type="submit" label="Enviar" />
+          <Button slot="actions" type="reset" variant="ghost" label="Limpiar" />
+        </Form>
+      </Specimen>
+      <Specimen {...specimen('campos')}>
+        <Input id="demo-input-base" label="Normal" placeholder="Escribí algo" />
+        <Input id="demo-input-hint" label="Con ayuda" hint="Texto de ayuda debajo del campo." value="Valor" />
+        <Input id="demo-input-error" label="Con error" error="Este campo es obligatorio." required />
+        <Input id="demo-input-disabled" label="Deshabilitado" value="No editable" disabled />
+        <Input id="demo-input-icon" label="Con icono" placeholder="Buscar" type="search">
+          <Icon slot="leading" name="search" size={16} />
+        </Input>
+        <Input id="demo-input-sm" label="Tamaño sm" size="sm" placeholder="Compacto" />
+      </Specimen>
+      <Specimen {...specimen('area-texto')}>
+        <Textarea id="demo-textarea-base" label="Normal" placeholder="Escribí tu mensaje" rows={3} />
+        <Textarea id="demo-textarea-error" label="Con error" error="El mensaje es demasiado corto." rows={3} value="Hola" />
+      </Specimen>
+      <Specimen {...specimen('seleccion')}>
+        <Select id="demo-select-base" label="Normal" placeholder="Elegí una opción" options={countryOptions} />
+        <Select id="demo-select-hint" label="Con ayuda" hint="Podés cambiarlo luego." options={countryOptions} value="cl" />
+        <Select id="demo-select-error" label="Con error" placeholder="Elegí una opción" error="Elegí una opción." options={countryOptions} />
+        <Select id="demo-select-disabled" label="Deshabilitado" options={countryOptions} value="uy" disabled />
+      </Specimen>
+      <Specimen {...specimen('casillas')}>
+        <Checkbox id="demo-check-off" label="Sin marcar" />
+        <Checkbox id="demo-check-on" label="Marcada" checked />
+        <Checkbox id="demo-check-hint" label="Con ayuda" hint="Aparece debajo de la etiqueta." />
+        <Checkbox id="demo-check-disabled" label="Deshabilitada" disabled />
+        <Checkbox id="demo-check-disabled-on" label="Deshabilitada y marcada" checked disabled />
+      </Specimen>
+      <Specimen {...specimen('opciones')}>
+        <RadioGroup name="demo-radios-plan" legend="Plan" hint="Elegí uno." options={planOptions} value="equipo" />
+        <RadioGroup name="demo-radios-frecuencia" legend="Frecuencia" orientation="horizontal" options={frequencyOptions} value="semanal" />
+        <RadioGroup name="demo-radios-tamano" legend="Tamaño" error="Elegí un tamaño." options={sizeOptions} required />
+        <Radio id="demo-radio-solo" label="Radio suelto" hint="Un Radio puede usarse fuera de un grupo." />
+      </Specimen>
+      <Specimen {...specimen('interruptores')}>
+        <Switch id="demo-switch-off" label="Apagado" />
+        <Switch id="demo-switch-on" label="Encendido" checked />
+        <Switch id="demo-switch-hint" label="Con ayuda" hint="Se aplica de inmediato." />
+        <Switch id="demo-switch-disabled" label="Deshabilitado" disabled />
+      </Specimen>
+      <Specimen {...specimen('rango')}>
+        <Range id="demo-range-base" label="Volumen" value={40} hint="Entre 0 y 100." />
+        <Range id="demo-range-disabled" label="Deshabilitado" value={70} disabled />
+      </Specimen>
+      <Specimen {...specimen('busqueda')}>
+        <SearchField id="demo-search" label="Buscar en el catálogo" placeholder="Buscar componentes" buttonLabel="Buscar" action="#busqueda" class="max-w-md" />
+      </Specimen>
+      <Specimen {...specimen('campo')}>
+        <Field id="demo-field-output" label="Total estimado" hint="Calculado a partir de los datos anteriores.">
+          <output id="demo-field-output">24 unidades</output>
+        </Field>
+      </Specimen>
+    </Section>
+
+    <Section {...section('datos')} contained={false}>
+      <Specimen {...specimen('insignias-suaves')}>
+        {badgeTones.map((tone) => <Badge label={tone} tone={tone} />)}
+        <Badge label="con punto" tone="success" dot />
+      </Specimen>
+      <Specimen {...specimen('insignias-borde')}>
+        {badgeTones.map((tone) => <Badge label={tone} tone={tone} variant="outline" />)}
+        <Badge label="con punto" tone="danger" variant="outline" dot />
+      </Specimen>
+      <Specimen {...specimen('lista-insignias')}>
+        <BadgeList items={badgeItems} />
+      </Specimen>
+      <Specimen {...specimen('avatares')}>
+        <Avatar name="Ana Pérez" size="sm" />
+        <Avatar name="Ana Pérez" />
+        <Avatar name="Ana Pérez" size="lg" />
+        <Avatar name="SyV" src="/favicon.svg" />
+      </Specimen>
+      <Specimen {...specimen('metricas')}>
+        <Stat label="Visitas" value="12.480" trend="up" detail="+8% este mes" />
+        <Stat label="Errores" value="31" trend="down" detail="-12% este mes" />
+        <Stat label="Tiempo medio" value="1,4 s" trend="flat" detail="Sin cambios" />
+        <Stat label="Páginas" value="2" />
+      </Specimen>
+      <Specimen {...specimen('tabla')}>
+        <Table caption="Componentes por tipo" columns={tableColumns} rows={tableRows} />
+      </Specimen>
+      <Specimen {...specimen('progreso')}>
+        <Progress label="Carga" value={64} showValue />
+        <Progress label="Aceptado" value={100} tone="success" showValue />
+        <Progress label="Advertencia" value={40} tone="warning" />
+        <Progress label="Crítico" value={15} tone="danger" />
+        <Progress label="Acento" value={80} tone="accent" />
+      </Specimen>
+      <Specimen {...specimen('esqueleto')}>
+        <Skeleton lines={3} />
+        <Skeleton class="w-1/2" />
+      </Specimen>
+      <Specimen {...specimen('spinner')}>
+        <Spinner size="sm" />
+        <Spinner />
+        <Spinner label="Guardando cambios" />
+      </Specimen>
+      <Specimen {...specimen('tarjetas')}>
+        <Card title="Tarjeta simple" description="Título y descripción, nada más." headingLevel={4} />
+        <Card title="Tarjeta enlace" description="Todo el bloque es un enlace." href="#tarjetas" headingLevel={4} />
+        <Card title="Con cabecera y pie" headingLevel={4} as="article">
+          <Badge slot="header" label="Nuevo" tone="accent" />
+          <p>Contenido libre en el cuerpo.</p>
+          <Button slot="footer" size="sm" variant="secondary" label="Ver más" />
+        </Card>
+        <Card title="Sobre el lienzo" description="Sin relleno, solo el borde." tone="canvas" padding="lg" headingLevel={4} />
+      </Specimen>
+    </Section>
+
+    <Section {...section('feedback')} contained={false}>
+      <Specimen {...specimen('alertas')}>
+        <Alert tone="info" title="Información">Un dato útil que conviene tener a mano.</Alert>
+        <Alert tone="success" title="Hecho">La acción terminó sin problemas.</Alert>
+        <Alert tone="warning" title="Atención">Revisá este punto antes de continuar.</Alert>
+        <Alert tone="danger" title="Error">Algo salió mal y hay que corregirlo.</Alert>
+        <Alert>Alerta sin título.</Alert>
+      </Specimen>
+      <Specimen {...specimen('toasts')}>
+        <Toast title="Cambios guardados" description="Se aplicaron a todo el proyecto." class="max-w-md" />
+        <Toast tone="success" title="Enviado" class="max-w-md" />
+        <Toast tone="warning" title="Conexión lenta" description="Algunas acciones pueden demorar." class="max-w-md" />
+        <Toast tone="danger" title="No se pudo guardar" description="Probá de nuevo en un momento." class="max-w-md">
+          <Button slot="action" size="sm" variant="secondary" label="Reintentar" />
+        </Toast>
+        <Toast tone="info" title="Versión nueva disponible" class="max-w-md" />
+      </Specimen>
+      <Specimen {...specimen('vacio')}>
+        <EmptyState icon="folder" title="Nada por aquí" description="Cuando haya elementos, aparecerán en esta lista.">
+          <Button size="sm" label="Crear el primero" />
+          <Button size="sm" variant="ghost" label="Más información" />
+        </EmptyState>
+        <EmptyState title="Sin resultados" description="Probá con otros términos de búsqueda." />
+      </Specimen>
+    </Section>
+
+    <Section {...section('navegacion')} contained={false}>
+      <Specimen {...specimen('pestanas')}>
+        <Tabs id="demo-tabs" label="Detalle del elemento" tabs={tabItems}>
+          <p slot="resumen">Un resumen breve del elemento seleccionado.</p>
+          <p slot="detalles">Los detalles completos, con todos sus campos.</p>
+          <p slot="historial">El historial de cambios, de más reciente a más antiguo.</p>
+        </Tabs>
+      </Specimen>
+      <Specimen {...specimen('acordeon')}>
+        <Accordion>
+          <AccordionItem name="demo-faq" title="¿Qué incluye?" open>
+            Componentes, tokens y una página de catálogo.
+          </AccordionItem>
+          <AccordionItem name="demo-faq" title="¿Cómo se usa?">
+            Se importa el componente y se le pasan las propiedades.
+          </AccordionItem>
+          <AccordionItem name="demo-faq" title="¿Se puede extender?">
+            Sí, cada pieza acepta una clase adicional.
+          </AccordionItem>
+        </Accordion>
+      </Specimen>
+      <Specimen {...specimen('disclosure')}>
+        <Disclosure summary="Mostrar más detalles">
+          Contenido adicional que se muestra bajo demanda.
+        </Disclosure>
+        <Disclosure summary="Abierto por defecto" open>
+          Este bloque arranca desplegado.
+        </Disclosure>
+      </Specimen>
+      <Specimen {...specimen('migas')}>
+        <Breadcrumb items={breadcrumbItems} label="Ruta de ejemplo" />
+      </Specimen>
+      <Specimen {...specimen('paginacion')}>
+        <Pagination current={5} total={12} hrefFor="?page={page}#paginacion" label="Paginación de resultados" />
+        <Pagination current={1} total={3} hrefFor="?page={page}#paginacion" label="Paginación corta" />
+      </Specimen>
+      <Specimen {...specimen('cabecera')}>
+        <SiteHeader brand="Marca" href="#cabecera" links={sampleHeaderLinks} label="Principal de ejemplo" sticky={false}>
+          <Button size="sm" variant="secondary" label="Ingresar" />
+        </SiteHeader>
+      </Specimen>
+      <Specimen {...specimen('pie')}>
+        <SiteFooter text="Una marca cualquiera" links={sampleFooterLinks} label="Pie de ejemplo" />
+      </Specimen>
+    </Section>
+
+    <Section {...section('bloques')} contained={false}>
+      <Specimen {...specimen('hero')}>
+        <Hero
+          eyebrow="Eyebrow"
+          title="Un título claro."
+          description="Una línea que explica de qué se trata, sin adornos."
+          actions={[
+            { label: 'Empezar', href: '#hero' },
+            { label: 'Saber más', href: '#hero', variant: 'secondary' },
+          ]}
+          headingLevel={4}
+        />
+      </Specimen>
+      <Specimen {...specimen('caracteristicas')}>
+        <FeatureGrid features={features} headingLevel={4} />
+        <FeatureGrid features={features.slice(0, 3)} columns={3} headingLevel={4} />
+        <FeatureGrid features={features.slice(0, 2)} columns={2} headingLevel={4} />
+      </Specimen>
+      <Specimen {...specimen('caracteristica')}>
+        <FeatureCard title="Sin marcador" description="Una característica suelta." headingLevel={4} />
+        <FeatureCard title="Con marcador" description="Lleva un número o una etiqueta." marker="01" headingLevel={4} />
+      </Specimen>
+      <Specimen {...specimen('llamado')}>
+        <CallToAction
+          title="Listo para empezar"
+          description="Una invitación breve con una o dos acciones."
+          actions={[
+            { label: 'Empezar', href: '#llamado' },
+            { label: 'Ver docs', href: '#llamado' },
+          ]}
+          headingLevel={4}
+        />
+      </Specimen>
+      <Specimen {...specimen('seccion')}>
+        <Section id="demo-section" eyebrow="Eyebrow" title="Título de sección" description="Una sección con su contenedor, encabezado y espacio vertical." tone="surface" headingLevel={4}>
+          <Badge label="Contenido de la sección" />
+        </Section>
+      </Specimen>
+      <Specimen {...specimen('contenedor')}>
+        <Container size="sm">
+          <Card title="size sm" description="max-w-2xl" tone="canvas" headingLevel={4} />
+        </Container>
+        <Container size="md">
+          <Card title="size md" description="max-w-4xl" tone="canvas" headingLevel={4} />
+        </Container>
+        <Container size="lg">
+          <Card title="size lg" description="max-w-6xl" tone="canvas" headingLevel={4} />
+        </Container>
+      </Specimen>
+    </Section>
+
+    <Section {...section('cadena-de-mando')} contained={false}>
+      <Specimen {...specimen('intro-pagina')}>
+        <PageIntro eyebrow="Cadena de Mando" title="Creador de ejército" description="Una intro breve de página." />
+      </Specimen>
+      <Specimen {...specimen('grilla-enlaces')}>
+        <LinkGrid label="Ejemplo" items={[{ eyebrow: '32 puestos', title: 'Creador de ejército', description: 'Dos escuadras de 16.', href: '#grilla-enlaces' }, { eyebrow: '1 personaje', title: 'Creador de personaje', description: 'Todo al azar.', href: '#grilla-enlaces' }]} />
+      </Specimen>
+      <Specimen {...specimen('area-trabajo')}>
+        <Workspace><Badge label="Contenido de la herramienta" /></Workspace>
+      </Specimen>
+      <Specimen {...specimen('fila-aspecto')}>
+        <AspectRow etiqueta="Aspecto" valores={['Piel palida']} estado="libre" />
+        <AspectRow etiqueta="Identidad" valores={['Aníbal Otondo «Ani»']} estado="bloqueado" />
+        <AspectRow etiqueta="Especialidad" valores={['Líder de Escuadra']} estado="rol" />
+      </Specimen>
+      <Specimen {...specimen('ficha-personaje')}>
+        <CharacterSheet personaje={personajeDeMuestra} puesto="Sargento" />
+      </Specimen>
+      <Specimen {...specimen('casilla')}>
+        <ol class="contents">
+          <SlotCard casilla={casillaDeMuestra} personaje={personajeDeMuestra} editarHref="#casilla" />
+          <SlotCard casilla={casillaDeMuestra} editarHref="#casilla" />
+          <SlotCard casilla={casillaDeMuestra} cargando editarHref="#casilla" />
+        </ol>
+      </Specimen>
+    </Section>
+  </SplitLayout>
+
+  <SiteFooter slot="footer" text="SyV · Personajes" links={[{ label: 'Inicio', href: '/' }]} />
+</BaseLayout>

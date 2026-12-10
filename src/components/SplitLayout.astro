@@ -1,0 +1,18 @@
+---
+import Container from './Container.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<Container class:list={['lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12', className]}>
+  <aside class="py-6 lg:sticky lg:top-14 lg:max-h-[calc(100dvh-3.5rem)] lg:self-start lg:overflow-y-auto lg:py-12">
+    <slot name="aside" />
+  </aside>
+  <div class="min-w-0">
+    <slot />
+  </div>
+</Container>

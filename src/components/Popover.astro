@@ -1,0 +1,50 @@
+---
+import Button from './Button.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  align?: 'start' | 'end';
+  class?: string;
+}
+
+const { id, label, variant = 'secondary', align = 'start', class: className } = Astro.props;
+
+const areas = {
+  start: 'bottom span-right',
+  end: 'bottom span-left',
+};
+---
+
+<div
+  class:list={['cotton-popover relative inline-block', className]}
+  style={`--cotton-anchor: --popover-${id}; --cotton-area: ${areas[align]}`}
+>
+  <Button variant={variant} popovertarget={id}>
+    <slot name="trigger">{label}</slot>
+  </Button>
+  <div
+    popover
+    id={id}
+    class="cotton-popover-panel m-auto max-w-xs rounded-lg border border-line bg-raised p-2 text-sm text-ink"
+  >
+    <slot />
+  </div>
+</div>
+
+<style>
+  @supports (anchor-name: --a) {
+    .cotton-popover {
+      anchor-name: var(--cotton-anchor);
+    }
+
+    .cotton-popover-panel {
+      position-anchor: var(--cotton-anchor);
+      position-area: var(--cotton-area);
+      position-try-fallbacks: flip-block, flip-inline;
+      inset: auto;
+      margin: 0.5rem 0;
+    }
+  }
+</style>

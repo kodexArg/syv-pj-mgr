@@ -1,0 +1,29 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  seccion?: 'inicio' | 'cadena-de-mando' | 'ejercito' | 'personaje';
+}
+
+const { title, description, seccion = 'inicio' } = Astro.props;
+
+const links = [
+  { label: 'Cadena de Mando', href: '/cadena-de-mando', current: seccion === 'cadena-de-mando' },
+  { label: 'Ejército', href: '/cadena-de-mando/ejercito', current: seccion === 'ejercito' },
+  { label: 'Personaje', href: '/cadena-de-mando/personaje', current: seccion === 'personaje' },
+];
+---
+
+<BaseLayout title={`${title} · SyV`} description={description} noindex>
+  <SiteHeader slot="header" brand="SyV · Personajes" links={links} />
+  <slot />
+  <SiteFooter
+    slot="footer"
+    text="Subordinación y Valor · los personajes los define syv-pj"
+    links={[{ label: 'Catálogo de componentes', href: '/briefcase' }]}
+  />
+</BaseLayout>

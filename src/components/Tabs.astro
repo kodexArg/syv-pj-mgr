@@ -1,0 +1,92 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  tabs: { id: string; label: string }[];
+  active?: string;
+  class?: string;
+}
+
+const { id, label, tabs, active, class: className } = Astro.props;
+const current = tabs.some((tab) => tab.id === active) ? active : tabs[0]?.id;
+---
+
+<cotton-tabs data-tabs class:list={['block', className]}>
+  <div role="tablist" aria-label={label} class="flex gap-1 overflow-x-auto border-b border-line">
+    {
+      tabs.map((tab) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-tab-${tab.id}`}
+          aria-selected={tab.id === current ? 'true' : 'false'}
+          aria-controls={`${id}-panel-${tab.id}`}
+          tabindex={tab.id === current ? 0 : -1}
+          class="-mb-px h-10 shrink-0 cursor-pointer border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors duration-150 hover:text-ink aria-selected:border-ink aria-selected:text-ink"
+        >
+          {tab.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    tabs.map((tab) => (
+      <div
+        role="tabpanel"
+        id={`${id}-panel-${tab.id}`}
+        aria-labelledby={`${id}-tab-${tab.id}`}
+        tabindex="0"
+        class="pt-4 text-sm leading-relaxed text-muted"
+      >
+        <slot name={tab.id} />
+      </div>
+    ))
+  }
+</cotton-tabs>
+
+<script>
+  class CottonTabs extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready === 'true') return;
+      const list = this.querySelector<HTMLElement>('[role="tablist"]');
+      const tabs = Array.from(this.querySelectorAll<HTMLElement>('[role="tab"]'));
+      if (!list || tabs.length === 0) return;
+      this.dataset.ready = 'true';
+
+      const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls') ?? ''));
+
+      const select = (index: number, focus = false) => {
+        tabs.forEach((tab, i) => {
+          const on = i === index;
+          tab.setAttribute('aria-selected', on ? 'true' : 'false');
+          tab.tabIndex = on ? 0 : -1;
+          const panel = panels[i];
+          if (panel) panel.hidden = !on;
+        });
+        if (focus) tabs[index].focus();
+      };
+
+      const initial = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+      select(Math.max(0, initial));
+
+      tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
+
+      list.addEventListener('keydown', (event) => {
+        const index = tabs.findIndex((tab) => tab === (event.target as Element).closest('[role="tab"]'));
+        if (index < 0) return;
+        const last = tabs.length - 1;
+        const targets: Record<string, number> = {
+          ArrowRight: index === last ? 0 : index + 1,
+          ArrowLeft: index === 0 ? last : index - 1,
+          Home: 0,
+          End: last,
+        };
+        if (!(event.key in targets)) return;
+        event.preventDefault();
+        select(targets[event.key], true);
+      });
+    }
+  }
+
+  if (!customElements.get('cotton-tabs')) customElements.define('cotton-tabs', CottonTabs);
+</script>

@@ -1,0 +1,55 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'role'> {
+  id: string;
+  name?: string;
+  label: string;
+  hint?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  name = id,
+  label,
+  hint,
+  checked = false,
+  disabled = false,
+  class: className,
+  'aria-describedby': extraDescribedBy,
+  ...rest
+} = Astro.props;
+
+const describedBy = [extraDescribedBy, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined;
+---
+
+<div class:list={['flex flex-col gap-0.5 has-disabled:opacity-50', className]}>
+  <label for={id} class="flex min-h-6 cursor-pointer items-center gap-3 has-disabled:cursor-not-allowed">
+    <span class="relative inline-flex h-5 w-9 shrink-0">
+      <input
+        {...rest}
+        type="checkbox"
+        role="switch"
+        {id}
+        {name}
+        checked={checked}
+        disabled={disabled}
+        aria-describedby={describedBy}
+        class="peer absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed"
+      />
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 rounded-full border border-line-strong bg-raised transition-colors duration-150 peer-checked:border-ink peer-checked:bg-ink peer-hover:border-muted peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+      ></span>
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute top-0.5 left-0.5 size-4 rounded-full bg-muted transition-transform duration-150 peer-checked:translate-x-4 peer-checked:bg-canvas"
+      ></span>
+    </span>
+    <span class="text-sm leading-5 text-ink">{label}</span>
+  </label>
+  {hint && <p id={`${id}-hint`} class="pl-12 text-xs leading-relaxed text-muted">{hint}</p>}
+</div>

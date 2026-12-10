@@ -1,0 +1,100 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  current: number;
+  total: number;
+  hrefFor?: string;
+  label?: string;
+  previousLabel?: string;
+  nextLabel?: string;
+  class?: string;
+}
+
+const {
+  current,
+  total,
+  hrefFor = '?page={page}',
+  label = 'Paginación',
+  previousLabel = 'Anterior',
+  nextLabel = 'Siguiente',
+  class: className,
+} = Astro.props;
+
+const hrefOf = (page: number) => hrefFor.replace('{page}', String(page));
+
+const numbers = [
+  ...new Set([1, total, current - 1, current, current + 1].filter((page) => page >= 1 && page <= total)),
+].sort((a, b) => a - b);
+
+const entries: (number | null)[] = [];
+numbers.forEach((page, index) => {
+  const previous = numbers[index - 1];
+  if (previous !== undefined && page - previous === 2) entries.push(previous + 1);
+  else if (previous !== undefined && page - previous > 2) entries.push(null);
+  entries.push(page);
+});
+
+const item = 'inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-md px-2 text-sm transition-colors duration-150';
+const idle = 'text-muted hover:bg-raised hover:text-ink';
+const hasPrevious = current > 1;
+const hasNext = current < total;
+---
+
+<nav aria-label={label} class={className}>
+  <ul class="flex flex-wrap items-center gap-1">
+    <li>
+      {
+        hasPrevious ? (
+          <a href={hrefOf(current - 1)} rel="prev" class:list={[item, idle]}>
+            <Icon name="chevron-left" size={16} />
+            <span class="max-sm:sr-only">{previousLabel}</span>
+          </a>
+        ) : (
+          <span aria-disabled="true" class:list={[item, 'cursor-not-allowed text-muted opacity-50']}>
+            <Icon name="chevron-left" size={16} />
+            <span class="max-sm:sr-only">{previousLabel}</span>
+          </span>
+        )
+      }
+    </li>
+    {
+      entries.map((entry) => (
+        <li>
+          {entry === null ? (
+            <span aria-hidden="true" class="inline-flex h-8 min-w-8 items-center justify-center text-sm text-subtle">
+              …
+            </span>
+          ) : entry === current ? (
+            <a
+              href={hrefOf(entry)}
+              aria-current="page"
+              class:list={[item, 'border border-line-strong bg-raised font-medium text-ink']}
+            >
+              {entry}
+            </a>
+          ) : (
+            <a href={hrefOf(entry)} class:list={[item, idle]}>
+              {entry}
+            </a>
+          )}
+        </li>
+      ))
+    }
+    <li>
+      {
+        hasNext ? (
+          <a href={hrefOf(current + 1)} rel="next" class:list={[item, idle]}>
+            <span class="max-sm:sr-only">{nextLabel}</span>
+            <Icon name="chevron-right" size={16} />
+          </a>
+        ) : (
+          <span aria-disabled="true" class:list={[item, 'cursor-not-allowed text-muted opacity-50']}>
+            <span class="max-sm:sr-only">{nextLabel}</span>
+            <Icon name="chevron-right" size={16} />
+          </span>
+        )
+      }
+    </li>
+  </ul>
+</nav>

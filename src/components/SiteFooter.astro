@@ -1,0 +1,36 @@
+---
+import Container from './Container.astro';
+
+interface Link {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  text: string;
+  links?: Link[];
+  label?: string;
+}
+
+const { text, links = [], label = 'Pie de página' } = Astro.props;
+---
+
+<footer class="border-t border-line py-6">
+  <Container class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-subtle">
+    <p>{text}</p>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+      {links.length > 0 && (
+        <nav aria-label={label}>
+          <ul class="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {links.map((link) => (
+              <li>
+                <a href={link.href} class="text-subtle transition-colors duration-150 hover:text-ink">{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <slot />
+    </div>
+  </Container>
+</footer>

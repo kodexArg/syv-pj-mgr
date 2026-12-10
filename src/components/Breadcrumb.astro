@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+
+interface Item {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: Item[];
+  label?: string;
+  class?: string;
+}
+
+const { items, label = 'Migas de pan', class: className } = Astro.props;
+---
+
+<nav aria-label={label} class={className}>
+  <ol class="flex flex-wrap items-center gap-1.5 text-sm">
+    {
+      items.map((item, index) => {
+        const last = index === items.length - 1;
+        return (
+          <li class="inline-flex items-center gap-1.5">
+            {last || !item.href ? (
+              <span aria-current={last ? 'page' : undefined} class={last ? 'text-ink' : 'text-muted'}>
+                {item.label}
+              </span>
+            ) : (
+              <a
+                href={item.href}
+                class="rounded-xs text-muted transition-colors duration-150 hover:text-ink"
+              >
+                {item.label}
+              </a>
+            )}
+            {!last && <Icon name="chevron-right" size={14} class="text-subtle" />}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

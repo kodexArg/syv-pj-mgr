@@ -1,0 +1,22 @@
+---
+interface Props {
+  text: string;
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+  size?: 1 | 2 | 3 | 4 | 5 | 6;
+  class?: string;
+}
+
+const { text, level = 1, size, class: className } = Astro.props;
+const Tag = `h${level}`;
+
+const sizes = {
+  1: 'text-4xl leading-[1.05] md:text-6xl',
+  2: 'text-2xl leading-tight md:text-3xl',
+  3: 'text-xl leading-snug',
+  4: 'text-lg leading-snug',
+  5: 'text-base leading-snug',
+  6: 'text-sm leading-snug',
+};
+---
+
+<Tag class:list={['text-balance font-medium tracking-tight text-ink', sizes[size ?? level], className]}>{text}</Tag>

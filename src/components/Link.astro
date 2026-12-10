@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  label?: string;
+  external?: boolean;
+  externalLabel?: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const {
+  href,
+  label,
+  external = false,
+  externalLabel = '(se abre en una pestaña nueva)',
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<a
+  {...rest}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  class:list={[
+    'inline-flex items-baseline gap-1 rounded-xs text-accent underline decoration-accent/40 underline-offset-4 transition-colors duration-150 hover:decoration-accent',
+    className,
+  ]}
+>
+  <slot>{label}</slot>
+  {
+    external && (
+      <>
+        <Icon name="arrow-up-right" size={14} class="self-center" />
+        <span class="sr-only">{externalLabel}</span>
+      </>
+    )
+  }
+</a>

@@ -1,0 +1,17 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import ArmyBuilder from '../../components/ArmyBuilder.svelte';
+import PageIntro from '../../components/PageIntro.astro';
+import Workspace from '../../components/Workspace.astro';
+---
+
+<AppLayout title="Creador de ejército" seccion="ejercito">
+  <PageIntro
+    eyebrow="Cadena de Mando"
+    title="Creador de ejército"
+    description="Cada casilla es un puesto de la escuadra tipo: el rango y la especialidad salen del puesto, el resto se sortea."
+  />
+  <Workspace>
+    <ArmyBuilder client:load editorHref="/cadena-de-mando/personaje" />
+  </Workspace>
+</AppLayout>

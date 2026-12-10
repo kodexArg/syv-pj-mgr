@@ -1,0 +1,29 @@
+---
+import FeatureCard from './FeatureCard.astro';
+
+interface Feature {
+  title: string;
+  description: string;
+}
+
+interface Props {
+  features: Feature[];
+  columns?: 2 | 3 | 4;
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+}
+
+const { features, columns = 4, headingLevel = 3, class: className } = Astro.props;
+
+const grids = {
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
+};
+---
+
+<div class:list={['grid border-t border-l border-line *:border-r *:border-b *:border-line', grids[columns], className]}>
+  {features.map((feature, index) => (
+    <FeatureCard {...feature} headingLevel={headingLevel} marker={String(index + 1).padStart(2, '0')} />
+  ))}
+</div>

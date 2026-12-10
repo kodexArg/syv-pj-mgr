@@ -1,0 +1,50 @@
+---
+interface Props {
+  name: string;
+  src?: string;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { name, src, size = 'md', class: className } = Astro.props;
+
+const sizes = {
+  sm: { box: 'size-8 text-xs', px: 32 },
+  md: { box: 'size-10 text-sm', px: 40 },
+  lg: { box: 'size-14 text-base', px: 56 },
+};
+
+const initials = name
+  .trim()
+  .split(/\s+/)
+  .slice(0, 2)
+  .map((part) => part.charAt(0).toUpperCase())
+  .join('');
+
+const current = sizes[size];
+---
+
+{
+  src ? (
+    <img
+      src={src}
+      alt={name}
+      width={current.px}
+      height={current.px}
+      loading="lazy"
+      class:list={['shrink-0 rounded-full bg-raised object-cover', current.box, className]}
+    />
+  ) : (
+    <span
+      role="img"
+      aria-label={name}
+      class:list={[
+        'inline-flex shrink-0 items-center justify-center rounded-full bg-raised font-medium text-muted select-none',
+        current.box,
+        className,
+      ]}
+    >
+      <span aria-hidden="true">{initials}</span>
+    </span>
+  )
+}

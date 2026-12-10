@@ -1,0 +1,22 @@
+---
+interface Props {
+  label?: string;
+  size?: 'sm' | 'md';
+  class?: string;
+}
+
+const { label = 'Cargando', size = 'md', class: className } = Astro.props;
+
+const sizes = {
+  sm: 'size-4',
+  md: 'size-6',
+};
+---
+
+<span role="status" class:list={['inline-flex', className]}>
+  <span
+    aria-hidden="true"
+    class:list={['animate-spin rounded-full border-2 border-line border-t-ink', sizes[size]]}
+  ></span>
+  <span class="sr-only">{label}</span>
+</span>

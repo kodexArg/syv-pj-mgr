@@ -1,0 +1,24 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import Input from './Input.astro';
+
+interface Props {
+  id: string;
+  name?: string;
+  label: string;
+  placeholder?: string;
+  action?: string;
+  buttonLabel?: string;
+  class?: string;
+}
+
+const { id, name = 'q', label, placeholder, action, buttonLabel, class: className } = Astro.props;
+---
+
+<form role="search" {action} method="get" class:list={['flex items-center gap-2', className]}>
+  <Input {id} {name} {label} {placeholder} type="search" autocomplete="off" labelHidden class="min-w-0 flex-1">
+    <Icon slot="leading" name="search" size={16} />
+  </Input>
+  {buttonLabel && <Button type="submit" label={buttonLabel} />}
+</form>

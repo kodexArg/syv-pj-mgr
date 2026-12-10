@@ -1,0 +1,35 @@
+---
+import Button from './Button.astro';
+
+interface Props {
+  id: string;
+  text: string;
+  position?: 'top' | 'bottom';
+  label?: string;
+  href?: string;
+  class?: string;
+}
+
+const { id, text, position = 'top', label, href, class: className } = Astro.props;
+
+const positions = {
+  top: 'bottom-full mb-2',
+  bottom: 'top-full mt-2',
+};
+---
+
+<span class:list={['group relative inline-flex', className]}>
+  <slot>
+    {label && <Button label={label} href={href} variant="secondary" aria-describedby={id} />}
+  </slot>
+  <span
+    role="tooltip"
+    id={id}
+    class:list={[
+      'pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded-md border border-line bg-raised px-2 py-1 text-xs whitespace-nowrap text-ink opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100',
+      positions[position],
+    ]}
+  >
+    {text}
+  </span>
+</span>

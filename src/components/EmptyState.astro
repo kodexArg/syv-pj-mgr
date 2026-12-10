@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+interface Props {
+  title: string;
+  description?: string;
+  icon?: IconName;
+  class?: string;
+}
+
+const { title, description, icon, class: className } = Astro.props;
+const hasActions = Astro.slots.has('default');
+---
+
+<div
+  class:list={[
+    'flex flex-col items-center gap-3 rounded-lg border border-dashed border-line px-6 py-12 text-center',
+    className,
+  ]}
+>
+  {
+    icon && (
+      <span class="inline-flex size-10 items-center justify-center rounded-md border border-line bg-surface text-muted">
+        <Icon name={icon} size={20} />
+      </span>
+    )
+  }
+  <div class="flex max-w-sm flex-col gap-1.5">
+    <p class="text-base font-medium tracking-tight text-ink">{title}</p>
+    {description && <p class="text-sm leading-relaxed text-muted">{description}</p>}
+  </div>
+  {hasActions && <div class="mt-2 flex flex-wrap items-center justify-center gap-2"><slot /></div>}
+</div>
