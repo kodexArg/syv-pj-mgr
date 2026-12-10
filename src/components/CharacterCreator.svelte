@@ -18,6 +18,7 @@
   let { volverHref }: Props = $props();
 
   let rangos = $state<Rango[]>([]);
+  let escuadras = $state<Escuadra[]>([]);
   let casilla = $state<Casilla | undefined>();
   let faccion = $state(EJERCITOS[Math.floor(Math.random() * EJERCITOS.length)].faccion);
   let rango = $state('');
@@ -26,8 +27,11 @@
   let error = $state<string | undefined>();
   const bloqueados = new SvelteSet<string>();
 
-  const rol = $derived<Rol>(casilla ? rolDeCasilla(casilla) : { faccion, rango: rango || undefined });
-  const fijadosPorRol = $derived(casilla ? aspectosFijadosPorRol(rol) : []);
+  const subfaccionDelEjercito = $derived(escuadras.find((e) => e.faccion === faccion)?.subfaccion);
+  const rol = $derived<Rol>(
+    casilla ? rolDeCasilla(casilla) : { faccion, subfaccion: subfaccionDelEjercito, rango: rango || undefined },
+  );
+  const fijadosPorRol = $derived(aspectosFijadosPorRol(rol));
   const rangosDelEjercito = $derived(rangos.filter((r) => r.faccion === faccion));
 
   function estadoDe(clave: string): EstadoAspecto {
@@ -74,17 +78,13 @@
     location.assign(`${volverHref}#${casilla.faccion}`);
   }
 
-  async function encontrarCasilla(id: string): Promise<Casilla | undefined> {
-    const escuadras: Escuadra[] = await api.escuadras();
-    return escuadras.flatMap(casillasDe).find((c) => c.id === id);
-  }
 
   onMount(async () => {
     const id = new URL(location.href).searchParams.get('casilla');
     try {
-      rangos = await api.rangos();
+      [rangos, escuadras] = await Promise.all([api.rangos(), api.escuadras()]);
       if (id) {
-        casilla = await encontrarCasilla(id);
+        casilla = escuadras.flatMap(casillasDe).find((c) => c.id === id);
         if (casilla) {
           faccion = casilla.faccion;
           personaje = leerPlantel()[casilla.id];

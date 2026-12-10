@@ -7,6 +7,7 @@ const ACENTOS: Record<string, string> = {
   triguena: 'trigueña',
   castano: 'castaño',
   castano_claro: 'castaño claro',
+  ejercito_regular: 'ejército regular',
 };
 
 export function etiquetaDe(tag: string): string {
