@@ -27,6 +27,8 @@ Ninguno de estos documentos define páginas, menús ni diseño concreto: eso se 
 
 ## Reglas
 
+- **Siempre detrás de Zero Trust, solo `gcavedal@gmail.com`.** Todo hostname del proyecto es un destino de la app de Access `syv-pj-api` (política única: ese correo, login con Google). Nunca se publica un hostname, ruta o Worker nuevo antes de sumarlo a esa app; `workers_dev` y `preview_urls` quedan en `false`. Ver [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md#acceso).
+
 - Se programa en Astro. Svelte solo para interactividad en el cliente; React solo para integrar componentes existentes de ese ecosistema.
 - Todo es un componente reutilizable y parametrizado. Toda página usa un layout.
 - Código sin comentarios.
