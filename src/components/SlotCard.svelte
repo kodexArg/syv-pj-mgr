@@ -2,6 +2,7 @@
   import type { Personaje } from '../lib/api';
   import type { Casilla } from '../lib/escuadra';
   import { etiquetaDe } from '../lib/etiquetas';
+  import { crearAspecto } from '../lib/personaje/aspectos';
 
   interface Props {
     casilla: Casilla;
@@ -13,6 +14,9 @@
   }
 
   let { casilla, personaje, cargando = false, error, editarHref, onrerolear }: Props = $props();
+
+  const aspectoFenotipo = crearAspecto('fenotipo');
+  const fenotipo = $derived(personaje ? aspectoFenotipo.leer(personaje) : []);
 </script>
 
 <li
@@ -41,6 +45,9 @@
       <p class="font-mono text-xs text-subtle tabular-nums">
         C{personaje.atributos.cuerpo} M{personaje.atributos.mente} A{personaje.atributos.alma} · {etiquetaDe(personaje.identidad.genero)}, {personaje.identidad.edad}
       </p>
+      {#if fenotipo.length}
+        <p class="text-xs text-subtle">{fenotipo.join(' · ')}</p>
+      {/if}
     </div>
   {:else}
     <p class="flex-1 text-sm text-subtle">{error ?? 'Vacante'}</p>

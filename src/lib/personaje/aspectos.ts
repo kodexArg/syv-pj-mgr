@@ -44,6 +44,22 @@ function porCategoria(categoria: string, etiqueta: string, fijableEnMotor = fals
   });
 }
 
+const CATEGORIAS_DE_FENOTIPO = ['ascendencia', 'piel', 'pelo'];
+
+const fenotipo: Fabrica = () => ({
+  clave: 'fenotipo',
+  etiqueta: 'Fenotipo',
+  leer: (personaje) => {
+    const valor = (categoria: string) => tagsDe(personaje, categoria).map(etiquetaDe)[0];
+    const [ascendencia, piel, pelo] = CATEGORIAS_DE_FENOTIPO.map(valor);
+    if (!ascendencia) return [];
+    return [ascendencia, `Piel ${piel?.toLowerCase()}`, `Pelo ${pelo?.toLowerCase()}`];
+  },
+  exigir: () => [],
+  conservar: (destino, origen) =>
+    CATEGORIAS_DE_FENOTIPO.reduce((personaje, categoria) => reemplazarCategoria(personaje, origen, categoria), destino),
+});
+
 const especialidad: Fabrica = () => {
   const base = porCategoria('especialidad', 'Especialidad', true)();
   return {
@@ -58,6 +74,7 @@ const especialidad: Fabrica = () => {
 
 const FABRICAS: Record<string, Fabrica> = {
   identidad,
+  fenotipo,
   subfaccion: porCategoria('subfaccion', 'Subfacción', true),
   especialidad,
   entrenamiento: porCategoria('entrenamiento', 'Entrenamiento'),
