@@ -1,3 +1,5 @@
+import type { Filtro } from './filtro';
+
 export interface Identidad {
   slug: string | null;
   nombre: string;
@@ -15,6 +17,7 @@ export interface Personaje {
   historia: string | null;
   extras: Record<string, unknown> | null;
   metadatos?: { creado_en?: string; canonizado_en: string | null };
+  retrato?: string | null;
   es_canon: boolean;
   fatiga_max: number;
   moral_max: number;
@@ -50,7 +53,7 @@ export interface Puesto {
   variantes?: Variante[];
 }
 
-export interface Escuadra {
+export interface EscuadraTipo {
   slug: string;
   title: string;
   faccion: string;
@@ -79,6 +82,43 @@ export interface PlantelDeHojas {
   personajes: Personaje[];
 }
 
+export interface PuestoDeEscuadra {
+  orden: number;
+  nombre: string;
+  rango: string | null;
+  especialidad: string | null;
+  restricciones: Filtro;
+  personaje: string | null;
+}
+
+export interface Escuadra {
+  slug: string;
+  nombre: string;
+  ejercito: string;
+  restricciones: Filtro;
+  puestos: PuestoDeEscuadra[];
+  metadatos: { creado_en: string; canonizado_en: string | null; ultima_actualizacion: string | null };
+}
+
+export type BorradorDeEscuadra = Pick<Escuadra, 'nombre' | 'ejercito' | 'restricciones'> & {
+  puestos: Omit<PuestoDeEscuadra, 'personaje'>[] | PuestoDeEscuadra[];
+};
+
+export interface EjercitoDeJuego {
+  slug: string;
+  nombre: string;
+  faccion: string;
+  desde: number;
+  escuadras: string[];
+}
+
+export interface PaginaDePersonajes {
+  total: number;
+  pagina: number;
+  por_pagina: number;
+  personajes: Personaje[];
+}
+
 export class ErrorApi extends Error {
   constructor(
     readonly estado: number,
@@ -90,12 +130,29 @@ export class ErrorApi extends Error {
 
 const BASE = '/api';
 
+async function motivo(respuesta: Response, ruta: string): Promise<string> {
+  try {
+    const cuerpo = (await respuesta.json()) as { detail?: unknown };
+    if (typeof cuerpo.detail === 'string') return cuerpo.detail;
+  } catch {
+    return `${ruta.split('?')[0]} respondió ${respuesta.status}`;
+  }
+  return `${ruta.split('?')[0]} respondió ${respuesta.status}`;
+}
+
 async function pedir<T>(ruta: string, inicio: RequestInit = {}): Promise<T> {
   const respuesta = await fetch(`${BASE}${ruta}`, { ...inicio, headers: { accept: 'application/json', ...inicio.headers } });
-  if (!respuesta.ok) {
-    throw new ErrorApi(respuesta.status, `${ruta.split('?')[0]} respondió ${respuesta.status}`);
-  }
+  if (!respuesta.ok) throw new ErrorApi(respuesta.status, await motivo(respuesta, ruta));
+  if (respuesta.status === 204) return undefined as T;
   return respuesta.json() as Promise<T>;
+}
+
+function conCuerpo<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> {
+  return pedir<T>(ruta, {
+    method: metodo,
+    headers: cuerpo === undefined ? {} : { 'content-type': 'application/json' },
+    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+  });
 }
 
 function obtener<T>(ruta: string, parametros?: URLSearchParams): Promise<T> {
@@ -103,12 +160,18 @@ function obtener<T>(ruta: string, parametros?: URLSearchParams): Promise<T> {
   return pedir<T>(`${ruta}${consulta}`);
 }
 
-function enviar<T>(ruta: string, cuerpo: unknown): Promise<T> {
-  return pedir<T>(ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
+function parametrosDe(filtro: Filtro, extra: Record<string, string | number | undefined> = {}): URLSearchParams {
+  const parametros = new URLSearchParams();
+  for (const [clave, valor] of Object.entries({ ...filtro, ...extra })) {
+    if (valor === undefined || valor === null || valor === '') continue;
+    if (Array.isArray(valor)) for (const tag of valor) parametros.append('tag', tag);
+    else parametros.set(clave, String(valor));
+  }
+  return parametros;
 }
 
 export const api = {
-  escuadras: () => obtener<Escuadra[]>('/meta/escuadra'),
+  escuadrasTipo: () => obtener<EscuadraTipo[]>('/meta/escuadra'),
   rangos: () => obtener<Rango[]>('/meta/rangos'),
   catalogo: (categoria: string) => obtener<Record<string, unknown>[]>(`/meta/${categoria}`),
   generar: (pedido: PedidoGeneracion) => {
@@ -119,7 +182,21 @@ export const api = {
     return obtener<Personaje>('/generar', parametros);
   },
   personaje: (slug: string) => obtener<Personaje>(`/personaje/${encodeURIComponent(slug)}`),
-  canonizar: (personaje: Personaje) => enviar<Personaje>('/canonizar', personaje),
+  retratoDe: (slug: string) => `${BASE}/personaje/${encodeURIComponent(slug)}/retrato`,
+  canonizar: (personaje: Personaje) => conCuerpo<Personaje>('POST', '/canonizar', personaje),
+  canonizarVarios: (personajes: Personaje[]) => conCuerpo<Personaje[]>('POST', '/canonizar', personajes),
+  personajes: (filtro: Filtro, pagina = 1, por_pagina = 200) =>
+    obtener<PaginaDePersonajes>('/personajes', parametrosDe(filtro, { pagina, por_pagina })),
+  ejercitos: () => obtener<EjercitoDeJuego[]>('/ejercitos'),
+  escuadras: (ejercito?: string) => obtener<Escuadra[]>('/escuadras', parametrosDe({}, { ejercito })),
+  escuadra: (slug: string) => obtener<Escuadra>(`/escuadra/${encodeURIComponent(slug)}`),
+  crearEscuadra: (borrador: Partial<BorradorDeEscuadra>, desde?: string) =>
+    conCuerpo<Escuadra>('POST', `/escuadras${desde ? `?desde=${encodeURIComponent(desde)}` : ''}`, borrador),
+  guardarEscuadra: (slug: string, borrador: BorradorDeEscuadra) => conCuerpo<Escuadra>('PUT', `/escuadra/${encodeURIComponent(slug)}`, borrador),
+  borrarEscuadra: (slug: string) => conCuerpo<void>('DELETE', `/escuadra/${encodeURIComponent(slug)}`),
+  asignarPuesto: (slug: string, orden: number, personaje: string | null) =>
+    conCuerpo<Escuadra>('PUT', `/escuadra/${encodeURIComponent(slug)}/puesto/${orden}`, { personaje }),
+  canonizarEscuadra: (slug: string) => conCuerpo<Escuadra>('POST', `/escuadra/${encodeURIComponent(slug)}/canonizar`),
   hojas: (parametros: URLSearchParams) => {
     parametros.set('formato', 'hoja');
     return obtener<PlantelDeHojas>('/plantel', parametros);

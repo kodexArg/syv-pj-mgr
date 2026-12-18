@@ -8,6 +8,11 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://syv-pj-mgr.kodexarg.com',
   adapter: cloudflare(),
+  redirects: {
+    '/cadena-de-mando/ejercito': '/cadena-de-mando/personas',
+    '/cadena-de-mando/plantel': '/cadena-de-mando/ejercitos',
+    '/cadena-de-mando/ficha': '/cadena-de-mando/personas',
+  },
   integrations: [svelte(), react()],
   vite: {
     plugins: [tailwindcss()],

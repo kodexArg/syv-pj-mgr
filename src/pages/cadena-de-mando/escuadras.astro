@@ -1,0 +1,13 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import SquadWizard from '../../components/SquadWizard.svelte';
+import Workspace from '../../components/Workspace.astro';
+---
+
+<AppLayout title="Escuadras" seccion="escuadras">
+  <PageIntro title="Escuadras" />
+  <Workspace>
+    <SquadWizard client:only="svelte" href="/cadena-de-mando/escuadras" ejercitosHref="/cadena-de-mando/ejercitos" />
+  </Workspace>
+</AppLayout>

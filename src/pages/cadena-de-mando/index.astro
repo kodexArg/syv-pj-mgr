@@ -5,32 +5,14 @@ import PageIntro from '../../components/PageIntro.astro';
 ---
 
 <AppLayout title="Cadena de Mando" seccion="cadena-de-mando">
-  <PageIntro
-    eyebrow="Juego"
-    title="Cadena de Mando"
-    description="Solo los dos ejércitos del juego: la Confederación y el Ejército Rojo. Todo nace al azar y después se ajusta."
-  />
+  <PageIntro title="Cadena de Mando" description="Buscá gente, armá escuadras y canonizalas para que el juego las reparta." />
   <LinkGrid
-    label="Herramientas"
+    label="Áreas"
     items={[
-      {
-        eyebrow: '32 puestos',
-        title: 'Creador de ejército',
-        description: 'Completá las dos escuadras de 16 puestos, re-sorteá a quien quieras y mandalo a editar.',
-        href: '/cadena-de-mando/ejercito',
-      },
-      {
-        eyebrow: '1 personaje',
-        title: 'Creador de personaje',
-        description: 'Sorteá un soldado de cualquiera de los dos ejércitos y fijá los aspectos que te gusten.',
-        href: '/cadena-de-mando/personaje',
-      },
-      {
-        eyebrow: 'canon',
-        title: 'Plantel canonizado',
-        description: 'Los 32 puestos guardados en la API, con su patente y su ficha. Es lo que el juego reparte como cartas.',
-        href: '/cadena-de-mando/plantel',
-      },
+      { title: 'Personas', description: 'Todos los canonizados en formación, con filtros por grado, tono y prenda, y la ficha en vivo.', href: '/cadena-de-mando/personas' },
+      { title: 'Escuadras', description: 'De 7, 11 o 16 puestos: requisitos, puestos, gente y canonización, en cuatro pasos.', href: '/cadena-de-mando/escuadras' },
+      { title: 'Ejércitos', description: 'Rojo y Confederación, con sus escuadras canonizadas y la vigente para el juego.', href: '/cadena-de-mando/ejercitos' },
+      { title: 'Generar uno', description: 'Sorteá un soldado, fijá aspectos y canonizalo como disponible.', href: '/cadena-de-mando/personaje' },
     ]}
   />
 </AppLayout>

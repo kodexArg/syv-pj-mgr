@@ -37,9 +37,12 @@
 
 ## Estado y datos
 
-- El plantel del creador de ejército vive en `localStorage` del navegador (`syv-pj-mgr:cadena-de-mando:plantel:v1`). Es un borrador por visitante.
-- Persistir personajes es tarea de la API (`POST /canonizar`, D1). Los sorteos en bloque del creador de ejército piden las hojas de `GET /plantel?formato=hoja`, que traen la vestidura de la escuadra y el tag `cadena_de_mando/<numero>`; el mgr las canoniza tal cual. Un personaje sorteado o editado de a uno recibe ese tag al canonizarse.
-- El plantel canonizado se lee de la API (`GET /plantel?canonizado=1&formato=hoja`), no de `localStorage`. El contrato vive solo en `src/lib/canon.ts`.
+- El mgr no guarda estado propio: personas, escuadras y ejércitos viven en la API (D1). Nada queda en `localStorage`.
+- **Personas** son solo los canonizados (`GET /personajes`, paginado de a 200). Los filtros corren en el navegador con la misma semántica que el `filtro` de la API (`src/lib/filtro.ts`), para contar por opción al instante.
+- **Generar** sortea hojas con `GET /plantel?formato=hoja` y las canoniza en lote con `POST /canonizar` al confirmar.
+- **Escuadras** (`/escuadras`, `/escuadra/{slug}`): requisitos y puestos usan el mismo `filtro`; una persona ocupa una sola escuadra y la API responde 409 con el motivo si no cumple.
+- **Ejércitos** (`GET /ejercitos`) son de solo lectura; `GET /plantel?canonizado=1` sale de la última escuadra canonizada de cada uno.
+- La apariencia sale de los tags `piel/*`, `pelo/*` y `uniforme/<paso>/<valor>`, dibujada con las paletas de Cadena de Mando (`src/lib/apariencia.ts`).
 
 ## Variables de entorno
 
