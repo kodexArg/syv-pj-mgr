@@ -1,0 +1,13 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import CanonSheet from '../../components/CanonSheet.svelte';
+import PageIntro from '../../components/PageIntro.astro';
+import Workspace from '../../components/Workspace.astro';
+---
+
+<AppLayout title="Ficha canonizada" seccion="plantel">
+  <PageIntro eyebrow="Cadena de Mando" title="Ficha canonizada" description="La ficha vigente del personaje, tal como la guarda la API." />
+  <Workspace>
+    <CanonSheet client:only="svelte" volverHref="/cadena-de-mando/plantel" />
+  </Workspace>
+</AppLayout>

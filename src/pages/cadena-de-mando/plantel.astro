@@ -1,0 +1,17 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import CanonRoster from '../../components/CanonRoster.svelte';
+import PageIntro from '../../components/PageIntro.astro';
+import Workspace from '../../components/Workspace.astro';
+---
+
+<AppLayout title="Plantel canonizado" seccion="plantel">
+  <PageIntro
+    eyebrow="Cadena de Mando"
+    title="Plantel canonizado"
+    description="Los 32 puestos tal como los guarda la API: cada personaje canonizado tiene su patente y es el que el juego reparte como carta."
+  />
+  <Workspace>
+    <CanonRoster client:only="svelte" fichaHref="/cadena-de-mando/ficha" editorHref="/cadena-de-mando/personaje" />
+  </Workspace>
+</AppLayout>

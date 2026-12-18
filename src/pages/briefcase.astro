@@ -70,8 +70,11 @@ import CharacterSheet from '../components/CharacterSheet.svelte';
 import LinkGrid from '../components/LinkGrid.astro';
 import PageIntro from '../components/PageIntro.astro';
 import SlotCard from '../components/SlotCard.svelte';
+import CanonSlotCard from '../components/CanonSlotCard.svelte';
+import ConfirmButton from '../components/ConfirmButton.svelte';
+import PatentBadge from '../components/PatentBadge.svelte';
 import Workspace from '../components/Workspace.astro';
-import { casillaDeMuestra, personajeDeMuestra } from '../lib/fixtures/personaje';
+import { canonizadoDeMuestra, casillaDeMuestra, personajeCanonizadoDeMuestra, personajeDeMuestra } from '../lib/fixtures/personaje';
 
 interface SectionMeta {
   id: string;
@@ -139,6 +142,9 @@ const specimens: SpecimenMeta[] = [
   { id: 'fila-aspecto', section: 'cadena-de-mando', title: 'Fila de aspecto', file: 'AspectRow.svelte', description: 'Libre, fijada por el usuario o fijada por el puesto.', layout: 'stack' },
   { id: 'ficha-personaje', section: 'cadena-de-mando', title: 'Ficha de personaje', file: 'CharacterSheet.svelte', layout: 'stack' },
   { id: 'casilla', section: 'cadena-de-mando', title: 'Casilla de escuadra', file: 'SlotCard.svelte', layout: 'grid' },
+  { id: 'patente', section: 'cadena-de-mando', title: 'Patente', file: 'PatentBadge.svelte', description: 'El slug que la API le asigna a un personaje al canonizarlo.' },
+  { id: 'casilla-canonizada', section: 'cadena-de-mando', title: 'Casilla canonizada', file: 'CanonSlotCard.svelte', description: 'Un puesto del plantel guardado en la API, con patente o vacío.', layout: 'grid' },
+  { id: 'boton-confirmar', section: 'cadena-de-mando', title: 'Botón con confirmación', file: 'ConfirmButton.svelte', description: 'Para acciones persistentes: abre un diálogo antes de actuar.' },
   { id: 'logo', section: 'cadena-de-mando', title: 'Logo', file: 'Logo.astro', description: 'Cruz y dos galones de sargento; el wordmark es la única aparición de Saira Stencil One.', layout: 'stack' },
   { id: 'boton-herramienta', section: 'cadena-de-mando', title: 'Botón de herramienta', file: 'ToolButton.svelte', description: 'El mismo botón que Button.astro, para las islas Svelte.' },
   { id: 'eleccion-ejercito', section: 'cadena-de-mando', title: 'Elección de ejército', file: 'ArmyChoice.svelte', description: 'Celeste para la Confederación, rojo tierra para el Ejército Rojo.' },
@@ -818,7 +824,23 @@ const features = [
           <SlotCard casilla={casillaDeMuestra} personaje={personajeDeMuestra} editarHref="#casilla" />
           <SlotCard casilla={casillaDeMuestra} editarHref="#casilla" />
           <SlotCard casilla={casillaDeMuestra} cargando editarHref="#casilla" />
+          <SlotCard casilla={casillaDeMuestra} personaje={personajeCanonizadoDeMuestra} editarHref="#casilla" fichaHref="#patente" />
         </ol>
+      </Specimen>
+      <Specimen {...specimen('patente')}>
+        <PatentBadge patente="K7Q2M9XA" />
+        <PatentBadge patente="K7Q2M9XA" href="#patente" />
+      </Specimen>
+      <Specimen {...specimen('casilla-canonizada')}>
+        <ol class="contents">
+          <CanonSlotCard casilla={casillaDeMuestra} canonizado={canonizadoDeMuestra} fichaHref="#casilla-canonizada" llenarHref="#casilla-canonizada" />
+          <CanonSlotCard casilla={casillaDeMuestra} llenarHref="#casilla-canonizada" />
+        </ol>
+      </Specimen>
+      <Specimen {...specimen('boton-confirmar')}>
+        <ConfirmButton client:visible label="Canonizar" title="¿Canonizar este personaje?" confirmLabel="Canonizar">
+          <p>Queda guardado en la API con una patente propia. Es persistente.</p>
+        </ConfirmButton>
       </Specimen>
       <Specimen {...specimen('logo')}>
         <Logo size="lg" sub="personajes" />
