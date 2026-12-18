@@ -142,6 +142,7 @@ export interface AspectoSorteado {
 export interface TonoDePaleta {
   indice: number;
   slug: string;
+  nombre?: string;
   color: string;
 }
 

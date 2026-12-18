@@ -16,7 +16,7 @@ export interface Arranque {
 export type Lector = <T>(ruta: string) => Promise<T>;
 
 const POR_PAGINA = 200;
-const CATALOGOS = ['habilidad', 'aspecto', 'rasgo', 'entrenamiento', 'subfaccion', 'equipo'];
+const CATALOGOS = ['habilidad', 'aspecto', 'rasgo', 'entrenamiento', 'subfaccion', 'equipo', 'ascendencia'];
 
 interface EntradaDeCatalogo {
   nombre?: string;
@@ -24,7 +24,7 @@ interface EntradaDeCatalogo {
 }
 
 async function etiquetasDeCatalogos(leer: Lector): Promise<Record<string, string>> {
-  const listas = await Promise.all(CATALOGOS.map((c) => leer<EntradaDeCatalogo[]>(`/meta/${c}`).then((l) => [c, l] as const)));
+  const listas = await Promise.all(CATALOGOS.map((c) => leer<EntradaDeCatalogo[]>(`/meta/${c}`).then((l) => [c, l] as const, () => [c, [] as EntradaDeCatalogo[]] as const)));
   const mapa: Record<string, string> = {};
   for (const [categoria, lista] of listas) {
     for (const entrada of lista) {
