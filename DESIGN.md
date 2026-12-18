@@ -196,7 +196,7 @@ Paleta cerrada de noche cálida: tintas casi negras, crema para el texto, verde 
 - **Hairline** (#3a352f, `--color-line`) y **Hairline musgo** (#4e564a, `--color-line-strong`): bordes, línea de suelo, hover de borde, bordes punteados de lo vacío.
 
 ### Paletas del juego
-Piel, pelo y telas llegan de la API (`GET /meta/uniforme/paletas`, en `src/lib/paletas.svelte.ts`); `COLORES_DE_PIEZA` de `src/lib/apariencia.ts` completa las piezas fijas. Son datos del juego, no tokens de interfaz: se dibujan tal cual en el muñeco y en las muestras de tono, y nunca se usan para pintar controles. Un valor que no está en la paleta (`enJuego: false`) se muestra vacío con contorno ámbar punteado; si la API no entrega las paletas, `PaletteAlert` lo dice en rojo.
+Piel, pelo y telas llegan de la API (`GET /meta/uniforme/paletas`, en `src/lib/paletas.svelte.ts`); `COLORES_DE_PIEZA` de `src/lib/apariencia.ts` completa las piezas fijas. Son datos del juego, no tokens de interfaz: se dibujan tal cual en el muñeco y en las muestras de tono, y nunca se usan para pintar controles. Un valor que no está en la paleta (`enJuego: false`) se muestra vacío con contorno ámbar punteado; si la API no entrega las paletas, `ApiAlert` lo dice en rojo. Los nombres visibles de rangos, facciones y ejércitos salen de `/meta/rangos`, `/meta/facciones` y `/ejercitos` (`src/lib/nombres.svelte.ts`), nunca de un slug; `cadena-de-mando.ts` solo guarda qué facciones juegan y su tono de bando.
 
 ### Named Rules
 **The Un Solo Neón Rule.** El verde neón (#34e867, `--color-glow`) existe solo como halo radial de fondo; nunca es relleno, texto ni borde.

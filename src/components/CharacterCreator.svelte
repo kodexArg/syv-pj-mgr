@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { api, type EscuadraTipo, type Personaje, type Rango } from '../lib/api';
-  import { EJERCITOS, ejercitoDe } from '../lib/cadena-de-mando';
+  import { FACCIONES_DE_JUEGO } from '../lib/cadena-de-mando';
   import { aparienciaDe, conUniforme, puestoDeJuego, type Zona } from '../lib/apariencia';
   import { EJERCITO_DE_FACCION } from '../lib/escuadras';
   import { rangoDe } from '../lib/insignias';
@@ -17,8 +17,9 @@
   import PatentBadge from './PatentBadge.svelte';
   import Soldier from './Soldier.svelte';
   import ToolButton from './ToolButton.svelte';
-  import PaletteAlert from './PaletteAlert.svelte';
+  import ApiAlert from './ApiAlert.svelte';
   import { cargarPaletas } from '../lib/paletas.svelte';
+  import { cargarNombres, ejercitos } from '../lib/nombres.svelte';
 
   interface Props {
     personasHref: string;
@@ -28,7 +29,7 @@
 
   let rangos = $state<Rango[]>([]);
   let escuadras = $state<EscuadraTipo[]>([]);
-  let faccion = $state(EJERCITOS[Math.floor(Math.random() * EJERCITOS.length)].faccion);
+  let faccion = $state(FACCIONES_DE_JUEGO[Math.floor(Math.random() * FACCIONES_DE_JUEGO.length)].faccion);
   let rango = $state('');
   let personaje = $state<Personaje | undefined>();
   let cargando = $state(false);
@@ -152,7 +153,7 @@
 
   onMount(async () => {
     try {
-      [rangos, escuadras] = await Promise.all([api.rangos(), api.escuadrasTipo(), cargarPaletas()]);
+      [rangos, escuadras] = await Promise.all([api.rangos(), api.escuadrasTipo(), cargarPaletas(), cargarNombres()]);
     } catch (causa) {
       error = causa instanceof Error ? causa.message : 'No se pudo leer la API';
     }
@@ -165,7 +166,7 @@
       <fieldset class="flex flex-col gap-2.5">
         <legend class="rotulo mb-2.5">Ejército</legend>
         <div class="grid grid-cols-2 gap-2">
-          {#each EJERCITOS as ejercito (ejercito.faccion)}
+          {#each ejercitos() as ejercito (ejercito.faccion)}
             <ArmyChoice {ejercito} selected={faccion === ejercito.faccion} onclick={() => cambiarEjercito(ejercito.faccion)} />
           {/each}
         </div>
@@ -216,7 +217,7 @@
   </aside>
 
   <section aria-live="polite" class="flex min-w-0 flex-col gap-4">
-    <PaletteAlert />
+    <ApiAlert />
     {#if error}
       <p role="alert" class="rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>
     {/if}

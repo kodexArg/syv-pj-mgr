@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { api, ErrorApi, type Escuadra, type Personaje } from '../lib/api';
   import { aparienciaDe, tagDeZona, type Zona } from '../lib/apariencia';
-  import { EJERCITOS } from '../lib/cadena-de-mando';
+  import { FACCIONES_DE_JUEGO } from '../lib/cadena-de-mando';
   import { canonizada, FACCION_DE_EJERCITO, filtroDePuesto, motivoParaPuesto } from '../lib/escuadras';
   import { combinar, conTagDeCategoria, cumple, type Filtro } from '../lib/filtro';
   import { asignaciones, leerCanonizados, slugDe } from '../lib/personas';
@@ -12,8 +12,9 @@
   import PersonSheet from './PersonSheet.svelte';
   import SquadDock from './SquadDock.svelte';
   import ToolButton from './ToolButton.svelte';
-  import PaletteAlert from './PaletteAlert.svelte';
+  import ApiAlert from './ApiAlert.svelte';
   import { cargarPaletas } from '../lib/paletas.svelte';
+  import { cargarNombres, ejercitoDe, ejercitos } from '../lib/nombres.svelte';
 
   interface Props {
     escuadraInicial?: string;
@@ -37,7 +38,7 @@
   let error = $state<string | undefined>();
   let aviso = $state<string | undefined>();
   let soloLibres = $state(false);
-  let ejercitoAGenerar = $state(EJERCITOS[0].faccion);
+  let ejercitoAGenerar = $state(FACCIONES_DE_JUEGO[0].faccion);
   let zonaActiva = $state<Zona | undefined>();
 
   const porSlug = $derived(new Map(personajes.map((p) => [slugDe(p), p])));
@@ -112,10 +113,10 @@
 
   async function generar() {
     error = undefined;
-    const ejercito = EJERCITOS.find((e) => e.faccion === ejercitoAGenerar)!;
+    const ejercito = ejercitoDe(ejercitoAGenerar)!;
     const semilla = String(crypto.getRandomValues(new Uint32Array(1))[0] >>> 1);
     try {
-      const { personajes: hojas } = await api.hojas(new URLSearchParams({ ejercito: ejercito.enPlantel, semilla }));
+      const { personajes: hojas } = await api.hojas(new URLSearchParams({ ejercito: ejercito.nombre, semilla }));
       const sinPuesto = hojas.slice(0, LOTE).map((h) => ({ ...h, tags: h.tags.filter((t) => !t.startsWith('cadena_de_mando/')) }));
       const nuevos = await api.canonizarVarios(sinPuesto);
       personajes = [...personajes, ...nuevos.filter((n) => !porSlug.has(slugDe(n)))];
@@ -127,7 +128,7 @@
 
   onMount(async () => {
     try {
-      [personajes, escuadras] = await Promise.all([leerCanonizados(), api.escuadras(), cargarPaletas()]);
+      [personajes, escuadras] = await Promise.all([leerCanonizados(), api.escuadras(), cargarPaletas(), cargarNombres()]);
       activa = escuadraInicial && escuadras.some((e) => e.slug === escuadraInicial) ? escuadraInicial : borradores[0]?.slug;
       if (puestoInicial) puestoActivo = puestoInicial;
     } catch (causa) {
@@ -151,7 +152,7 @@
           <input type="checkbox" class="size-4 accent-[var(--color-accent)]" bind:checked={soloLibres} /> solo sin escuadra
         </label>
         <select class="h-8 rounded-sm border-[1.5px] border-line bg-surface px-2 text-sm text-ink" bind:value={ejercitoAGenerar} aria-label="Ejército para generar">
-          {#each EJERCITOS as e (e.faccion)}<option value={e.faccion}>{e.nombre}</option>{/each}
+          {#each ejercitos() as e (e.faccion)}<option value={e.faccion}>{e.nombre}</option>{/each}
         </select>
         <ConfirmButton label={`generar ${LOTE}`} title={`¿Generar ${LOTE} personas?`} confirmLabel="Generar y canonizar" size="sm" onconfirm={generar}>
           <p>Se sortean {LOTE} personas con las reglas de Cadena de Mando y quedan canonizadas como disponibles, con patente propia. Es persistente.</p>
@@ -182,7 +183,7 @@
       {/if}
     </section>
 
-    {#if avisarPaletas}<PaletteAlert />{/if}
+    {#if avisarPaletas}<ApiAlert />{/if}
     {#if error}<p role="alert" class="rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>{/if}
     {#if aviso}<p role="status" class="rounded-md border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm text-ink">{aviso}</p>{/if}
 

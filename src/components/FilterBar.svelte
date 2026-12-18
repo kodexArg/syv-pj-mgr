@@ -3,8 +3,7 @@
   import type { Personaje } from '../lib/api';
   import { legible, tela, type Tono } from '../lib/apariencia';
   import { sinPaleta } from '../lib/paletas.svelte';
-  import { EJERCITOS } from '../lib/cadena-de-mando';
-  import { etiquetaDe } from '../lib/etiquetas';
+  import { ejercitos as ejercitosDeJuego, nombreDeRango } from '../lib/nombres.svelte';
   import { vacio, type Filtro } from '../lib/filtro';
   import { insigniaDeCabeza, insigniaDeRango, type Insignia as NombreDeInsignia } from '../lib/insignias';
   import { conFaceta, contar, facetaElegida, type ClaveDeFaceta } from '../lib/personas';
@@ -82,8 +81,8 @@
           class:chip--fijo={bloqueado(clave)}
           aria-pressed={activo}
           disabled={bloqueado(clave)}
-          title={`${etiqueta}: ${clave === 'rango' ? etiquetaDe(valor) : legible(valor)} · ${cantidad}`}
-          aria-label={`${etiqueta}: ${clave === 'rango' ? etiquetaDe(valor) : legible(valor)}, ${cantidad}`}
+          title={`${etiqueta}: ${clave === 'rango' ? nombreDeRango(valor) : legible(valor)} · ${cantidad}`}
+          aria-label={`${etiqueta}: ${clave === 'rango' ? nombreDeRango(valor) : legible(valor)}, ${cantidad}`}
           onclick={() => alternar(clave, valor)}
         >
           {#if icono}<Insignia nombre={icono} size={18} />{:else}<span>{legible(valor)}</span>{/if}
@@ -120,7 +119,7 @@
   </div>
   <div class="flex-wrap items-center gap-x-3 gap-y-2.5 md:flex" class:flex={visibleEnCelular} class:hidden={!visibleEnCelular}>
     {#snippet ejercitos()}
-      {#each EJERCITOS as ejercito (ejercito.faccion)}
+      {#each ejercitosDeJuego() as ejercito (ejercito.faccion)}
         {@const n = cuentas('faccion').get(ejercito.faccion) ?? 0}
         {@const activo = elegido('faccion') === ejercito.faccion || fijo.faccion === ejercito.faccion}
         <button

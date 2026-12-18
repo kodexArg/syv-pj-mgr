@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Personaje } from '../lib/api';
   import { crearAspectos } from '../lib/personaje/aspectos';
-  import { etiquetaDe } from '../lib/etiquetas';
+  import { nombreDeFaccion, nombreDeRango } from '../lib/nombres.svelte';
   import type { EstadoAspecto } from '../lib/personaje/estado';
   import AspectRow from './AspectRow.svelte';
   import AttributeGauge from './AttributeGauge.svelte';
@@ -40,7 +40,7 @@
       </h2>
       <p class="flex items-center gap-2 text-sm font-bold text-muted lowercase">
         <span class="text-amber-500"><Insignia nombre={insigniaDeRango(personaje.filiacion.rango)} size={16} /></span>
-        {puesto ?? etiquetaDe(personaje.filiacion.rango)} <span class="text-line-strong">·</span> {etiquetaDe(personaje.filiacion.faccion)}
+        {puesto ?? nombreDeRango(personaje.filiacion.rango, personaje.filiacion.faccion)} <span class="text-line-strong">·</span> {nombreDeFaccion(personaje.filiacion.faccion)}
       </p>
     </div>
     <dl class="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
