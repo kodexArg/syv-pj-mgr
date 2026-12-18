@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import { api, type Personaje } from '../lib/api';
   import { aparienciaDe, COLORES_DE_PIEZA, legible, tela, type Zona } from '../lib/apariencia';
-  import { ejercitoDe } from '../lib/cadena-de-mando';
+  import { ejercitoDe, nombreDeRango } from '../lib/nombres.svelte';
   import { etiquetaDe } from '../lib/etiquetas';
   import { insigniaDeCabeza, insigniaDeRango, rangoDe, type Insignia as NombreDeInsignia } from '../lib/insignias';
   import AttributeGauge from './AttributeGauge.svelte';
@@ -65,7 +65,7 @@
     <div class="flex items-center justify-between gap-3">
       <span class="flex min-w-0 items-center gap-2 text-sm font-bold text-muted">
         <span class="text-amber-500"><Insignia nombre={insigniaDeRango(rango)} size={18} /></span>
-        <span class="truncate lowercase">{puesto ?? etiquetaDe(personaje.filiacion.rango)}</span>
+        <span class="truncate lowercase">{puesto ?? nombreDeRango(personaje.filiacion.rango, personaje.filiacion.faccion)}</span>
         <span class="size-2 shrink-0 rounded-full" class:bg-confederacion={ejercito?.tono === 'confederacion'} class:bg-rojo={ejercito?.tono === 'rojo'} title={ejercito?.nombre}></span>
       </span>
       {#if personaje.identidad.slug}<PatentBadge patente={personaje.identidad.slug} />{/if}

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { api, ErrorApi, type Escuadra, type EscuadraTipo, type Personaje, type Rango } from '../lib/api';
-  import { EJERCITOS } from '../lib/cadena-de-mando';
+  import { FACCIONES_DE_JUEGO } from '../lib/cadena-de-mando';
   import {
     borradorDe,
     canonizada,
@@ -20,8 +20,9 @@
   import PostEditor from './PostEditor.svelte';
   import SquadBench from './SquadBench.svelte';
   import SquadCard from './SquadCard.svelte';
-  import PaletteAlert from './PaletteAlert.svelte';
+  import ApiAlert from './ApiAlert.svelte';
   import { cargarPaletas } from '../lib/paletas.svelte';
+  import { cargarNombres, ejercitos } from '../lib/nombres.svelte';
   import SquadDock from './SquadDock.svelte';
   import StepNav from './StepNav.svelte';
   import ToolButton from './ToolButton.svelte';
@@ -45,7 +46,7 @@
   let leyendo = $state(true);
   let error = $state<string | undefined>();
   let nuevoNombre = $state('');
-  let nuevoEjercito = $state(EJERCITOS[0].faccion);
+  let nuevoEjercito = $state(FACCIONES_DE_JUEGO[0].faccion);
   let nuevoTamano = $state<number>(7);
 
   const porSlug = $derived(new Map(personajes.map((p) => [slugDe(p), p])));
@@ -163,7 +164,7 @@
 
   onMount(async () => {
     try {
-      [personajes, escuadras, tipos, rangos] = await Promise.all([leerCanonizados(), api.escuadras(), api.escuadrasTipo(), api.rangos(), cargarPaletas()]);
+      [personajes, escuadras, tipos, rangos] = await Promise.all([leerCanonizados(), api.escuadras(), api.escuadrasTipo(), api.rangos(), cargarPaletas(), cargarNombres()]);
       const url = new URL(location.href);
       const pedido = url.searchParams.get('escuadra');
       const pedidoPaso = Math.min(3, Math.max(0, Number(url.searchParams.get('paso') ?? 1) - 1));
@@ -176,7 +177,7 @@
   });
 </script>
 
-<PaletteAlert class="mb-5" />
+<ApiAlert class="mb-5" />
 {#if error}<p role="alert" class="mb-5 rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>{/if}
 
 {#if !escuadra}
@@ -191,7 +192,7 @@
         <div class="flex flex-col gap-2">
           <span class="rotulo">ejército</span>
           <div class="flex gap-2">
-            {#each EJERCITOS as e (e.faccion)}<ArmyChoice ejercito={e} selected={nuevoEjercito === e.faccion} onclick={() => (nuevoEjercito = e.faccion)} />{/each}
+            {#each ejercitos() as e (e.faccion)}<ArmyChoice ejercito={e} selected={nuevoEjercito === e.faccion} onclick={() => (nuevoEjercito = e.faccion)} />{/each}
           </div>
         </div>
         <div class="flex flex-col gap-2">
@@ -206,7 +207,7 @@
       </div>
     </section>
 
-    {#each EJERCITOS as e (e.faccion)}
+    {#each ejercitos() as e (e.faccion)}
       {@const propias = escuadras.filter((x) => x.ejercito === EJERCITO_DE_FACCION[e.faccion])}
       <section class="flex flex-col gap-3" aria-label={e.nombre}>
         <h2 class="flex items-center gap-2 text-[0.9375rem] font-extrabold lowercase">
@@ -245,7 +246,7 @@
           <div class="flex flex-col gap-2">
             <span class="rotulo">ejército</span>
             <div class="flex gap-2">
-              {#each EJERCITOS as e (e.faccion)}
+              {#each ejercitos() as e (e.faccion)}
                 <ArmyChoice ejercito={e} selected={faccion === e.faccion} onclick={() => !cerrada && !ocupados(escuadra) && editar({ ejercito: EJERCITO_DE_FACCION[e.faccion] })} />
               {/each}
             </div>

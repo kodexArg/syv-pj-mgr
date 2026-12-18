@@ -70,6 +70,11 @@ export interface Rango {
   atributos_base: { cuerpo: number; mente: number; alma: number };
 }
 
+export interface Faccion {
+  slug: string;
+  nombre: string;
+}
+
 export interface PedidoGeneracion {
   faccion: string;
   rango?: string;
@@ -203,6 +208,7 @@ export const api = {
   paletas: () => obtener<PaletasDeUniforme>(RUTA_DE_PALETAS),
   escuadrasTipo: () => obtener<EscuadraTipo[]>('/meta/escuadra'),
   rangos: () => obtener<Rango[]>('/meta/rangos'),
+  facciones: () => obtener<Faccion[]>('/meta/facciones'),
   catalogo: (categoria: string) => obtener<Record<string, unknown>[]>(`/meta/${categoria}`),
   generar: (pedido: PedidoGeneracion) => {
     const parametros = new URLSearchParams({ faccion: pedido.faccion });

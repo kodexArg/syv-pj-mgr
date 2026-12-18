@@ -10,7 +10,7 @@
 
 ## Renderizado
 
-- Adaptador `@astrojs/cloudflare`. Las páginas se prerenderizan; corren a pedido (`prerender = false`) solo `src/pages/api/[...ruta].ts` y `/briefcase`, que lee las paletas de la API por el mismo Service Binding al renderizar.
+- Adaptador `@astrojs/cloudflare`. Las páginas se prerenderizan; corren a pedido (`prerender = false`) solo `src/pages/api/[...ruta].ts` y `/briefcase`, que lee paletas y nombres de la API por el mismo Service Binding al renderizar.
 - Las islas Svelte piden datos al propio sitio en `/api/*`; nunca llaman a la API por su hostname.
 
 ## Backend
@@ -43,6 +43,7 @@
 - **Escuadras** (`/escuadras`, `/escuadra/{slug}`): requisitos y puestos usan el mismo `filtro`; una persona ocupa una sola escuadra y la API responde 409 con el motivo si no cumple.
 - **Ejércitos** (`GET /ejercitos`) son de solo lectura; `GET /plantel?canonizado=1` sale de la última escuadra canonizada de cada uno.
 - La apariencia sale de los tags `piel/*`, `pelo/*` y `uniforme/<paso>/<valor>`, dibujada con las paletas de Cadena de Mando que sirve la API en `GET /meta/uniforme/paletas` (`src/lib/paletas.svelte.ts`). El mgr no guarda copia: si la API no las entrega, muestra el aviso y deja los tonos vacíos. Piel y pelo se toman primero por índice de `aspecto` (`piel`, `color_pelo`) y después por slug del tag.
+- Los nombres visibles de rangos, facciones y ejércitos salen de `GET /meta/rangos`, `GET /meta/facciones` y `GET /ejercitos` (`src/lib/nombres.svelte.ts`); el mgr no los arma desde el slug. Si la API no responde, el aviso lo dice y se muestran los slugs tal cual.
 
 ## Variables de entorno
 

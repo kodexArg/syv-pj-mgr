@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Personaje } from '../lib/api';
-  import { EJERCITOS } from '../lib/cadena-de-mando';
+  import { ejercitos } from '../lib/nombres.svelte';
   import SoldierTile from './SoldierTile.svelte';
 
   interface Props {
@@ -14,7 +14,7 @@
   let { personajes, seleccionado, asignados, atenuar, onelegir }: Props = $props();
 
   const filas = $derived(
-    EJERCITOS.map((ejercito) => ({
+    ejercitos().map((ejercito) => ({
       ejercito,
       gente: personajes.filter((p) => p.tags.includes(`faccion/${ejercito.faccion}`)),
     })).filter((fila) => fila.gente.length),
