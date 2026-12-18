@@ -1,4 +1,6 @@
 ---
+import { clasesDeBoton } from '../lib/boton';
+
 interface Props {
   label?: string;
   href?: string;
@@ -21,29 +23,7 @@ const {
   ...rest
 } = Astro.props;
 
-const variants = {
-  primary:
-    'bg-ink text-canvas not-disabled:not-aria-disabled:hover:bg-ink/90',
-  secondary:
-    'border border-line-strong text-ink not-disabled:not-aria-disabled:hover:bg-raised',
-  ghost:
-    'text-muted not-disabled:not-aria-disabled:hover:text-ink not-disabled:not-aria-disabled:hover:bg-raised',
-  danger:
-    'bg-danger text-canvas not-disabled:not-aria-disabled:hover:bg-danger/90',
-};
-
-const sizes = {
-  sm: 'h-8 px-3 text-sm',
-  md: 'h-10 px-4 text-sm',
-};
-
-const classes = [
-  'inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors duration-150',
-  sizes[size],
-  variants[variant],
-  disabled && 'cursor-not-allowed opacity-50',
-  className,
-];
+const classes = [clasesDeBoton(variant, size), className];
 ---
 
 {

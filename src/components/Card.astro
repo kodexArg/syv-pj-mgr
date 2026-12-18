@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+
 interface Props {
   title?: string;
   description?: string;
@@ -25,7 +27,7 @@ const Root = href ? 'a' : as;
 const Heading = `h${headingLevel}`;
 
 const tones = {
-  surface: 'bg-surface',
+  surface: 'bg-canvas luz',
   canvas: 'bg-canvas',
 };
 
@@ -43,10 +45,10 @@ const hasBody = Astro.slots.has('default');
 <Root
   href={href}
   class:list={[
-    'flex flex-col gap-4 rounded-lg border border-line',
+    'group/card relative flex flex-col gap-4 rounded-lg border border-line',
     tones[tone],
     paddings[padding],
-    href && 'transition-colors duration-150 hover:border-line-strong',
+    href && 'transition-colors duration-150 ease-settle hover:border-accent/70',
     className,
   ]}
 >
@@ -54,7 +56,14 @@ const hasBody = Astro.slots.has('default');
   {
     (title || description) && (
       <div class="flex flex-col gap-1.5">
-        {title && <Heading class="text-base font-medium tracking-tight text-ink">{title}</Heading>}
+        {title && (
+          <Heading class="flex items-baseline justify-between gap-3 text-lg font-extrabold tracking-[-0.01em] text-ink lowercase">
+            {title}
+            {href && (
+              <Icon name="arrow-right" size={18} class="shrink-0 self-center text-accent transition-transform duration-150 ease-settle group-hover/card:translate-x-1" />
+            )}
+          </Heading>
+        )}
         {description && <p class="text-sm leading-relaxed text-muted">{description}</p>}
       </div>
     )

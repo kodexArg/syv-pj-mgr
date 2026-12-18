@@ -17,14 +17,14 @@ interface Props {
 const { items, label } = Astro.props;
 ---
 
-<Container class="pb-20">
+<Container class="pb-20 md:pb-28">
   <ul aria-label={label} class="grid gap-4 md:grid-cols-2">
     {
       items.map((item) => (
         <li class="flex">
           <Card href={item.href} title={item.title} description={item.description} padding="lg" class="flex-1">
             {item.eyebrow && (
-              <span slot="header" class="font-mono text-xs tracking-widest text-accent uppercase">
+              <span slot="header" class="kicker">
                 {item.eyebrow}
               </span>
             )}

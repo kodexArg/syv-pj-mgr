@@ -1,5 +1,6 @@
 ---
 import Container from './Container.astro';
+import Logo from './Logo.astro';
 
 interface Link {
   label: string;
@@ -15,16 +16,19 @@ interface Props {
 const { text, links = [], label = 'Pie de página' } = Astro.props;
 ---
 
-<footer class="border-t border-line py-6">
-  <Container class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-subtle">
-    <p>{text}</p>
+<footer class="border-t border-line bg-band/60 py-8">
+  <Container class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-subtle">
+    <p class="flex items-center gap-3">
+      <Logo size="sm" wordmark={false} variant="clerical" class="opacity-70" />
+      <span class="lowercase">{text}</span>
+    </p>
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
       {links.length > 0 && (
         <nav aria-label={label}>
           <ul class="flex flex-wrap items-center gap-x-5 gap-y-2">
             {links.map((link) => (
               <li>
-                <a href={link.href} class="text-subtle transition-colors duration-150 hover:text-ink">{link.label}</a>
+                <a href={link.href} class="font-bold lowercase text-muted transition-colors duration-150 hover:text-accent-soft">{link.label}</a>
               </li>
             ))}
           </ul>

@@ -1,5 +1,6 @@
 ---
 import Container from './Container.astro';
+import Logo from './Logo.astro';
 
 interface Link {
   label: string;
@@ -9,28 +10,32 @@ interface Link {
 
 interface Props {
   brand: string;
+  sub?: string;
   href?: string;
   links?: Link[];
   label?: string;
   sticky?: boolean;
 }
 
-const { brand, href = '/', links = [], label = 'Principal', sticky = true } = Astro.props;
+const { brand, sub, href = '/', links = [], label = 'Principal', sticky = true } = Astro.props;
 ---
 
-<header class:list={['border-b border-line bg-canvas', sticky && 'sticky top-0 z-30']}>
-  <Container class="flex h-14 items-center justify-between gap-6">
-    <div class="flex min-w-0 items-center gap-6">
-      <a href={href} class="shrink-0 text-sm font-medium text-ink">{brand}</a>
+<header class:list={['border-b border-line bg-canvas/85 backdrop-blur-md', sticky && 'sticky top-0 z-30']}>
+  <Container class="flex h-16 items-center justify-between gap-6">
+    <div class="flex min-w-0 flex-1 items-center gap-5 md:gap-8">
+      <a href={href} aria-label={brand} class="shrink-0 rounded-xs">
+        <Logo size="sm" sub={sub} class="md:hidden" wordmark={false} />
+        <Logo size="sm" sub={sub} class="max-md:hidden" />
+      </a>
       {links.length > 0 && (
-        <nav aria-label={label} class="-mx-1 min-w-0 overflow-x-auto px-1 py-1">
-          <ul class="flex items-center gap-5">
+        <nav aria-label={label} class="-mx-1 min-w-0 overflow-x-auto px-1 py-1 [scrollbar-width:none]">
+          <ul class="flex items-center gap-4 md:gap-6">
             {links.map((link) => (
               <li class="shrink-0">
                 <a
                   href={link.href}
                   aria-current={link.current ? 'page' : undefined}
-                  class="text-sm text-muted transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink"
+                  class="relative inline-flex h-8 items-center text-sm md:text-[0.9375rem] font-bold lowercase text-muted transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-200 after:ease-settle hover:text-ink aria-[current=page]:text-ink aria-[current=page]:after:scale-x-100"
                 >
                   {link.label}
                 </a>
@@ -40,7 +45,7 @@ const { brand, href = '/', links = [], label = 'Principal', sticky = true } = As
         </nav>
       )}
     </div>
-    <div class="flex shrink-0 items-center gap-3">
+    <div class="flex shrink-0 items-center gap-3 empty:hidden">
       <slot />
     </div>
   </Container>

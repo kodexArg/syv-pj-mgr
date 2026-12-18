@@ -29,7 +29,7 @@ const { label, groups, class: className } = Astro.props;
     <ul class="flex flex-col gap-6">
       {groups.map((group) => (
         <li class="flex flex-col gap-2">
-          <p class="font-mono text-xs uppercase tracking-widest text-subtle">{group.title}</p>
+          <p class="kicker">{group.title}</p>
           <ul class="flex flex-col">
             {group.items.map((item) => (
               <li>

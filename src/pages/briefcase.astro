@@ -60,7 +60,12 @@ import Toast from '../components/Toast.astro';
 import Tooltip from '../components/Tooltip.astro';
 import TypeScale from '../components/TypeScale.astro';
 import { icons, type IconName } from '../components/icons';
+import ArmyChoice from '../components/ArmyChoice.svelte';
 import AspectRow from '../components/AspectRow.svelte';
+import AttributeGauge from '../components/AttributeGauge.svelte';
+import Logo from '../components/Logo.astro';
+import ToolButton from '../components/ToolButton.svelte';
+import { EJERCITOS } from '../lib/cadena-de-mando';
 import CharacterSheet from '../components/CharacterSheet.svelte';
 import LinkGrid from '../components/LinkGrid.astro';
 import PageIntro from '../components/PageIntro.astro';
@@ -134,6 +139,10 @@ const specimens: SpecimenMeta[] = [
   { id: 'fila-aspecto', section: 'cadena-de-mando', title: 'Fila de aspecto', file: 'AspectRow.svelte', description: 'Libre, fijada por el usuario o fijada por el puesto.', layout: 'stack' },
   { id: 'ficha-personaje', section: 'cadena-de-mando', title: 'Ficha de personaje', file: 'CharacterSheet.svelte', layout: 'stack' },
   { id: 'casilla', section: 'cadena-de-mando', title: 'Casilla de escuadra', file: 'SlotCard.svelte', layout: 'grid' },
+  { id: 'logo', section: 'cadena-de-mando', title: 'Logo', file: 'Logo.astro', description: 'Cruz y dos galones de sargento; el wordmark es la única aparición de Saira Stencil One.', layout: 'stack' },
+  { id: 'boton-herramienta', section: 'cadena-de-mando', title: 'Botón de herramienta', file: 'ToolButton.svelte', description: 'El mismo botón que Button.astro, para las islas Svelte.' },
+  { id: 'eleccion-ejercito', section: 'cadena-de-mando', title: 'Elección de ejército', file: 'ArmyChoice.svelte', description: 'Celeste para la Confederación, rojo tierra para el Ejército Rojo.' },
+  { id: 'atributo', section: 'cadena-de-mando', title: 'Atributo', file: 'AttributeGauge.svelte', description: 'Cuerpo, mente y alma en la escala de 2 a 7.', layout: 'grid' },
   { id: 'colores', section: 'fundamentos', title: 'Colores', file: 'ColorSwatches.astro', description: 'Todos los tokens de color de global.css.', layout: 'stack' },
   { id: 'tipografia', section: 'fundamentos', title: 'Escala tipográfica', file: 'TypeScale.astro', layout: 'stack' },
   { id: 'radios', section: 'fundamentos', title: 'Radios', file: 'RadiusScale.astro', description: 'Solo existen estos cuatro, más el círculo.' },
@@ -235,23 +244,47 @@ const swatches = [
   { name: 'warning', token: '--color-warning', className: 'bg-warning' },
   { name: 'danger', token: '--color-danger', className: 'bg-danger' },
   { name: 'info', token: '--color-info', className: 'bg-info' },
+  { name: 'band', token: '--color-band', className: 'bg-band' },
+  { name: 'green-300', token: '--color-green-300', className: 'bg-green-300' },
+  { name: 'green-400', token: '--color-green-400', className: 'bg-green-400' },
+  { name: 'green-500', token: '--color-green-500', className: 'bg-green-500' },
+  { name: 'green-600', token: '--color-green-600', className: 'bg-green-600' },
+  { name: 'green-deep', token: '--color-green-deep', className: 'bg-green-deep' },
+  { name: 'glow', token: '--color-glow', className: 'bg-glow' },
+  { name: 'celeste-300', token: '--color-celeste-300', className: 'bg-celeste-300' },
+  { name: 'celeste-500', token: '--color-celeste-500', className: 'bg-celeste-500' },
+  { name: 'moss-900', token: '--color-moss-900', className: 'bg-moss-900' },
+  { name: 'moss-700', token: '--color-moss-700', className: 'bg-moss-700' },
+  { name: 'moss-500', token: '--color-moss-500', className: 'bg-moss-500' },
+  { name: 'amber-300', token: '--color-amber-300', className: 'bg-amber-300' },
+  { name: 'amber-500', token: '--color-amber-500', className: 'bg-amber-500' },
+  { name: 'teal-300', token: '--color-teal-300', className: 'bg-teal-300' },
+  { name: 'teal-500', token: '--color-teal-500', className: 'bg-teal-500' },
+  { name: 'confederacion', token: '--color-confederacion', className: 'bg-confederacion' },
+  { name: 'rojo', token: '--color-rojo', className: 'bg-rojo' },
+  { name: 'cuerpo', token: '--color-cuerpo', className: 'bg-cuerpo' },
+  { name: 'mente', token: '--color-mente', className: 'bg-mente' },
+  { name: 'alma', token: '--color-alma', className: 'bg-alma' },
 ];
 
 const typeSamples = [
-  { label: 'text-5xl', className: 'text-5xl font-medium tracking-tight', text: 'Hecho para durar' },
-  { label: 'text-3xl', className: 'text-3xl font-medium tracking-tight', text: 'Hecho para durar' },
-  { label: 'text-xl', className: 'text-xl font-medium tracking-tight', text: 'Hecho para durar' },
+  { label: 'text-5xl', className: 'text-5xl font-extrabold tracking-[-0.025em] lowercase', text: 'Hecho para durar' },
+  { label: 'text-3xl', className: 'text-3xl font-extrabold tracking-[-0.02em] lowercase', text: 'Hecho para durar' },
+  { label: 'text-xl', className: 'text-xl font-extrabold tracking-[-0.01em] lowercase', text: 'Hecho para durar' },
   { label: 'text-base', className: 'text-base leading-relaxed', text: 'Un párrafo de lectura cómoda, con interlineado generoso.' },
   { label: 'text-sm', className: 'text-sm leading-relaxed text-muted', text: 'Texto secundario para descripciones y ayudas.' },
   { label: 'text-xs', className: 'text-xs text-subtle', text: 'Etiquetas y notas mínimas' },
   { label: 'font-mono', className: 'font-mono text-sm', text: 'const valor = 42;' },
+  { label: 'kicker', className: 'kicker', text: 'Cadena de Mando' },
+  { label: 'rotulo', className: 'rotulo', text: 'Ejército' },
+  { label: 'font-logo', className: 'font-logo text-2xl', text: 'SUBORDINACIÓN y VALOR' },
 ];
 
 const radii = [
   { name: 'rounded-xs', className: 'rounded-xs', value: '2px' },
-  { name: 'rounded-sm', className: 'rounded-sm', value: '3px' },
-  { name: 'rounded-md', className: 'rounded-md', value: '4px' },
-  { name: 'rounded-lg', className: 'rounded-lg', value: '6px' },
+  { name: 'rounded-sm', className: 'rounded-sm', value: '4px' },
+  { name: 'rounded-md', className: 'rounded-md', value: '6px' },
+  { name: 'rounded-lg', className: 'rounded-lg', value: '12px' },
   { name: 'rounded-full', className: 'rounded-full', value: '9999px' },
 ];
 
@@ -786,6 +819,33 @@ const features = [
           <SlotCard casilla={casillaDeMuestra} editarHref="#casilla" />
           <SlotCard casilla={casillaDeMuestra} cargando editarHref="#casilla" />
         </ol>
+      </Specimen>
+      <Specimen {...specimen('logo')}>
+        <Logo size="lg" sub="personajes" />
+        <Logo size="md" variant="argentina" sub="argentina" />
+        <Logo size="md" variant="clerical" sub="clerical" />
+        <Logo size="sm" wordmark={false} />
+      </Specimen>
+      <Specimen {...specimen('boton-herramienta')}>
+        <ToolButton>Primario</ToolButton>
+        <ToolButton variant="secondary">Secundario</ToolButton>
+        <ToolButton variant="ghost">Fantasma</ToolButton>
+        <ToolButton variant="danger">Peligro</ToolButton>
+        <ToolButton busy disabled>Sorteando…</ToolButton>
+        <ToolButton size="sm" variant="secondary">Chico</ToolButton>
+      </Specimen>
+      <Specimen {...specimen('eleccion-ejercito')}>
+        <ArmyChoice ejercito={EJERCITOS[0]} selected />
+        <ArmyChoice ejercito={EJERCITOS[1]} />
+        <ArmyChoice ejercito={EJERCITOS[0]} role="tab" ocupadas={12} total={16} />
+        <ArmyChoice ejercito={EJERCITOS[1]} role="tab" selected ocupadas={16} total={16} />
+      </Specimen>
+      <Specimen {...specimen('atributo')}>
+        <dl class="contents">
+          <AttributeGauge stat="cuerpo" value={5} />
+          <AttributeGauge stat="mente" value={3} />
+          <AttributeGauge stat="alma" value={7} />
+        </dl>
       </Specimen>
     </Section>
   </SplitLayout>
