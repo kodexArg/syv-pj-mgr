@@ -1,9 +1,10 @@
-# Astro 7.4.14
+# Astro 7.5.2
 
 ## Version check
 
-- npm `latest`: 7.4.14, published 2026-12-01. Pin is current.
+- npm `latest`: 7.5.2, published 2026-12-15. Pin is current. `@astrojs/cloudflare` 15.0.0 exists but needs a separate change (new `cloudflare.config.ts` and `cf` deploy), so the adapter stays on 14.4.11.
 - `engines`: `node >=22.23.4`, `pnpm >=7.1.0`.
+- 7.5.x notes: no breaking changes; island styles from `import()` land in the HTML (7.5.0), prefetch `TypeError` fix (7.5.2), CSP hashes for islands only with `security.csp` (7.5.2). Full notes in `.agents/skills/astro/references/08-upgrade-7.4.14-to-7.5.2.md`.
 - 7.4.14 notes: image `domains`/`remotePatterns` without `protocol` allow only `http`/`https` (data URIs need `protocol: 'data'`); HTML escaping of non-string template values; `astro add cloudflare` offers `.wrangler/` in `.gitignore`.
 
 ## Essentials for this project

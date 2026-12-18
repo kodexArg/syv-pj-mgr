@@ -7,9 +7,9 @@ Snapshot: 2026-12-02. Official docs only serve "latest", so these pages are tied
 ## Pages
 
 - [astroplate.md](./astroplate.md): Astroplate 6.2.1, template base de referencia
-- [astro.md](./astro.md): Astro 7.4.14
+- [astro.md](./astro.md): Astro 7.5.2
 - [tailwind.md](./tailwind.md): Tailwind CSS 4.3.5
-- [svelte.md](./svelte.md): Svelte 5.60.0 + `@astrojs/svelte` 9.1.6
+- [svelte.md](./svelte.md): Svelte 5.60.0 + `@astrojs/svelte` 9.1.7
 - [react.md](./react.md): React 19.3.1 + `@astrojs/react` 7.1.9
 - [typescript.md](./typescript.md): TypeScript 6.0.3
 - [node-pnpm.md](./node-pnpm.md): Node.js + pnpm

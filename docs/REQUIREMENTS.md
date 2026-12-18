@@ -19,15 +19,15 @@ Stack con versiones exactas. Toda dependencia nueva se agrega acá en el mismo c
 ## Plataforma
 
 - Cloudflare Workers con static assets y renderizado a pedido (`wrangler.jsonc`) · [cloudflare.md](./requirements/cloudflare.md)
-- Adaptador `@astrojs/cloudflare` 14.4.10 · [cloudflare.md](./requirements/cloudflare.md)
+- Adaptador `@astrojs/cloudflare` 14.4.11 · [cloudflare.md](./requirements/cloudflare.md)
 
 ## Framework
 
-- Astro 7.4.14 · [astro.md](./requirements/astro.md)
+- Astro 7.5.2 · [astro.md](./requirements/astro.md)
 
 ## Integraciones
 
 - Tailwind CSS 4.3.5 (`@tailwindcss/vite` 4.3.5) · [tailwind.md](./requirements/tailwind.md)
-- Svelte 5.60.0 (`@astrojs/svelte` 9.1.6) · [svelte.md](./requirements/svelte.md)
+- Svelte 5.60.0 (`@astrojs/svelte` 9.1.7) · [svelte.md](./requirements/svelte.md)
 - React 19.3.1 y React DOM 19.3.1 (`@astrojs/react` 7.1.9) · [react.md](./requirements/react.md)
 - Tipos de React: `@types/react` 19.3.3, `@types/react-dom` 19.3.0 · [react.md](./requirements/react.md)
