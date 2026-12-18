@@ -35,7 +35,10 @@
       <span class="text-amber-500"><Insignia nombre={insigniaDeRango(personaje.filiacion.rango)} size={20} /></span>
       {puesto ?? nombreDeRango(personaje.filiacion.rango, personaje.filiacion.faccion)}
       <span class="text-line-strong" aria-hidden="true">·</span>
-      {ejercitoDe(personaje.filiacion.faccion)?.nombre ?? nombreDeFaccion(personaje.filiacion.faccion)}
+      <span class="flex items-center gap-1.5">
+        <span class="size-2 rounded-full" class:bg-confederacion={ejercitoDe(personaje.filiacion.faccion)?.tono === 'confederacion'} class:bg-rojo={ejercitoDe(personaje.filiacion.faccion)?.tono === 'rojo'}></span>
+        {ejercitoDe(personaje.filiacion.faccion)?.nombre ?? nombreDeFaccion(personaje.filiacion.faccion)}
+      </span>
     </p>
     <h2 class="text-[1.75rem] leading-[1.08] font-extrabold tracking-[-0.02em] text-balance text-ink normal-case md:text-[2.25rem]">
       {personaje.identidad.nombre}

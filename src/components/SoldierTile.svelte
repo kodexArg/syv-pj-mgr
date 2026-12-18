@@ -79,8 +79,11 @@
   }
 
   .soldado--elegido {
-    border-color: var(--color-accent);
     background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  }
+
+  .soldado--elegido .suelo {
+    box-shadow: inset 0 -2px 0 var(--color-accent);
   }
 
   .suelo {

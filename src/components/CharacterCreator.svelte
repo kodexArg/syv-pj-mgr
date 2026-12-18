@@ -186,7 +186,7 @@
       </label>
 
     <div class="flex flex-col gap-2">
-      <ToolButton size="lg" busy={cargando} disabled={cargando} onclick={aleatorizar}>
+      <ToolButton size="lg" class="max-lg:hidden" busy={cargando} disabled={cargando} onclick={aleatorizar}>
         {cargando ? 'Sorteando…' : 'Aleatorizar lo libre'}
       </ToolButton>
       <div class="grid grid-cols-2 gap-2">
@@ -255,9 +255,18 @@
       </div>
     {/if}
   </section>
+  <div class="barra-movil sticky bottom-0 z-20 -mx-4 border-t border-line px-4 py-3 lg:hidden">
+    <ToolButton size="lg" class="w-full" busy={cargando} disabled={cargando} onclick={aleatorizar}>
+      {cargando ? 'Sorteando…' : 'Aleatorizar lo libre'}
+    </ToolButton>
+  </div>
 </div>
 
 <style>
+  .barra-movil {
+    background: color-mix(in srgb, var(--color-canvas) 94%, transparent);
+  }
+
   .escenario {
     background: linear-gradient(var(--color-surface), var(--color-band));
   }

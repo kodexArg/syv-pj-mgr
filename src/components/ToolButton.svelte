@@ -9,13 +9,15 @@
     disabled?: boolean;
     busy?: boolean;
     class?: string;
+    alinear?: 'inicio' | 'fin';
     onclick?: (event: MouseEvent) => void;
     children?: Snippet;
   }
 
-  let { variant = 'primary', size = 'md', href, disabled = false, busy = false, class: className = '', onclick, children }: Props = $props();
+  let { variant = 'primary', size = 'md', href, disabled = false, busy = false, class: className = '', alinear, onclick, children }: Props = $props();
 
-  const clases = $derived(`${clasesDeBoton(variant, size)} ${className}`);
+  const corrimiento = $derived(alinear === 'inicio' ? (size === 'sm' ? '-ml-3' : size === 'md' ? '-ml-4' : '-ml-5') : alinear === 'fin' ? (size === 'sm' ? '-mr-3' : size === 'md' ? '-mr-4' : '-mr-5') : '');
+  const clases = $derived(`${clasesDeBoton(variant, size)} ${corrimiento} ${className}`);
 </script>
 
 {#if href}

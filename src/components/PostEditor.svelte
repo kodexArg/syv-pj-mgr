@@ -20,14 +20,14 @@
   let abierto = $state(false);
 </script>
 
-<li class="flex flex-col gap-3 rounded-md border border-line bg-canvas px-3 py-2">
-  <div class="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-3 md:grid-cols-[2rem_minmax(0,22rem)_minmax(0,12rem)_auto]">
+<li class="flex flex-col gap-3 px-3 py-2">
+  <div class="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-3 md:grid-cols-[2rem_minmax(0,22rem)_minmax(0,12rem)_auto_1fr]">
     <span class="flex flex-col items-center gap-0.5 text-amber-500 max-md:row-span-3">
       <Insignia nombre={insigniaDePuesto(puesto.nombre, puesto.rango)} size={20} />
       <span class="font-mono text-[0.6875rem] text-subtle tabular-nums">{puesto.orden}</span>
     </span>
     <input
-      class="h-9 min-w-0 rounded-sm border-[1.5px] border-transparent border-b-line bg-surface px-2.5 text-sm font-bold text-ink focus:border-b-accent focus:outline-none"
+      class="h-9 min-w-0 rounded-sm border-[1.5px] border-transparent bg-transparent px-2.5 text-sm font-bold text-ink hover:border-b-line focus:border-b-accent focus:bg-canvas focus:outline-none"
       value={puesto.nombre}
       aria-label={`Nombre del puesto ${puesto.orden}`}
       disabled={bloqueado}
@@ -45,14 +45,14 @@
     </select>
     <button
       type="button"
-      class="flex h-9 cursor-pointer items-center gap-2 rounded-sm border-[1.5px] px-2.5 text-sm font-bold lowercase"
+      class="flex h-9 cursor-pointer items-center gap-2 justify-self-start rounded-sm border-[1.5px] px-2.5 text-sm font-bold lowercase"
       class:border-accent={!vacio(puesto.restricciones ?? {})}
       class:border-line={vacio(puesto.restricciones ?? {})}
       aria-expanded={abierto}
       onclick={() => (abierto = !abierto)}
     >
       {vacio(puesto.restricciones ?? {}) ? 'sin requisitos' : 'con requisitos'}
-      <span class="font-mono text-xs font-normal tabular-nums" class:text-warning={cumplen === 0} class:text-subtle={cumplen > 0}>{cumplen} cumplen</span>
+      <span class="font-mono text-xs font-normal tabular-nums" class:text-warning={cumplen === 0} class:text-subtle={cumplen > 0}>{cumplen} {cumplen === 1 ? 'cumple' : 'cumplen'}</span>
     </button>
   </div>
   {#if abierto}

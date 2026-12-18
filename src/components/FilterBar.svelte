@@ -140,7 +140,7 @@
         </button>
       {/each}
     {/snippet}
-    {@render grupo('ejército', ejercitos)}
+    {#if !fijo.faccion}{@render grupo('ejército', ejercitos)}{/if}
     {#each PRINCIPALES as [clave, etiqueta] (clave)}
       {@render chips(clave, etiqueta)}
     {/each}
