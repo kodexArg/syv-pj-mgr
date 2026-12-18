@@ -1,11 +1,11 @@
-# Svelte 5.60.0 + @astrojs/svelte 9.1.6
+# Svelte 5.60.0 + @astrojs/svelte 9.1.7
 
 Used only for client-side interactive islands. Astro is the default.
 
 ## Version check
 
 - `svelte` npm `latest`: 5.60.0, published 2026-12-02. Excluded from pnpm `minimumReleaseAge` in `pnpm-workspace.yaml` for that reason.
-- `@astrojs/svelte` npm `latest`: 9.1.6. Peers: `astro ^7.0.0`, `svelte ^5.43.6`, `typescript ^5.3.3 || ^6.0.0`. All satisfied.
+- `@astrojs/svelte` npm `latest`: 9.1.7. Peers: `astro ^7.0.0`, `svelte ^5.43.6`, `typescript ^5.3.3 || ^6.0.0`. All satisfied.
 
 ## Essentials for this project
 

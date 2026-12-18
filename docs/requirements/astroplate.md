@@ -12,7 +12,7 @@ Base template of reference for this project. Cotton does not install Astroplate:
 
 | | Astroplate | Cotton |
 |---|---|---|
-| Astro | 7.1.4 | 7.4.14 |
+| Astro | 7.1.4 | 7.5.2 |
 | React / `@astrojs/react` | ^19.2.8 / 6.0.1 | 19.3.1 / 7.1.9 |
 | Tailwind / `@tailwindcss/vite` | ^4.3.3 | 4.3.5 |
 | TypeScript | ^6.0.3 | 6.0.3 |
