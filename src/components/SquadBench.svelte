@@ -92,6 +92,12 @@
     seleccionado = undefined;
   }
 
+  const destino = $derived.by(() => {
+    if (!escuadra || !elegido || canonizada(escuadra) || asignados.has(slugDe(elegido))) return undefined;
+    const activo = escuadra.puestos.find((p) => p.orden === puestoActivo && !p.personaje && !motivoParaPuesto(escuadra, p, elegido));
+    return activo ?? escuadra.puestos.find((p) => !p.personaje && !motivoParaPuesto(escuadra, p, elegido));
+  });
+
   function buscarIgual(zona: Zona) {
     if (!elegido) return;
     const tag = tagDeZona(aparienciaDe(elegido), zona);
@@ -150,6 +156,29 @@
       </div>
     </div>
 
+    <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4" aria-label="Escuadra en armado">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <label class="flex min-w-0 items-center gap-2.5">
+          <span class="text-sm font-extrabold text-muted lowercase">escuadra en armado</span>
+          <select class="h-8 min-w-0 rounded-sm border-[1.5px] border-line bg-canvas px-2 text-sm font-bold text-ink" bind:value={activa} onchange={() => (puestoActivo = undefined)}>
+            {#each borradores as e (e.slug)}<option value={e.slug}>{e.nombre}</option>{/each}
+            {#if !borradores.length}<option value={undefined}>ninguna</option>{/if}
+          </select>
+        </label>
+        <ToolButton variant="ghost" size="sm" href={escuadra ? `${escuadrasHref}?escuadra=${escuadra.slug}` : escuadrasHref}>
+          {escuadra ? 'abrir en escuadras' : 'crear una escuadra'}
+        </ToolButton>
+      </div>
+      {#if escuadra}
+        <SquadDock {escuadra} personajes={porSlug} seleccionado={elegido} {puestoActivo} {ocupado} onpuesto={tocarPuesto} onquitar={(orden) => asignar(orden, null)} />
+        <p class="text-xs text-subtle">
+          {elegido ? 'Tocá un puesto verde para asignar.' : 'Tocá un puesto vacante para ver solo quién cumple, o una persona para ver dónde entra.'}
+        </p>
+      {:else if !leyendo}
+        <p class="text-sm text-muted">No hay escuadras sin canonizar. Creá una para empezar a asignar gente.</p>
+      {/if}
+    </section>
+
     {#if error}<p role="alert" class="rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>{/if}
     {#if aviso}<p role="status" class="rounded-md border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm text-ink">{aviso}</p>{/if}
 
@@ -176,38 +205,23 @@
       />
     {/if}
 
-    <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4" aria-label="Escuadra en armado">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <label class="flex min-w-0 items-center gap-2.5">
-          <span class="text-sm font-extrabold text-muted lowercase">escuadra en armado</span>
-          <select class="h-8 min-w-0 rounded-sm border-[1.5px] border-line bg-canvas px-2 text-sm font-bold text-ink" bind:value={activa} onchange={() => (puestoActivo = undefined)}>
-            {#each borradores as e (e.slug)}<option value={e.slug}>{e.nombre}</option>{/each}
-            {#if !borradores.length}<option value={undefined}>ninguna</option>{/if}
-          </select>
-        </label>
-        <ToolButton variant="ghost" size="sm" href={escuadra ? `${escuadrasHref}?escuadra=${escuadra.slug}` : escuadrasHref}>
-          {escuadra ? 'abrir en escuadras' : 'crear una escuadra'}
-        </ToolButton>
-      </div>
-      {#if escuadra}
-        <SquadDock {escuadra} personajes={porSlug} seleccionado={elegido} {puestoActivo} {ocupado} onpuesto={tocarPuesto} onquitar={(orden) => asignar(orden, null)} />
-        <p class="text-xs text-subtle">
-          {elegido ? 'Tocá un puesto verde para asignar.' : 'Tocá un puesto vacante para ver solo quién cumple, o una persona para ver dónde entra.'}
-        </p>
-      {:else if !leyendo}
-        <p class="text-sm text-muted">No hay escuadras sin canonizar. Creá una para empezar a asignar gente.</p>
-      {/if}
-    </section>
   </section>
 
   <aside class="xl:sticky xl:top-24" aria-label="Ficha" aria-live="polite">
     {#if elegido}
       <PersonSheet personaje={elegido} escuadra={asignacionElegido?.escuadra.nombre} {zonaActiva} onzona={buscarIgual}>
         {#snippet acciones()}
+          {#if destino}
+            <ToolButton size="sm" busy={ocupado !== undefined} disabled={ocupado !== undefined} onclick={() => asignar(destino.orden, slugDe(elegido))}>
+              asignar a {destino.nombre.toLowerCase()} · {destino.orden}
+            </ToolButton>
+          {:else if escuadra && !asignacionElegido}
+            <span class="self-center text-xs text-warning">no entra en ningún puesto libre de {escuadra.nombre}</span>
+          {/if}
           {#if asignacionElegido && !canonizada(asignacionElegido.escuadra)}
             <ToolButton variant="ghost" size="sm" onclick={() => { activa = asignacionElegido.escuadra.slug; }}>ver su escuadra</ToolButton>
           {/if}
-          <ToolButton variant="ghost" size="sm" onclick={() => { seleccionado = undefined; zonaActiva = undefined; }}>cerrar</ToolButton>
+          <ToolButton variant="ghost" size="sm" class="ml-auto" onclick={() => { seleccionado = undefined; zonaActiva = undefined; }}>cerrar</ToolButton>
         {/snippet}
       </PersonSheet>
     {:else}

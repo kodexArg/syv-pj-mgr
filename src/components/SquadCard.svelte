@@ -36,7 +36,7 @@
       {cerrada ? 'canonizada' : 'borrador'}
     </span>
   </header>
-  <ol class="flex flex-wrap items-end gap-1" aria-label="Puestos">
+  <ol class="grid grid-cols-8 items-end gap-1 justify-items-center" aria-label="Puestos">
     {#each escuadra.puestos as puesto (puesto.orden)}
       {@const quien = puesto.personaje ? personajes.get(puesto.personaje) : undefined}
       <li class="flex h-14 w-7 flex-col items-center justify-end gap-0.5" title={`${puesto.orden} · ${puesto.nombre}${quien ? ` · ${quien.identidad.nombre}` : ''}`}>

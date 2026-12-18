@@ -20,6 +20,8 @@
   let { personajes, filtro, fijo = {}, onfiltro }: Props = $props();
 
   let abierto = $state(false);
+  let visibleEnCelular = $state(false);
+  const activos = $derived(Object.entries(filtro).reduce((n, [clave, valor]) => n + (clave === 'tags' ? (valor as string[]).length : valor === undefined ? 0 : 1), 0));
 
   const efectivo = $derived({ ...filtro, ...Object.fromEntries(Object.entries(fijo).filter(([c]) => c !== 'tags')), tags: [...(filtro.tags ?? []), ...(fijo.tags ?? [])] });
   const cuentas = (clave: ClaveDeFaceta) => contar(personajes, efectivo, clave);
@@ -80,6 +82,7 @@
           aria-pressed={activo}
           disabled={bloqueado(clave)}
           title={`${etiqueta}: ${clave === 'rango' ? etiquetaDe(valor) : legible(valor)} · ${cantidad}`}
+          aria-label={`${etiqueta}: ${clave === 'rango' ? etiquetaDe(valor) : legible(valor)}, ${cantidad}`}
           onclick={() => alternar(clave, valor)}
         >
           {#if icono}<Insignia nombre={icono} size={18} />{:else}<span>{legible(valor)}</span>{/if}
@@ -109,7 +112,10 @@
 {/snippet}
 
 <div class="flex flex-col gap-3 border-b border-line pb-4">
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
+  <button type="button" class="chip self-start md:hidden" aria-expanded={visibleEnCelular} onclick={() => (visibleEnCelular = !visibleEnCelular)}>
+    filtros{vacio(filtro) ? '' : ` (${activos})`}
+  </button>
+  <div class="flex-wrap items-center gap-x-3 gap-y-2.5 md:flex" class:flex={visibleEnCelular} class:hidden={!visibleEnCelular}>
     {#snippet ejercitos()}
       {#each EJERCITOS as ejercito (ejercito.faccion)}
         {@const n = cuentas('faccion').get(ejercito.faccion) ?? 0}
@@ -143,7 +149,7 @@
     {/if}
   </div>
   {#if abierto}
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
+    <div class="flex-wrap items-center gap-x-3 gap-y-2.5 md:flex" class:flex={visibleEnCelular} class:hidden={!visibleEnCelular}>
       {#each SECUNDARIAS as [clave, etiqueta] (clave)}
         {@render chips(clave, etiqueta)}
       {/each}

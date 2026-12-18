@@ -20,6 +20,8 @@ export const INSIGNIAS = {
   sol: sol(12, 12, 3.2),
   'soles-2': `${sol(7.5, 12, 2.2)}${sol(16.5, 12, 2.2)}`,
   'soles-3': `${sol(5.5, 14, 1.8)}${sol(12, 9, 1.8)}${sol(18.5, 14, 1.8)}`,
+  'estrella-llena': `<path d="M12 3.5l2.5 5.6 6 .5-4.6 4 1.4 5.9L12 16.4l-5.3 3.1 1.4-5.9-4.6-4 6-.5z" ${relleno}/>`,
+  'casco-estrella': `<path d="M4 15c0-6 3.6-10 8-10s8 4 8 10z" ${trazo}/><path d="M2.5 15.5h19" ${trazo} stroke-width="2"/><path d="M12 7.6l.9 2 2.2.2-1.7 1.4.5 2.1-1.9-1.1-1.9 1.1.5-2.1-1.7-1.4 2.2-.2z" ${relleno}/>`,
   estrella: `<path d="M12 3.5l2.5 5.6 6 .5-4.6 4 1.4 5.9L12 16.4l-5.3 3.1 1.4-5.9-4.6-4 6-.5z" ${trazo}/>`,
   cruz: `<path d="M12 3v18M6.5 8.5h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
   'cruz-medica': `<path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z" ${trazo}/>`,
@@ -58,10 +60,10 @@ const POR_RANGO: Record<string, Insignia> = {
   teniente: 'soles-2',
   coronel: 'soles-3',
   piquetero: 'panuelo',
-  soldado_revolucionario: 'casco',
+  soldado_revolucionario: 'casco-estrella',
   tecnico_voluntario: 'llave',
   comisario: 'estrella',
-  lider_revolucionario: 'galones-sargento',
+  lider_revolucionario: 'estrella-llena',
 };
 
 const POR_FUNCION: [RegExp, Insignia][] = [
