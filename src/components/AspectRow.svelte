@@ -11,50 +11,55 @@
   let { etiqueta, valores, estado = 'libre', onalternar }: Props = $props();
 
   const leyendas: Record<EstadoAspecto, string> = {
-    libre: 'Se sortea',
-    bloqueado: 'Bloqueado',
+    libre: 'Libre: se vuelve a sortear. Tocá para fijarlo.',
+    bloqueado: 'Fijo: se conserva en el próximo sorteo. Tocá para soltarlo.',
     rol: 'Fijado por el puesto',
   };
 </script>
 
-<div class="grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-1.5 border-b border-line py-3 last:border-b-0 sm:grid-cols-[9rem_1fr_auto]">
-  <span class="rotulo pt-1.5 max-sm:col-span-2 max-sm:row-start-1">{etiqueta}</span>
-  <div class="flex min-w-0 flex-wrap gap-1.5 max-sm:row-start-2">
-    {#each valores as valor (valor)}
-      <span class="rounded-sm border border-line bg-surface px-2 py-0.5 text-[0.9375rem] text-ink">{valor}</span>
-    {:else}
-      <span class="py-0.5 text-[0.9375rem] text-subtle">—</span>
-    {/each}
-  </div>
+<div class="fila grid grid-cols-[7.5rem_minmax(0,1fr)_2rem] items-start gap-x-3 py-2.5" class:fila--fija={estado !== 'libre'}>
+  <span class="pt-px text-[0.8125rem] text-muted lowercase">{etiqueta}</span>
+  <p class="min-w-0 text-[0.9375rem] leading-snug font-bold text-ink">
+    {#each valores as valor, i (valor)}{#if i}<span class="px-1.5 font-normal text-line-strong" aria-hidden="true">·</span>{/if}<span>{valor}</span>{:else}<span class="font-normal text-subtle">—</span>{/each}
+  </p>
   {#if onalternar}
     <button
       type="button"
-      class="candado inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-sm border px-2 font-mono text-[0.6875rem] tracking-[0.1em] uppercase transition-colors duration-150 ease-settle disabled:cursor-not-allowed max-sm:row-start-2"
+      class="candado grid size-7 cursor-pointer place-items-center rounded-sm border transition-colors duration-150 ease-settle disabled:cursor-default"
       class:candado--libre={estado === 'libre'}
       class:candado--fijo={estado === 'bloqueado'}
       class:candado--puesto={estado === 'rol'}
       disabled={estado === 'rol'}
       aria-pressed={estado !== 'libre'}
+      aria-label={`${etiqueta}: ${leyendas[estado]}`}
       title={leyendas[estado]}
       onclick={onalternar}
     >
-      <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="5" y="11" width="14" height="10" rx="1.5" />
-        {#if estado === 'libre'}
-          <path d="M8 11V7.5a4 4 0 0 1 7.6-1.7" />
+      <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        {#if estado === 'rol'}
+          <path d="M12 21v-6M8 4h8l-1 6 3 3H6l3-3z" />
         {:else}
-          <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+          <rect x="5" y="11" width="14" height="10" rx="2" fill={estado === 'bloqueado' ? 'currentColor' : 'none'} fill-opacity="0.2" />
+          {#if estado === 'libre'}<path d="M8 11V7.5a4 4 0 0 1 7.6-1.7" />{:else}<path d="M8 11V7.5a4 4 0 0 1 8 0V11" />{/if}
         {/if}
       </svg>
-      {estado === 'libre' ? 'Libre' : estado === 'bloqueado' ? 'Fijo' : 'Puesto'}
     </button>
   {/if}
 </div>
 
 <style>
+  .fila + :global(.fila) {
+    border-top: 1px dotted var(--color-line);
+  }
+
   .candado--libre {
-    border-color: var(--color-line);
+    border-color: transparent;
     color: var(--color-subtle);
+  }
+
+  .fila:hover .candado--libre,
+  .candado--libre:focus-visible {
+    border-color: var(--color-line);
   }
 
   .candado--libre:hover {
@@ -68,12 +73,13 @@
     color: var(--color-accent-soft);
   }
 
-  .candado--fijo:hover {
-    background: color-mix(in srgb, var(--color-accent) 26%, transparent);
-  }
-
   .candado--puesto {
     border-color: color-mix(in srgb, var(--color-celeste-500) 45%, transparent);
     color: var(--color-celeste-300);
+  }
+
+  .candado:focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 1px;
   }
 </style>

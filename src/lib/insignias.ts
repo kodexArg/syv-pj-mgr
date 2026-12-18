@@ -1,50 +1,64 @@
-const trazo = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
-const relleno = 'fill="currentColor"';
+const trazo = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+const masa = 'fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+const lleno = 'fill="currentColor"';
 
-const sol = (cx: number, cy: number, r = 2.6) =>
-  `<circle cx="${cx}" cy="${cy}" r="${r}" ${relleno}/><path d="${[0, 45, 90, 135, 180, 225, 270, 315]
+const hombrera = (marcas: string) => `<path d="M5.8 21.5V8.4L12 3l6.2 5.4v13.1z" ${masa}/><circle cx="12" cy="7.4" r="1.15" ${lleno}/>${marcas}`;
+
+const sol = (cx: number, cy: number, r = 1.5) => {
+  const rayos = [0, 60, 120, 180, 240, 300]
     .map((a) => {
       const rad = (a * Math.PI) / 180;
-      const x1 = cx + Math.cos(rad) * (r + 1.1);
-      const y1 = cy + Math.sin(rad) * (r + 1.1);
-      const x2 = cx + Math.cos(rad) * (r + 2.6);
-      const y2 = cy + Math.sin(rad) * (r + 2.6);
-      return `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`;
+      const p = (k: number) => `${(cx + Math.cos(rad) * k).toFixed(2)} ${(cy + Math.sin(rad) * k).toFixed(2)}`;
+      return `M${p(r + 0.9)}L${p(r + 2)}`;
     })
-    .join('')}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>`;
+    .join('');
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" ${lleno}/><path d="${rayos}" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>`;
+};
+
+const estrella = (cx: number, cy: number, r: number) => {
+  const puntos = Array.from({ length: 10 }, (_, i) => {
+    const radio = i % 2 === 0 ? r : r * 0.45;
+    const ang = (-90 + i * 36) * (Math.PI / 180);
+    return `${(cx + Math.cos(ang) * radio).toFixed(2)} ${(cy + Math.sin(ang) * radio).toFixed(2)}`;
+  });
+  return `M${puntos.join('L')}Z`;
+};
+
+const casco = (extra = '') =>
+  `<path d="M4.5 15.5c0-6.2 3.4-10 7.5-10s7.5 3.8 7.5 10z" ${masa}/><path d="M2.8 15.8h18.4" ${trazo}/><path d="M8.2 9.2c1-1.4 2.3-2 3.8-2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.6"/>${extra}`;
 
 export const INSIGNIAS = {
-  'galones-sargento': `<path d="M4.5 7h15M6.5 12h11M8.5 17h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`,
-  'galones-cabo-primero': `<path d="M5 5.5l7 4 7-4M5 10.5l7 4 7-4M5 15.5l7 4 7-4" ${trazo} stroke-width="2"/>`,
-  'galon-cabo': `<path d="M4.5 12h15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`,
-  sol: sol(12, 12, 3.2),
-  'soles-2': `${sol(7.5, 12, 2.2)}${sol(16.5, 12, 2.2)}`,
-  'soles-3': `${sol(5.5, 14, 1.8)}${sol(12, 9, 1.8)}${sol(18.5, 14, 1.8)}`,
-  'estrella-llena': `<path d="M12 3.5l2.5 5.6 6 .5-4.6 4 1.4 5.9L12 16.4l-5.3 3.1 1.4-5.9-4.6-4 6-.5z" ${relleno}/>`,
-  'casco-estrella': `<path d="M4 15c0-6 3.6-10 8-10s8 4 8 10z" ${trazo}/><path d="M2.5 15.5h19" ${trazo} stroke-width="2"/><path d="M12 7.6l.9 2 2.2.2-1.7 1.4.5 2.1-1.9-1.1-1.9 1.1.5-2.1-1.7-1.4 2.2-.2z" ${relleno}/>`,
-  estrella: `<path d="M12 3.5l2.5 5.6 6 .5-4.6 4 1.4 5.9L12 16.4l-5.3 3.1 1.4-5.9-4.6-4 6-.5z" ${trazo}/>`,
-  cruz: `<path d="M12 3v18M6.5 8.5h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
-  'cruz-medica': `<path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z" ${trazo}/>`,
-  sobre: `<rect x="3.5" y="6" width="17" height="12" rx="1.5" ${trazo}/><path d="M4 7l8 6 8-6" ${trazo}/>`,
-  mira: `<circle cx="12" cy="12" r="6.5" ${trazo}/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5" ${trazo}/>`,
-  antena: `<path d="M12 11v10M8.5 21h7M7.8 6.8a6 6 0 0 0 0 8.4M16.2 6.8a6 6 0 0 1 0 8.4M5 4a10 10 0 0 0 0 14M19 4a10 10 0 0 1 0 14" ${trazo} stroke-width="1.6"/><circle cx="12" cy="11" r="1.6" ${relleno}/>`,
-  prismaticos: `<circle cx="7" cy="15" r="3.5" ${trazo}/><circle cx="17" cy="15" r="3.5" ${trazo}/><path d="M5 11.5l1.5-5.5h3L10.5 13M19 11.5L17.5 6h-3l-1 7M10.5 13.5h3" ${trazo}/>`,
-  casco: `<path d="M4 15c0-6 3.6-10 8-10s8 4 8 10z" ${trazo}/><path d="M2.5 15.5h19" ${trazo} stroke-width="2"/>`,
-  hombrera: `<rect x="6" y="4" width="12" height="16" rx="2" ${trazo}/><circle cx="12" cy="7.5" r="1.3" ${relleno}/>`,
-  panuelo: `<path d="M3.5 6.5h17L12 19z" ${trazo}/><path d="M8 6.5L12 11l4-4.5" ${trazo} stroke-width="1.4"/>`,
-  llave: `<path d="M14.5 4.5a4.5 4.5 0 0 0-4.2 6.1L4 17l3 3 6.4-6.3a4.5 4.5 0 0 0 6.1-4.2l-2.8 2.8-2.9-.6-.6-2.9z" ${trazo}/>`,
-  boina: `<path d="M3 13.5c1-5.5 6.5-8 12-7.5 5.2.5 7.6 3.2 7 6.5L3.5 14.5z" ${relleno}/><circle cx="7.5" cy="11" r="1.3" fill="var(--color-canvas)"/>`,
-  gorra: `<path d="M5 14c0-5 3-8 7-8s7 3 7 8z" ${relleno}/><path d="M11 14.5h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`,
-  'casco-lleno': `<path d="M4 15c0-6 3.6-10 8-10s8 4 8 10z" ${relleno}/><path d="M2.5 15.5h19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
-  'casco-medico': `<path d="M4 15c0-6 3.6-10 8-10s8 4 8 10z" ${trazo}/><path d="M2.5 15.5h19" ${trazo} stroke-width="2"/><path d="M12 7.5v5M9.5 10h5" stroke="currentColor" stroke-width="1.8"/>`,
-  cofia: `<path d="M5 20V11a7 7 0 0 1 14 0v9" ${trazo}/><path d="M5 11h14" ${trazo}/>`,
-  'sin-pieza': `<circle cx="12" cy="12" r="7" ${trazo}/><path d="M7 17L17 7" ${trazo}/>`,
-  camisa: `<path d="M8 4l4 3 4-3 4.5 3-2 4-2.5-1V20h-8v-10l-2.5 1-2-4z" ${trazo}/><path d="M12 7v13" ${trazo} stroke-width="1.2"/>`,
-  remera: `<path d="M8.5 4.5a3.5 2.5 0 0 0 7 0l4.5 2.5-2 4-2.5-1V20h-7v-10l-2.5 1-2-4z" ${trazo}/>`,
-  chaleco: `<path d="M8 4h2.5l1.5 3 1.5-3H16l2 5v11H6V9z" ${trazo}/><path d="M9 14h6" ${trazo}/>`,
-  pantalon: `<path d="M7 3.5h10l1 16.5h-4.5L12 10l-1.5 10H6z" ${trazo}/>`,
-  'pantalon-corto': `<path d="M6.5 6h11l1 8.5h-5L12 10l-1.5 4.5h-5z" ${trazo}/>`,
-  retrato: `<rect x="4" y="3.5" width="16" height="17" rx="2" ${trazo}/><circle cx="12" cy="10" r="3" ${trazo}/><path d="M7 18c1-2.6 2.8-3.8 5-3.8s4 1.2 5 3.8" ${trazo}/>`,
+  'galones-sargento': hombrera(`<path d="M8.6 11.6h6.8M8.6 14.8h6.8M8.6 18h6.8" ${trazo}/>`),
+  'galones-cabo-primero': hombrera(`<path d="M8.6 11.4l3.4 2.2 3.4-2.2M8.6 15.4l3.4 2.2 3.4-2.2" ${trazo}/>`),
+  'galon-cabo': hombrera(`<path d="M8.6 13.8l3.4 2.2 3.4-2.2" ${trazo}/>`),
+  sol: hombrera(sol(12, 15, 1.6)),
+  'soles-2': hombrera(`${sol(12, 12.4, 1.2)}${sol(12, 17.8, 1.2)}`),
+  'soles-3': hombrera(`${sol(12, 12, 1)}${sol(8.9, 17.6, 1)}${sol(15.1, 17.6, 1)}`),
+  'estrella-llena': `<path d="${estrella(12, 12.6, 8.6)}" fill="currentColor" fill-opacity="0.9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>`,
+  'casco-estrella': casco(`<path d="${estrella(12, 11.3, 2.6)}" ${lleno}/>`),
+  estrella: `<circle cx="12" cy="12" r="9" ${trazo}/><path d="${estrella(12, 12.5, 5.6)}" ${masa}/>`,
+  cruz: `<path d="M12 3v18M7 8.5h10" ${trazo} stroke-width="1.9"/><path d="M9.5 21h5" ${trazo}/>`,
+  'cruz-medica': `<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" ${trazo}/><path d="M10 7h4v3h3v4h-3v3h-4v-3H7v-4h3z" ${masa}/>`,
+  sobre: `<rect x="3" y="5.5" width="18" height="13" rx="2" ${masa}/><path d="M3.8 6.8l8.2 6 8.2-6" ${trazo}/>`,
+  mira: `<circle cx="12" cy="12" r="7" ${trazo}/><circle cx="12" cy="12" r="1.6" ${lleno}/><path d="M12 2.5v4.2M12 17.3v4.2M2.5 12h4.2M17.3 12h4.2" ${trazo}/>`,
+  antena: `<path d="M12 12.5V21M8.5 21h7" ${trazo}/><circle cx="12" cy="10.5" r="2" ${masa}/><path d="M8 6.5a5.6 5.6 0 0 0 0 8M16 6.5a5.6 5.6 0 0 1 0 8M5.2 3.8a9.4 9.4 0 0 0 0 13.4M18.8 3.8a9.4 9.4 0 0 1 0 13.4" ${trazo}/>`,
+  prismaticos: `<circle cx="6.8" cy="15.5" r="3.8" ${masa}/><circle cx="17.2" cy="15.5" r="3.8" ${masa}/><path d="M4.8 12.2L6.6 5.5h2.8l1.2 7.2M19.2 12.2l-1.8-6.7h-2.8l-1.2 7.2M10.6 14h2.8" ${trazo}/>`,
+  casco: casco(),
+  hombrera: hombrera(''),
+  panuelo: `<path d="M3.5 6.2h17l-8.5 14z" ${masa}/><path d="M9 6.2l3 3.8 3-3.8" ${trazo}/><circle cx="12" cy="10.4" r="1" ${lleno}/>`,
+  llave: `<path d="M15 3.5a5 5 0 0 0-4.7 6.7L3.6 16.9a1.4 1.4 0 0 0 0 2l1.5 1.5a1.4 1.4 0 0 0 2 0l6.7-6.7A5 5 0 0 0 20.5 9l-3 3-2.8-.7-.7-2.8 3-3A5 5 0 0 0 15 3.5z" ${masa}/>`,
+  boina: `<path d="M2.8 14c.9-5.8 6.4-8.6 12.2-8.1 5.4.5 7.8 3.3 7.2 6.8z" ${masa}/><path d="M3.4 15h18.4" ${trazo}/><circle cx="7.8" cy="11" r="1.4" ${lleno}/>`,
+  gorra: `<path d="M5 14.5c0-5.4 3-8.5 7-8.5s7 3.1 7 8.5z" ${masa}/><path d="M12 14.6h9.2c.8 0 1.2.9.6 1.4-1.3 1.1-4.2 1.6-7.4 1.4" ${trazo}/><path d="M12 6v8.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-opacity="0.6"/>`,
+  'casco-lleno': `<path d="M4.5 15.5c0-6.2 3.4-10 7.5-10s7.5 3.8 7.5 10z" fill="currentColor" fill-opacity="0.85" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M2.8 15.8h18.4" ${trazo}/>`,
+  'casco-medico': casco(`<path d="M12 8.2v4.6M9.7 10.5h4.6" ${trazo} stroke-width="1.6"/>`),
+  cofia: `<path d="M4.5 21l1.2-9.5a6.3 6.3 0 0 1 12.6 0l1.2 9.5z" ${masa}/><path d="M8.2 12.5a3.8 4.2 0 1 0 7.6 0 3.8 4.2 0 1 0-7.6 0" ${trazo}/>`,
+  'sin-pieza': `<circle cx="12" cy="12" r="8" ${trazo}/><path d="M6.4 17.6L17.6 6.4" ${trazo}/>`,
+  camisa: `<path d="M8.2 3.8L12 6.6l3.8-2.8 4.7 3-2.2 4.3-2.3-1V20.5H8V10.1l-2.3 1-2.2-4.3z" ${masa}/><path d="M12 6.6v13.9M8.2 3.8l3.8 5 3.8-5" ${trazo}/>`,
+  remera: `<path d="M8.6 4.2a3.4 2.4 0 0 0 6.8 0l5 2.6-2.2 4.3-2.3-1V20.5H8.1V10.1l-2.3 1-2.2-4.3z" ${masa}/>`,
+  chaleco: `<path d="M8 3.8h2.6l1.4 3.2 1.4-3.2H16l2.2 5.2v11.5H5.8V9z" ${masa}/><path d="M8.5 13.5h3M12.5 13.5h3M8.5 13.5v3.5h3v-3.5M12.5 13.5v3.5h3v-3.5" ${trazo} stroke-width="1.3"/>`,
+  pantalon: `<path d="M6.8 3.5h10.4l1.2 17H13.6L12 10.2l-1.6 10.3H5.6z" ${masa}/><path d="M6.8 6.5h10.4" ${trazo}/>`,
+  'pantalon-corto': `<path d="M6.4 6h11.2l1.1 9h-5.1L12 10.5 10.4 15H5.3z" ${masa}/><path d="M6.4 8.6h11.2" ${trazo}/>`,
+  retrato: `<rect x="4" y="3.5" width="16" height="17" rx="2.5" ${trazo}/><circle cx="12" cy="10" r="3" ${masa}/><path d="M7 18.2c1-2.6 2.8-3.8 5-3.8s4 1.2 5 3.8" ${trazo}/>`,
 } as const;
 
 export type Insignia = keyof typeof INSIGNIAS;

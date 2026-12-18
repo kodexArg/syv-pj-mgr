@@ -180,7 +180,7 @@ const specimens: SpecimenMeta[] = [
   { id: 'fila-aspecto', section: 'cadena-de-mando', title: 'Fila de aspecto', file: 'AspectRow.svelte', description: 'Libre, fijada por el usuario o fijada por el puesto.', layout: 'stack' },
   { id: 'ficha-personaje', section: 'cadena-de-mando', title: 'Ficha de personaje', file: 'CharacterSheet.svelte', layout: 'stack' },
   { id: 'muneco', section: 'cadena-de-mando', title: 'Muñeco', file: 'Soldier.svelte', description: 'Sin rostro, vestido con las paletas y prendas exactas de Cadena de Mando.' },
-  { id: 'insignias', section: 'cadena-de-mando', title: 'Insignias', file: 'Insignia.svelte', description: 'Grados con galones y soles, funciones y prendas, en un solo trazo de 1.8.' },
+  { id: 'insignias', section: 'cadena-de-mando', title: 'Insignias', file: 'Insignia.svelte', description: 'Grados con galones y soles, funciones y prendas, en el trazo de 1.7 de Cuerpo, Mente y Alma; los grados, dentro de su hombrera.' },
   { id: 'tonos', section: 'cadena-de-mando', title: 'Tonos', file: 'ToneSwatch.svelte', description: 'Piel, pelo y telas leídos de GET /meta/uniforme/paletas; borde punteado si un valor no está en la paleta.', layout: 'stack' },
   { id: 'splash', section: 'cadena-de-mando', title: 'Splash de la tropa', file: 'Splash.svelte', description: 'Lo primero que se ve sin copia local: la tropa se forma mientras llega /api/arranque, y se va sola cuando hay datos.', layout: 'stack' },
   { id: 'aviso-api', section: 'cadena-de-mando', title: 'Aviso de la API', file: 'ApiAlert.svelte', description: 'Lo que ve el usuario si la API no entrega paletas o nombres; no hay tabla de reserva.', layout: 'stack' },
@@ -870,7 +870,7 @@ const features = [
         <CharacterSheet personaje={personajeDeMuestra} puesto="Sargento" />
       </Specimen>
       <Specimen {...specimen('muneco')}>
-        {personajesDeMuestra.map((p) => <Soldier apariencia={aparienciaDe(p)} size={64} label={p.identidad.nombre} />)}
+        {personajesDeMuestra.map((p) => <Soldier apariencia={aparienciaDe(p)} size={100} label={p.identidad.nombre} />)}
       </Specimen>
       <Specimen {...specimen('insignias')}>
         {nombresDeInsignia.map((nombre) => <span class="flex w-20 flex-col items-center gap-1.5 text-ink"><Insignia nombre={nombre} size={24} /><span class="font-mono text-[0.625rem] text-subtle">{nombre}</span></span>)}

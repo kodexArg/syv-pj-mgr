@@ -41,7 +41,7 @@
       {@const quien = puesto.personaje ? personajes.get(puesto.personaje) : undefined}
       <li class="flex h-14 w-7 flex-col items-center justify-end gap-0.5" title={`${puesto.orden} · ${puesto.nombre}${quien ? ` · ${quien.identidad.nombre}` : ''}`}>
         {#if quien}
-          <Soldier apariencia={aparienciaDe(quien)} size={18} label={quien.identidad.nombre} />
+          <Soldier apariencia={aparienciaDe(quien)} size={20} label={quien.identidad.nombre} />
         {:else}
           <span class="text-line-strong"><Insignia nombre={insigniaDePuesto(puesto.nombre, puesto.rango)} size={14} /></span>
           <span class="h-5 w-3 rounded-xs border border-dashed border-line-strong"></span>

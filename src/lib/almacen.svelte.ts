@@ -3,7 +3,7 @@ import type { Arranque } from './arranque';
 import { fijarNombres } from './nombres.svelte';
 import { fijarPaletas } from './paletas.svelte';
 
-const LLAVE = 'syv-pj-mgr/arranque/v1';
+const LLAVE = 'syv-pj-mgr/arranque/v2';
 const RUTA = '/api/arranque';
 
 const estado = $state<{ error: string | null; revalidando: boolean }>({ error: null, revalidando: false });
@@ -14,7 +14,7 @@ const PAUSA_MS = 10_000;
 
 function aplicar(nuevos: Arranque): void {
   datos = nuevos;
-  fijarNombres({ rangos: nuevos.rangos, facciones: nuevos.facciones, ejercitos: nuevos.ejercitos });
+  fijarNombres({ rangos: nuevos.rangos, facciones: nuevos.facciones, ejercitos: nuevos.ejercitos, etiquetas: nuevos.etiquetas });
   fijarPaletas(nuevos.paletas);
 }
 
@@ -30,6 +30,7 @@ function persistir(): void {
 function leerGuardado(): void {
   if (datos || typeof localStorage === 'undefined') return;
   try {
+    localStorage.removeItem('syv-pj-mgr/arranque/v1');
     const texto = localStorage.getItem(LLAVE);
     if (texto) aplicar(JSON.parse(texto) as Arranque);
   } catch {

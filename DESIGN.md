@@ -163,7 +163,7 @@ La interfaz es un banco de trabajo de escritorio para sesiones largas: densa, os
 
 **Key Characteristics:**
 - Muñeco antes que fila: cada persona se muestra de pie sobre una línea de suelo.
-- Ícono antes que palabra: insignias de trazo 1.8 en grilla de 24 para puestos, grados y prendas.
+- Ícono antes que palabra: insignias en el idioma de Cuerpo, Mente y Alma (grilla 24, trazo 1.7, relleno al 16%) para puestos, grados y prendas.
 - Color con significado: celeste Confederación, rojo tierra Ejército Rojo, ámbar para lo que no cumple, dorado de galón para el grado.
 - Todo en minúscula; cifras, patentes y contadores en DM Mono tabular.
 - Plano y mate: hairline de 1.5px, halo radial, cero sombras de elevación.
@@ -249,12 +249,12 @@ Sistema plano. No hay sombras de elevación: la profundidad sale de tres capas t
 
 Radios chicos y austeros: 2px para patentes, estados y rasgos; 4px para botones, chips, pasos y filas; 6px para baldosas de muñeco, puestos y escenario; 12px para fichas, tarjetas y paneles. Los círculos completos quedan para puntos de bando, muestras de piel y pelo, y el número del paso. Las muestras de tela son cuadradas (2px).
 
-Lo vacío se dibuja con borde punteado en hairline musgo (puesto libre, estado sin coincidencias, silueta de puesto en miniatura); lo lleno pasa a borde sólido. Los íconos son SVG de línea, grilla de 24, trazo 1.8 con extremos redondeados; los galones usan trazo más grueso (2-2.6) y algunas prendas (boina, gorra, casco lleno) van rellenas.
+Lo vacío se dibuja con borde punteado en hairline musgo (puesto libre, estado sin coincidencias, silueta de puesto en miniatura); lo lleno pasa a borde sólido. Los íconos son SVG de línea en el idioma de los medidores de Cuerpo, Mente y Alma: grilla de 24, trazo 1.7 con extremos redondeados y la masa de cada forma rellena al 16% del mismo color. Los grados se dibujan dentro de una hombrera (galones, chevrones o soles), así nunca se confunden con un ícono de interfaz.
 
 ## Components
 
 ### Muñeco (`Soldier`)
-Figura plana sin rostro en un lienzo de 80×160, proporción fija de 1:2. Se viste solo con las paletas del juego; sus zonas (pelo, cabeza, torso, chaleco, pantalón, calzado, hombros, espalda, brazo) son clicables cuando la ficha lo permite y la zona activa se resalta.
+Figura plana sin rostro en un lienzo de 100×160, parada en pose A: brazos abiertos a unos 20°, piernas apenas separadas, manos visibles. Cada pieza lleva un trazo de tinta de 0.9 y toda la silueta un contorno musgo (filtro de dilatación) para que la ropa oscura no se pierda sobre la noche; una elipse musgo la asienta en el suelo. Detalle de uniforme legible a 30px: cuello, botones y bolsillos de la camisa, cinturón con hebilla, portacargadores del chaleco táctico, galones sobre el hombro siguiendo el ángulo del brazo. Se viste solo con las paletas del juego; sus zonas (pelo, cabeza, torso, chaleco, pantalón, calzado, hombros, espalda, brazo) son clicables cuando la ficha lo permite y la zona activa se resalta. `silueta` la pinta plana en musgo para el splash.
 
 ### Baldosa de soldado (`SoldierTile`)
 88px de ancho, radio 6px, borde transparente de 1.5px. Insignia de grado ámbar de 14px arriba a la derecha; punto olivo arriba a la izquierda si ya está en una escuadra. Hover: fondo musgo al 30% y el muñeco sube 2px. Elegida: borde olivo y fondo olivo al 16%. Atenuada: opacidad 35%. Foco: anillo de 2px olivo suave.
@@ -263,10 +263,10 @@ Figura plana sin rostro en un lienzo de 80×160, proporción fija de 1:2. Se vis
 Una fila por ejército con encabezado (punto de bando, nombre, contador mono) y baldosas en flujo. Sin coincidencias: caja punteada de radio 12px que dice qué filtro quitar.
 
 ### Ficha (`PersonSheet`)
-Panel de radio 12px sobre lienzo, con el halo del bando. Encabezado con insignia de grado, puesto y patente; nombre en headline. Escenario de 256px de alto con degradé de superficie a banda musgo y el muñeco a 104px; a su lado, filas de 32px con muestra de tono o ícono que filtran la formación por esa prenda. Abajo, medidores de cuerpo, mente y alma, rasgos en etiquetas de 2px y la historia plegable.
+Ficha técnica, no tabla. Encabezado separado por hairline: insignia de grado, puesto, ejército y patente; nombre en headline. Lámina de 272px con una regla de marcas a la izquierda y el muñeco a 96px; a su lado, la especificación de fenotipo. Debajo, el uniforme. Cada fila de especificación es rótulo, guía punteada, valor en negrita alineado a la derecha y muestra o ícono al final; las filas con zona filtran la formación por esa prenda. Luego atributos (medidores y la fila de fatiga, moral y fuerza en mono) y el oficio con los nombres de catálogo que da la API. Los valores concuerdan con el sustantivo del rótulo: «ascendencia caucásica», «piel trigueña», «pelo castaño».
 
 ### Escuadra en armado (`SquadDock`)
-Puestos de 144px de alto con insignia del puesto y orden en mono. Vacío: borde punteado musgo. Lleno: sólido hairline sobre lienzo. Apto: borde olivo y fondo al 12%. No cumple: borde ámbar al 60% con el motivo en texto ámbar. Activo: borde olivo suave.
+Puestos de 128px de alto, con el muñeco a 30px, con insignia del puesto y orden en mono. Vacío: borde punteado musgo. Lleno: sólido hairline sobre lienzo. Apto: borde olivo y fondo al 12%. No cumple: borde ámbar al 60% con el motivo en texto ámbar. Activo: borde olivo suave.
 
 ### Chips de filtro (`FilterBar`)
 32px de alto, radio 4px, hairline, label en minúscula con contador en mono. Activo: borde olivo y fondo al 14%. Fijo (impuesto por el puesto): borde punteado y cursor bloqueado. Los grupos se separan con hairline vertical y llevan rótulo.
@@ -291,7 +291,7 @@ Tarjeta de radio 12px con nombre, contador mono y estado (borrador en hairline, 
 ### Do:
 - **Do** mostrar a cada persona como muñeco de pie sobre la línea de suelo (`inset 0 -1.5px 0` musgo), nunca como fila de tabla.
 - **Do** vestir al muñeco y a las muestras solo con `PIELES`, `PELOS`, `TELAS` y `COLORES_DE_PIEZA`.
-- **Do** usar una insignia de `src/lib/insignias.ts` (grilla 24, trazo 1.8) antes que una palabra para puestos, grados y prendas.
+- **Do** usar una insignia de `src/lib/insignias.ts` (grilla 24, trazo 1.7) antes que una palabra para puestos, grados y prendas.
 - **Do** marcar el bando con celeste (#8fb8d6) o rojo tierra (#d9694e) en punto de 8px y halo `luz-celeste` / `luz-rojo`.
 - **Do** señalar lo que no cumple con ámbar (#e0a23c) y decir el motivo.
 - **Do** dibujar lo vacío con borde punteado musgo (#4e564a) y lo lleno con borde sólido.

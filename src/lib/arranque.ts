@@ -10,11 +10,30 @@ export interface Arranque {
   facciones: Faccion[];
   ejercitos: EjercitoDeJuego[];
   paletas: PaletasDeUniforme;
+  etiquetas: Record<string, string>;
 }
 
 export type Lector = <T>(ruta: string) => Promise<T>;
 
 const POR_PAGINA = 200;
+const CATALOGOS = ['habilidad', 'aspecto', 'rasgo', 'entrenamiento', 'subfaccion', 'equipo'];
+
+interface EntradaDeCatalogo {
+  nombre?: string;
+  tags?: string[];
+}
+
+async function etiquetasDeCatalogos(leer: Lector): Promise<Record<string, string>> {
+  const listas = await Promise.all(CATALOGOS.map((c) => leer<EntradaDeCatalogo[]>(`/meta/${c}`).then((l) => [c, l] as const)));
+  const mapa: Record<string, string> = {};
+  for (const [categoria, lista] of listas) {
+    for (const entrada of lista) {
+      const tag = entrada.tags?.find((t) => t.startsWith(`${categoria}/`));
+      if (tag && entrada.nombre) mapa[tag] = entrada.nombre;
+    }
+  }
+  return mapa;
+}
 
 async function huella(texto: string): Promise<string> {
   const digesto = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
@@ -31,7 +50,7 @@ async function todosLosPersonajes(leer: Lector): Promise<Personaje[]> {
 }
 
 export async function armarArranque(leer: Lector): Promise<Arranque> {
-  const [personajes, escuadras, tipos, rangos, facciones, ejercitos, paletas] = await Promise.all([
+  const [personajes, escuadras, tipos, rangos, facciones, ejercitos, paletas, etiquetas] = await Promise.all([
     todosLosPersonajes(leer),
     leer<Escuadra[]>('/escuadras'),
     leer<EscuadraTipo[]>('/meta/escuadra'),
@@ -39,7 +58,8 @@ export async function armarArranque(leer: Lector): Promise<Arranque> {
     leer<Faccion[]>('/meta/facciones'),
     leer<EjercitoDeJuego[]>('/ejercitos'),
     leer<PaletasDeUniforme>(RUTA_DE_PALETAS),
+    etiquetasDeCatalogos(leer),
   ]);
-  const datos = { personajes, escuadras, tipos, rangos, facciones, ejercitos, paletas };
+  const datos = { personajes, escuadras, tipos, rangos, facciones, ejercitos, paletas, etiquetas };
   return { version: await huella(JSON.stringify(datos)), armado: new Date().toISOString(), ...datos };
 }
