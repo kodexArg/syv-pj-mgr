@@ -4,7 +4,7 @@
   import { api, type Escuadra, type Personaje } from '../lib/api';
   import { guardarPlantel, leerPlantel } from '../lib/almacen';
   import { EJERCITOS, esDeCadenaDeMando, PUESTOS_POR_ESCUADRA } from '../lib/cadena-de-mando';
-  import { canonizar } from '../lib/canon';
+  import { canonizar, PlantelSinHojas, sortearHojas } from '../lib/canon';
   import { casillasDe, rolDeCasilla, type Casilla } from '../lib/escuadra';
   import { enTandas } from '../lib/en-tandas';
   import { generarPersonaje } from '../lib/personaje/creador';
@@ -58,8 +58,30 @@
     }
   }
 
-  async function sortearVarias(casillas: Casilla[]) {
-    await enTandas(casillas.map((casilla) => () => sortear(casilla)));
+  async function sortearDelPlantel(casillas: Casilla[], faccion?: string) {
+    for (const casilla of casillas) {
+      cargando.set(casilla.id, true);
+      errores.delete(casilla.id);
+    }
+    try {
+      const hojas = await sortearHojas(faccion);
+      for (const casilla of casillas) {
+        const hoja = hojas.get(casilla.id);
+        if (hoja) plantel.set(casilla.id, hoja);
+        else errores.set(casilla.id, 'El plantel no trajo este puesto');
+      }
+      persistir();
+    } catch (causa) {
+      for (const casilla of casillas) cargando.set(casilla.id, false);
+      if (causa instanceof PlantelSinHojas) {
+        await enTandas(casillas.map((casilla) => () => sortear(casilla)));
+        return;
+      }
+      const mensaje = causa instanceof Error ? causa.message : 'Falló el sorteo';
+      for (const casilla of casillas) errores.set(casilla.id, mensaje);
+    } finally {
+      for (const casilla of casillas) cargando.set(casilla.id, false);
+    }
   }
 
   async function canonizarEjercito() {
@@ -128,11 +150,11 @@
         variant="secondary"
         class="max-sm:flex-1"
         disabled={ocupando}
-        onclick={() => sortearVarias(casillasActivas.filter((c) => !plantel.has(c.id)))}
+        onclick={() => sortearDelPlantel(casillasActivas.filter((c) => !plantel.has(c.id)), activa)}
       >
         Completar vacantes
       </ToolButton>
-      <ToolButton variant="secondary" class="max-sm:flex-1" disabled={ocupando} onclick={() => sortearVarias(casillasActivas)}>
+      <ToolButton variant="secondary" class="max-sm:flex-1" disabled={ocupando} onclick={() => sortearDelPlantel(casillasActivas, activa)}>
         Re-sortear escuadra
       </ToolButton>
       <ToolButton
@@ -140,7 +162,7 @@
         busy={ocupando}
         disabled={ocupando}
         class="max-sm:order-first max-sm:w-full"
-        onclick={() => sortearVarias(todas)}
+        onclick={() => sortearDelPlantel(todas)}
       >
         Sortear los {todas.length || PUESTOS_POR_ESCUADRA * EJERCITOS.length}
       </ToolButton>

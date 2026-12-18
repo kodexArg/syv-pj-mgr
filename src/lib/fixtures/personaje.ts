@@ -44,5 +44,6 @@ export const personajeCanonizadoDeMuestra: Personaje = {
 export const canonizadoDeMuestra: Canonizado = {
   slug: 'K7Q2M9XA',
   casilla: casillaDeMuestra.id,
-  lugar: { juego: 'cadena_de_mando', ejercito: 'Confederación', numero: 17, puesto: 1 },
+  numero: 17,
+  personaje: personajeCanonizadoDeMuestra,
 };

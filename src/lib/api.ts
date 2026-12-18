@@ -2,6 +2,7 @@ export interface Identidad {
   slug: string | null;
   nombre: string;
   sobrenombre: string | null;
+  rol?: string | null;
   especialidad: string | null;
   genero: string;
   edad: number;
@@ -72,15 +73,10 @@ export interface PedidoGeneracion {
   tags?: string[];
 }
 
-export interface PersonajeDeBarraca {
-  semilla?: number | string;
-  identidad: { numero: number; ejercito: string; puesto: number; nombre: string; slug: string | null };
-}
-
-export interface PlantelBarraca {
+export interface PlantelDeHojas {
   version: number;
   contrato: string;
-  personajes: PersonajeDeBarraca[];
+  personajes: Personaje[];
 }
 
 export class ErrorApi extends Error {
@@ -124,5 +120,8 @@ export const api = {
   },
   personaje: (slug: string) => obtener<Personaje>(`/personaje/${encodeURIComponent(slug)}`),
   canonizar: (personaje: Personaje) => enviar<Personaje>('/canonizar', personaje),
-  plantel: (parametros: URLSearchParams) => obtener<PlantelBarraca>('/plantel', parametros),
+  hojas: (parametros: URLSearchParams) => {
+    parametros.set('formato', 'hoja');
+    return obtener<PlantelDeHojas>('/plantel', parametros);
+  },
 };
