@@ -38,8 +38,8 @@
 ## Estado y datos
 
 - El plantel del creador de ejército vive en `localStorage` del navegador (`syv-pj-mgr:cadena-de-mando:plantel:v1`). Es un borrador por visitante.
-- Persistir personajes es tarea de la API (`POST /canonizar`, D1). El mgr canoniza con el puesto de Cadena de Mando en `extras.cadena_de_mando` (`juego`, `ejercito`, `numero`, `puesto`, los mismos nombres que el contrato `barraca_syv_pj`).
-- El plantel canonizado se lee de la API (`GET /plantel?canonizado=1`), no de `localStorage`. El contrato vive solo en `src/lib/canon.ts`.
+- Persistir personajes es tarea de la API (`POST /canonizar`, D1). Los sorteos en bloque del creador de ejército piden las hojas de `GET /plantel?formato=hoja`, que traen la vestidura de la escuadra y el tag `cadena_de_mando/<numero>`; el mgr las canoniza tal cual. Un personaje sorteado o editado de a uno recibe ese tag al canonizarse.
+- El plantel canonizado se lee de la API (`GET /plantel?canonizado=1&formato=hoja`), no de `localStorage`. El contrato vive solo en `src/lib/canon.ts`.
 
 ## Variables de entorno
 

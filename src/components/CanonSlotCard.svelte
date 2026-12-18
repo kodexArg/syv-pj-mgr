@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Canonizado } from '../lib/canon';
   import type { Casilla } from '../lib/escuadra';
+  import { etiquetaDe } from '../lib/etiquetas';
   import PatentBadge from './PatentBadge.svelte';
   import ToolButton from './ToolButton.svelte';
 
@@ -23,9 +24,14 @@
     <span class="font-mono text-xs text-subtle tabular-nums">#{String(casilla.numero).padStart(2, '0')}</span>
     <span class="kicker min-w-0 truncate">{casilla.puesto.nombre}</span>
   </header>
-  <div class="flex flex-1 items-center">
+  <div class="flex flex-1 flex-col justify-center gap-2">
     {#if canonizado}
-      <PatentBadge patente={canonizado.slug} href={fichaHref} />
+      <p class="text-[1.0625rem] leading-tight font-extrabold tracking-[-0.01em] text-ink">
+        {canonizado.personaje.identidad.nombre}
+        {#if canonizado.personaje.identidad.sobrenombre}<span class="font-bold text-accent-soft"> «{canonizado.personaje.identidad.sobrenombre}»</span>{/if}
+      </p>
+      <p class="text-sm text-muted">{etiquetaDe(canonizado.personaje.filiacion.rango)}</p>
+      <span><PatentBadge patente={canonizado.slug} href={fichaHref} /></span>
     {:else}
       <p class="text-sm text-subtle"><span aria-hidden="true" class="mr-2 inline-block h-px w-5 align-middle bg-line-strong"></span>Sin canonizar</p>
     {/if}
