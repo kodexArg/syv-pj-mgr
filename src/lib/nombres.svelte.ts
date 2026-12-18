@@ -1,5 +1,6 @@
 import { ErrorApi, type EjercitoDeJuego, type Faccion, type Rango } from './api';
 import { FACCIONES_DE_JUEGO, type Ejercito } from './cadena-de-mando';
+import { pelos, pieles } from './paletas.svelte';
 
 interface Nombres {
   rangos: Rango[];
@@ -51,5 +52,8 @@ export function ejercitoDe(faccion: string): Ejercito | undefined {
 }
 
 export function nombreDeTag(tag: string): string {
+  const [categoria, slug] = [tag.slice(0, tag.indexOf('/')), tag.slice(tag.lastIndexOf('/') + 1)];
+  const tono = categoria === 'piel' ? pieles().find((t) => t.slug === slug) : categoria === 'pelo' ? pelos().find((t) => t.slug === slug) : undefined;
+  if (tono) return tono.nombre;
   return estado.nombres?.etiquetas?.[tag] ?? tag.slice(tag.lastIndexOf('/') + 1).replaceAll('_', ' ');
 }

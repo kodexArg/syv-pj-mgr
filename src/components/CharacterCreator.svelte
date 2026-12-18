@@ -29,6 +29,14 @@
 
   const rangos = $derived<Rango[]>(arranque()?.rangos ?? []);
   const escuadras = $derived<EscuadraTipo[]>(arranque()?.tipos ?? []);
+  const ZONAS_VESTIBLES: [Zona, string][] = [
+    ['cabeza', 'cabeza'],
+    ['pelo', 'pelo'],
+    ['torso', 'torso'],
+    ['chaleco', 'chaleco'],
+    ['pantalon', 'pantalón'],
+    ['calzado', 'calzado'],
+  ];
   let faccion = $state(FACCIONES_DE_JUEGO[Math.floor(Math.random() * FACCIONES_DE_JUEGO.length)].faccion);
   let rango = $state('');
   let personaje = $state<Personaje | undefined>();
@@ -83,7 +91,7 @@
     try {
       personaje = await vestir(personaje);
     } catch (causa) {
-      errorDeVestido = causa instanceof Error ? causa.message : 'No se pudo re-sortear el uniforme';
+      errorDeVestido = causa instanceof Error ? causa.message : 'No se pudo sortear el uniforme';
     } finally {
       vistiendo = false;
     }
@@ -187,16 +195,16 @@
 
     <div class="flex flex-col gap-2">
       <ToolButton size="lg" class="max-lg:hidden" busy={cargando} disabled={cargando} onclick={aleatorizar}>
-        {cargando ? 'Sorteando…' : 'Aleatorizar lo libre'}
+        {cargando ? 'sorteando…' : 'sortear lo libre'}
       </ToolButton>
       <div class="grid grid-cols-2 gap-2">
-        <ToolButton variant="secondary" onclick={() => bloquearTodo(true)}>Fijar todo</ToolButton>
-        <ToolButton variant="secondary" onclick={() => bloquearTodo(false)}>Liberar todo</ToolButton>
+        <ToolButton variant="secondary" onclick={() => bloquearTodo(true)}>fijar todo</ToolButton>
+        <ToolButton variant="secondary" onclick={() => bloquearTodo(false)}>liberar todo</ToolButton>
       </div>
       <ConfirmButton
-        label={patente ? 'Canonizado' : 'Canonizar como disponible'}
+        label={patente ? 'canonizado' : 'canonizar como disponible'}
         title="¿Canonizar este personaje?"
-        confirmLabel="Canonizar"
+        confirmLabel="canonizar"
         class="mt-2"
         disabled={!personaje || cargando || canonizando || !!patente}
         onconfirm={canonizarUno}
@@ -220,10 +228,15 @@
         <div class="grid items-start gap-4 md:grid-cols-[10rem_minmax(0,1fr)]">
           <div class="flex flex-col gap-3">
             <div class="escenario grid h-72 place-items-end justify-center rounded-lg border border-line pb-3">
-              <Soldier apariencia={aparienciaDe(personaje)} size={110} zonaActiva={zona} onzona={(z) => (zona = zona === z ? undefined : z)} label={`Figura de ${personaje.identidad.nombre}, tocá una prenda para cambiarla`} />
+              <Soldier apariencia={aparienciaDe(personaje)} size={110} zonaActiva={zona} onzona={(z) => (zona = zona === z ? undefined : z)} label={`Figura de ${personaje.identidad.nombre}`} />
             </div>
-            <ToolButton variant="secondary" size="sm" busy={vistiendo} disabled={vistiendo} onclick={revestir}>re-sortear uniforme</ToolButton>
-            <p class="text-xs leading-snug text-subtle">Tocá una prenda del muñeco para elegirla; el resto se vuelve a sortear compatible, como en el juego.</p>
+            <ToolButton variant="secondary" size="sm" busy={vistiendo} disabled={vistiendo} onclick={revestir}>sortear el uniforme</ToolButton>
+            <div class="flex flex-wrap gap-1" role="group" aria-label="Prenda a elegir">
+              {#each ZONAS_VESTIBLES as [z, nombre] (z)}
+                <button type="button" class="prenda" class:prenda--activa={zona === z} aria-pressed={zona === z} onclick={() => (zona = zona === z ? undefined : z)}>{nombre}</button>
+              {/each}
+            </div>
+            <p class="text-xs leading-relaxed text-subtle">Elegí una prenda (o tocala en el muñeco); el resto se vuelve a sortear compatible, como en el juego.</p>
             {#if fijos.size}<p class="text-xs text-accent-soft">fijo: {[...fijos.keys()].join(', ')}</p>{/if}
           </div>
           <div class="flex min-w-0 flex-col gap-4">
@@ -257,12 +270,33 @@
   </section>
   <div class="barra-movil sticky bottom-0 z-20 -mx-4 border-t border-line px-4 py-3 lg:hidden">
     <ToolButton size="lg" class="w-full" busy={cargando} disabled={cargando} onclick={aleatorizar}>
-      {cargando ? 'Sorteando…' : 'Aleatorizar lo libre'}
+      {cargando ? 'sorteando…' : 'sortear lo libre'}
     </ToolButton>
   </div>
 </div>
 
 <style>
+  .prenda {
+    height: 1.75rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+
+  .prenda:hover {
+    color: var(--color-ink);
+  }
+
+  .prenda--activa {
+    border-color: var(--sel-border);
+    background: var(--sel-bg);
+    color: var(--color-ink);
+  }
+
   .barra-movil {
     background: color-mix(in srgb, var(--color-canvas) 94%, transparent);
   }

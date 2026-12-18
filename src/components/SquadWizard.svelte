@@ -20,6 +20,7 @@
   import PostEditor from './PostEditor.svelte';
   import SquadBench from './SquadBench.svelte';
   import SquadCard from './SquadCard.svelte';
+  import Segmented from './Segmented.svelte';
   import ApiAlert from './ApiAlert.svelte';
   import { ejercitos } from '../lib/nombres.svelte';
   import { arranque, cargarArranque, escuadras as escuadrasDelAlmacen, personajes as personasDelAlmacen, ponerEscuadra, quitarEscuadra } from '../lib/almacen.svelte';
@@ -60,12 +61,13 @@
   const PASOS = $derived([
     { titulo: 'nombre y requisitos', listo: Boolean(escuadra?.nombre) },
     { titulo: 'puestos', listo: Boolean(escuadra?.puestos.length) },
-    { titulo: 'cargar gente', listo: escuadra ? ocupados(escuadra) === escuadra.puestos.length : false },
+    { titulo: 'cargar personas', listo: escuadra ? ocupados(escuadra) === escuadra.puestos.length : false },
     { titulo: 'canonizar', listo: cerrada },
   ]);
 
-  function mensaje(causa: unknown, porDefecto: string) {
-    return causa instanceof ErrorApi || causa instanceof Error ? causa.message : porDefecto;
+  function mensaje(causa: unknown, porDefecto: string): string {
+    if (causa instanceof ErrorApi && causa.estado < 500) return causa.message;
+    return `${porDefecto.replace(/\.$/, '')}. Revisá la conexión con la API y probá de nuevo.`;
   }
 
   function navegar(nuevoSlug: string | null, nuevoPaso = 0) {
@@ -199,11 +201,7 @@
         </div>
         <div class="flex flex-col gap-2">
           <span class="rotulo">puestos</span>
-          <div class="segmento flex h-11 overflow-hidden rounded-sm border border-line" role="radiogroup" aria-label="Cantidad de puestos">
-            {#each TAMANOS_DE_ESCUADRA as n (n)}
-              <button type="button" role="radio" aria-checked={nuevoTamano === n} class="segmento__opcion w-12 font-mono text-sm font-bold tabular-nums" class:segmento__opcion--activa={nuevoTamano === n} onclick={() => (nuevoTamano = n)}>{n}</button>
-            {/each}
-          </div>
+          <Segmented opciones={TAMANOS_DE_ESCUADRA} valor={nuevoTamano} etiqueta="Cantidad de puestos" onelegir={(n) => (nuevoTamano = n)} />
         </div>
         <ToolButton class="h-11!" disabled={leyendo} onclick={crear}>crear y seguir</ToolButton>
       </div>
@@ -237,7 +235,7 @@
 {:else if borrador}
   <div class="flex flex-col gap-6">
     <nav class="flex min-w-0 items-baseline gap-2 text-2xl font-extrabold tracking-[-0.02em]" aria-label="Ruta">
-      <button type="button" class="cursor-pointer text-muted lowercase transition-colors hover:text-accent-soft" onclick={async () => { if (await guardar()) navegar(null); }}>escuadras</button>
+      <button type="button" class="cursor-pointer text-muted lowercase transition-colors hover:text-accent-soft" onclick={async () => { if (await guardar()) navegar(null); }}>todas</button>
       <span class="text-line-strong" aria-hidden="true">/</span>
       <h2 class="truncate text-ink normal-case">{borrador.nombre}</h2>
     </nav>
@@ -258,9 +256,10 @@
             <span class="rotulo">ejército</span>
             <div class="flex gap-2">
               {#each ejercitos() as e (e.faccion)}
-                <ArmyChoice ejercito={e} selected={faccion === e.faccion} onclick={() => !cerrada && !ocupados(escuadra) && editar({ ejercito: EJERCITO_DE_FACCION[e.faccion] })} />
+                <ArmyChoice ejercito={e} selected={faccion === e.faccion} disabled={faccion !== e.faccion && (cerrada || ocupados(escuadra) > 0)} onclick={() => editar({ ejercito: EJERCITO_DE_FACCION[e.faccion] })} />
               {/each}
             </div>
+            {#if !cerrada && ocupados(escuadra) > 0}<p class="text-xs text-subtle">Quitá a las personas asignadas para cambiar de ejército.</p>{/if}
           </div>
         </div>
         <div class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
@@ -277,11 +276,7 @@
       <section class="flex flex-col gap-4" aria-label="Puestos">
         <div class="flex flex-wrap items-center gap-3">
           <span class="rotulo text-subtle">cantidad de puestos</span>
-          <div class="segmento flex h-9 overflow-hidden rounded-sm border border-line" role="radiogroup" aria-label="Cantidad de puestos">
-            {#each TAMANOS_DE_ESCUADRA as n (n)}
-              <button type="button" role="radio" aria-checked={borrador.puestos.length === n} disabled={cerrada} class="segmento__opcion w-11 font-mono text-sm font-bold tabular-nums" class:segmento__opcion--activa={borrador.puestos.length === n} onclick={() => cambiarTamano(n)}>{n}</button>
-            {/each}
-          </div>
+          <Segmented opciones={TAMANOS_DE_ESCUADRA} valor={borrador.puestos.length} etiqueta="Cantidad de puestos" alto="sm" disabled={cerrada} onelegir={cambiarTamano} />
         </div>
         <div class="grid grid-cols-[2rem_minmax(0,22rem)_minmax(0,12rem)_auto] gap-3 px-6 max-md:hidden" aria-hidden="true">
           <span></span><span class="rotulo text-subtle">puesto</span><span class="rotulo text-subtle">grado</span><span class="rotulo text-subtle">requisitos</span>
@@ -333,23 +328,3 @@
   </div>
 {/if}
 
-<style>
-  .segmento__opcion {
-    color: var(--color-muted);
-    cursor: pointer;
-    transition: background-color 150ms, color 150ms;
-  }
-
-  .segmento__opcion + .segmento__opcion {
-    border-left: 1px solid var(--color-line);
-  }
-
-  .segmento__opcion:hover {
-    color: var(--color-ink);
-  }
-
-  .segmento__opcion--activa {
-    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
-    color: var(--color-ink);
-  }
-</style>

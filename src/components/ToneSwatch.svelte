@@ -56,8 +56,4 @@
     box-shadow: 0 0 0 1.5px var(--color-accent-soft);
   }
 
-  .muestra:focus-visible {
-    outline: 2px solid var(--color-accent-soft);
-    outline-offset: 2px;
-  }
 </style>

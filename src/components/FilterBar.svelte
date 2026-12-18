@@ -196,8 +196,8 @@
   }
 
   .chip--activo {
-    border-color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    border-color: var(--sel-border);
+    background: var(--sel-bg);
     color: var(--color-ink);
   }
 
@@ -206,10 +206,6 @@
     border-style: dashed;
   }
 
-  .chip:focus-visible {
-    outline: 2px solid var(--color-accent-soft);
-    outline-offset: 2px;
-  }
 
   .chip__n {
     font-family: var(--font-mono);

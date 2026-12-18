@@ -1,4 +1,9 @@
+<script lang="ts" module>
+  let yaFormo = false;
+</script>
+
 <script lang="ts">
+  import { onMount } from 'svelte';
   import type { Personaje } from '../lib/api';
   import { ejercitos } from '../lib/nombres.svelte';
   import ConfirmButton from './ConfirmButton.svelte';
@@ -11,10 +16,15 @@
     atenuar?: (personaje: Personaje) => boolean;
     lote?: number;
     ongenerar?: (faccion: string) => void;
-    onelegir: (personaje: Personaje) => void;
+    onelegir: (personaje: Personaje, evento?: MouseEvent) => void;
   }
 
   let { personajes, seleccionado, asignados, atenuar, lote, ongenerar, onelegir }: Props = $props();
+
+  const entrar = !yaFormo;
+  onMount(() => {
+    if (personajes.length) yaFormo = true;
+  });
 
   const filas = $derived(
     ejercitos().map((ejercito) => ({
@@ -34,7 +44,7 @@
           <span class="font-mono text-xs font-normal text-subtle tabular-nums">{gente.length}</span>
         </h2>
         {#if ongenerar && lote}
-            <ConfirmButton label={`generar ${lote}`} title={`¿Generar ${lote} para ${ejercito.nombre}?`} confirmLabel="Generar y canonizar" size="sm" variant="secondary" onconfirm={() => ongenerar(ejercito.faccion)}>
+            <ConfirmButton label={`generar ${lote}`} title={`¿Generar ${lote} para ${ejercito.nombre}?`} confirmLabel="generar y canonizar" size="sm" variant="secondary" onconfirm={() => ongenerar(ejercito.faccion)}>
               <p>Se sortean {lote} personas de {ejercito.nombre} con las reglas de Cadena de Mando y quedan canonizadas como disponibles, con patente propia. Es persistente.</p>
             </ConfirmButton>
           {/if}
@@ -45,17 +55,18 @@
           <SoldierTile
             {personaje}
             {orden}
+            {entrar}
             selected={seleccionado === slug}
             atenuado={atenuar?.(personaje) ?? false}
             escuadra={asignados?.get(slug)?.escuadra.nombre}
-            onclick={() => onelegir(personaje)}
+            onclick={(e) => onelegir(personaje, e)}
           />
         {/each}
       </div>
     </section>
   {:else}
     <p class="rounded-lg border border-dashed border-line-strong px-5 py-8 text-center text-sm text-muted">
-      Nadie cumple estos filtros. Quitá uno o generá gente nueva.
+      Nadie cumple estos filtros. Quitá uno o generá personas nuevas.
     </p>
   {/each}
 </div>

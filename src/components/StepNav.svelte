@@ -67,13 +67,9 @@
   }
 
   .paso--actual {
-    border-color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    border-color: var(--sel-border);
+    background: var(--sel-bg);
     color: var(--color-ink);
   }
 
-  .paso:focus-visible {
-    outline: 2px solid var(--color-accent-soft);
-    outline-offset: 2px;
-  }
 </style>

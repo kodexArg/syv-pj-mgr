@@ -82,6 +82,7 @@ import StepNav from '../components/StepNav.svelte';
 import ToneSwatch from '../components/ToneSwatch.svelte';
 import ApiAlert from '../components/ApiAlert.svelte';
 import Splash from '../components/Splash.svelte';
+import Segmented from '../components/Segmented.svelte';
 import { env } from 'cloudflare:workers';
 import { aparienciaDe } from '../lib/apariencia';
 import { reenviarAlBackend } from '../lib/backend';
@@ -182,6 +183,7 @@ const specimens: SpecimenMeta[] = [
   { id: 'muneco', section: 'cadena-de-mando', title: 'Muñeco', file: 'Soldier.svelte', description: 'Sin rostro, vestido con las paletas y prendas exactas de Cadena de Mando.' },
   { id: 'insignias', section: 'cadena-de-mando', title: 'Insignias', file: 'Insignia.svelte', description: 'Grados con galones y soles, funciones y prendas, en el trazo de 1.7 de Cuerpo, Mente y Alma; los grados, dentro de su hombrera.' },
   { id: 'tonos', section: 'cadena-de-mando', title: 'Tonos', file: 'ToneSwatch.svelte', description: 'Piel, pelo y telas leídos de GET /meta/uniforme/paletas; borde punteado si un valor no está en la paleta.', layout: 'stack' },
+  { id: 'segmentado', section: 'cadena-de-mando', title: 'Control segmentado', file: 'Segmented.svelte', description: 'Una sola elección entre pocas opciones (7, 11 o 16 puestos); flechas para moverse, foco visible.', layout: 'stack' },
   { id: 'splash', section: 'cadena-de-mando', title: 'Splash de la tropa', file: 'Splash.svelte', description: 'Lo primero que se ve sin copia local: la tropa se forma mientras llega /api/arranque, y se va sola cuando hay datos.', layout: 'stack' },
   { id: 'aviso-api', section: 'cadena-de-mando', title: 'Aviso de la API', file: 'ApiAlert.svelte', description: 'Lo que ve el usuario si la API no entrega paletas o nombres; no hay tabla de reserva.', layout: 'stack' },
   { id: 'soldado-formacion', section: 'cadena-de-mando', title: 'Soldado en formación', file: 'SoldierTile.svelte' },
@@ -880,6 +882,10 @@ const features = [
         <div class="flex gap-2">{pieles().map((t) => <ToneSwatch tono={t} size="lg" />)}</div>
         <div class="flex gap-2">{pelos().map((t) => <ToneSwatch tono={t} size="lg" />)}</div>
         <div class="flex gap-2">{telas().map((t) => <ToneSwatch tono={t} size="lg" forma="cuadro" />)}</div>
+      </Specimen>
+      <Specimen {...specimen('segmentado')}>
+        <Segmented opciones={[7, 11, 16]} valor={16} etiqueta="Cantidad de puestos" onelegir={sinAccion} />
+        <Segmented opciones={[7, 11, 16]} valor={11} etiqueta="Cantidad de puestos" alto="sm" disabled onelegir={sinAccion} />
       </Specimen>
       <Specimen {...specimen('splash')}>
         <Splash forzado incrustado />
