@@ -30,7 +30,7 @@
     <li class="relative">
       <button
         type="button"
-        class="puesto flex h-36 w-full cursor-pointer flex-col items-center justify-between rounded-md border-[1.5px] px-1 pt-2 pb-1.5 text-muted transition-[border-color,background-color] duration-150 ease-settle"
+        class="puesto flex h-28 w-full cursor-pointer flex-col items-center justify-between rounded-md border-[1.5px] px-1 pt-2 pb-1.5 text-muted transition-[border-color,background-color] duration-150 ease-settle"
         class:puesto--lleno={quien}
         class:puesto--apto={apto}
         class:puesto--no={motivo}
@@ -46,16 +46,16 @@
           <span class="font-mono text-[0.625rem] text-subtle tabular-nums">{puesto.orden}</span>
         </span>
         {#if quien}
-          <Soldier apariencia={aparienciaDe(quien)} size={30} label={quien.identidad.nombre} />
+          <Soldier apariencia={aparienciaDe(quien)} size={24} label={quien.identidad.nombre} />
           <span class="w-full truncate text-center text-[0.6875rem] leading-tight font-extrabold text-ink">{quien.identidad.nombre.split(' ')[0]}</span>
         {:else}
-          <span class="grid size-8 place-items-center rounded-full" class:text-warning={motivo} class:text-accent-soft={apto} class:text-line-strong={!motivo && !apto}>
+          <span class="grid size-6 place-items-center rounded-full" class:text-warning={motivo} class:text-accent-soft={apto} class:text-line-strong={!motivo && !apto}>
             {#if motivo}
               <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8" /><path d="M7 17L17 7" /></svg>
             {:else if apto}
               <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
             {:else}
-              <span class="h-9 w-4 rounded-xs border border-dashed border-current"></span>
+              <span class="h-7 w-3.5 rounded-xs border border-dashed border-current"></span>
             {/if}
           </span>
           <span class="sr-only">{motivo ?? (apto ? 'asignar aquí' : 'vacante')}</span>
