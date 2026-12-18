@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import type { Personaje } from '../lib/api';
   import { legible, tela, type Tono } from '../lib/apariencia';
-  import { pelos, pieles, sinPaleta } from '../lib/paletas.svelte';
+  import { sinPaleta } from '../lib/paletas.svelte';
   import { EJERCITOS } from '../lib/cadena-de-mando';
   import { etiquetaDe } from '../lib/etiquetas';
   import { vacio, type Filtro } from '../lib/filtro';
@@ -142,8 +142,6 @@
     {#each PRINCIPALES as [clave, etiqueta] (clave)}
       {@render chips(clave, etiqueta)}
     {/each}
-    {@render tonos('tag:piel', 'piel', pieles())}
-    {@render tonos('tag:pelo', 'pelo', pelos())}
     <button type="button" class="chip" aria-expanded={abierto} onclick={() => (abierto = !abierto)}>
       {abierto ? 'menos filtros' : 'más filtros'}
     </button>

@@ -106,8 +106,7 @@ const PASO_DE_ZONA: Partial<Record<Zona, Paso>> = {
 };
 
 export function tagDeZona(apariencia: Apariencia, zona: Zona): string | undefined {
-  if (zona === 'piel') return `piel/${apariencia.piel.slug}`;
-  if (zona === 'pelo') return `pelo/${apariencia.pelo.slug}`;
+  if (zona === 'piel' || zona === 'pelo') return undefined;
   const paso = PASO_DE_ZONA[zona];
   const valor = paso ? apariencia.uniforme[paso] : undefined;
   return paso && valor ? tagDeUniforme(paso, valor) : undefined;
