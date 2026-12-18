@@ -113,7 +113,7 @@
             class="fila grid min-h-7 w-full grid-cols-[auto_minmax(1rem,1fr)_auto_1rem] items-center gap-x-2 rounded-xs px-1 text-left"
             class:fila--activa={fila.zona && zonaActiva === fila.zona}
             disabled={!onzona || !fila.zona}
-            title={onzona && fila.zona ? `Buscar gente con ${fila.etiqueta} ${fila.valor}` : undefined}
+            title={onzona && fila.zona ? `Buscar personas con ${fila.etiqueta} ${fila.valor}` : undefined}
             onclick={() => fila.zona && onzona?.(fila.zona)}
           >
             <span class="text-[0.8125rem] text-muted lowercase">{fila.etiqueta}</span>
@@ -164,7 +164,7 @@
       {#if personaje.retrato}
         <img src={api.retratoDe(personaje.identidad.slug ?? '')} alt={`Retrato de ${personaje.identidad.nombre}`} class="h-full w-full object-cover" />
       {:else}
-        <Soldier {apariencia} size={96} {zonaActiva} {onzona} label={`Figura de ${personaje.identidad.nombre}, tocá una prenda para buscar gente igual`} />
+        <Soldier {apariencia} size={96} {zonaActiva} {onzona} label={`Figura de ${personaje.identidad.nombre}`} />
       {/if}
     </figure>
     <div class="flex min-w-0 flex-col gap-3">
@@ -256,8 +256,4 @@
     border-bottom-color: var(--color-accent-soft);
   }
 
-  .fila:focus-visible {
-    outline: 2px solid var(--color-accent-soft);
-    outline-offset: 1px;
-  }
 </style>

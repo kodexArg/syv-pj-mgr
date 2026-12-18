@@ -47,7 +47,7 @@
         <h2 class="flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.02em] lowercase">
           <span class="size-2.5 rounded-full" class:bg-confederacion={tono === 'confederacion'} class:bg-rojo={tono === 'rojo'}></span>{ejercito.nombre}
         </h2>
-        <span class="font-mono text-xs text-subtle tabular-nums">{canon.length} canonizadas · {borradores.length} en armado</span>
+        <span class="font-mono text-xs text-subtle tabular-nums">{canon.length} canonizadas · {borradores.length} {borradores.length === 1 ? 'borrador' : 'borradores'}</span>
       </header>
 
       {#if actual}
@@ -69,7 +69,7 @@
 
       {#if borradores.length}
         <div class="flex flex-col gap-2 border-t border-line pt-4">
-          <span class="text-xs font-bold text-subtle lowercase">en armado</span>
+          <span class="text-xs font-bold text-subtle lowercase">borradores</span>
           {#each borradores as e (e.slug)}<SquadCard escuadra={e} personajes={porSlug} href={`${escuadrasHref}?escuadra=${e.slug}&paso=1`} />{/each}
         </div>
       {/if}

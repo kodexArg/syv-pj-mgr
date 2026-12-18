@@ -73,8 +73,4 @@
     color: var(--color-celeste-300);
   }
 
-  .candado:focus-visible {
-    outline: 2px solid var(--color-accent-soft);
-    outline-offset: 1px;
-  }
 </style>

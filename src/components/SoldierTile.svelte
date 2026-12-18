@@ -12,10 +12,11 @@
     escuadra?: string;
     size?: number;
     orden?: number;
-    onclick?: () => void;
+    entrar?: boolean;
+    onclick?: (evento: MouseEvent) => void;
   }
 
-  let { personaje, selected = false, atenuado = false, escuadra, size = 44, orden = 0, onclick }: Props = $props();
+  let { personaje, selected = false, atenuado = false, escuadra, size = 44, orden = 0, entrar = false, onclick }: Props = $props();
 
   const apariencia = $derived(aparienciaDe(personaje));
   const rango = $derived(rangoDe(personaje.tags));
@@ -27,6 +28,7 @@
   class="soldado group relative flex w-[5.5rem] shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-md border-[1.5px] border-transparent px-1 pt-2.5 pb-1.5 transition-[background-color,border-color,opacity] duration-200 ease-settle"
   class:soldado--elegido={selected}
   class:soldado--atenuado={atenuado && !selected}
+  class:soldado--entra={entrar}
   aria-pressed={selected}
   style:--orden={Math.min(orden, 24)}
   title={`${personaje.identidad.nombre}${escuadra ? ` · en ${escuadra}` : ''}`}
@@ -49,6 +51,9 @@
   .soldado {
     content-visibility: auto;
     contain-intrinsic-size: 5.5rem 9.5rem;
+  }
+
+  .soldado--entra {
     animation: formar 0.42s calc(var(--orden, 0) * 22ms) var(--ease-settle) both;
   }
 
@@ -60,7 +65,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .soldado {
+    .soldado--entra {
       animation: none;
     }
   }
@@ -79,7 +84,7 @@
   }
 
   .soldado--elegido {
-    background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   }
 
   .soldado--elegido .suelo {
@@ -90,8 +95,4 @@
     box-shadow: inset 0 -1.5px 0 var(--color-line-strong);
   }
 
-  .soldado:focus-visible {
-    outline: 2px solid var(--color-accent-soft);
-    outline-offset: 2px;
-  }
 </style>

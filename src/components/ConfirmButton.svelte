@@ -20,7 +20,7 @@
     label,
     title,
     confirmLabel,
-    cancelLabel = 'Cancelar',
+    cancelLabel = 'cancelar',
     variant = 'secondary',
     size = 'md',
     disabled = false,

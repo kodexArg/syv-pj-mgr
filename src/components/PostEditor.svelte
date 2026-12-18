@@ -45,7 +45,7 @@
     </select>
     <button
       type="button"
-      class="flex h-9 cursor-pointer items-center gap-2 justify-self-start rounded-sm border-[1.5px] px-2.5 text-sm font-bold lowercase"
+      class="flex h-9 min-w-48 cursor-pointer items-center justify-between gap-2 justify-self-start rounded-sm border-[1.5px] px-2.5 text-sm font-bold lowercase"
       class:border-accent={!vacio(puesto.restricciones ?? {})}
       class:border-line={vacio(puesto.restricciones ?? {})}
       aria-expanded={abierto}

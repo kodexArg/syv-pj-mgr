@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { api, ErrorApi, type Escuadra, type Personaje } from '../lib/api';
   import { aparienciaDe, tagDeZona, type Zona } from '../lib/apariencia';
   import { canonizada, FACCION_DE_EJERCITO, filtroDePuesto, motivoParaPuesto, ocupados } from '../lib/escuadras';
@@ -51,8 +51,42 @@
   const elegido = $derived(seleccionado ? porSlug.get(seleccionado) : undefined);
   const asignacionElegido = $derived(seleccionado ? asignados.get(seleccionado) : undefined);
 
+  let hoja = $state<HTMLElement | undefined>();
+  let origen: HTMLElement | null = null;
+  let esMovil = $state(false);
+
+  let deshacer = $state<{ orden: number; slug: string } | undefined>();
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+
+  function avisar(texto: string) {
+    error = undefined;
+    aviso = texto;
+    clearTimeout(reloj);
+    reloj = setTimeout(() => {
+      aviso = undefined;
+      deshacer = undefined;
+    }, 6000);
+  }
+
+  function cerrarFicha() {
+    seleccionado = undefined;
+    zonaActiva = undefined;
+    const volver = origen;
+    origen = null;
+    if (volver?.isConnected) tick().then(() => volver.focus());
+  }
+
+  $effect(() => {
+    const consulta = matchMedia('(max-width: 79.999rem)');
+    esMovil = consulta.matches;
+    const cambio = (e: MediaQueryListEvent) => (esMovil = e.matches);
+    consulta.addEventListener('change', cambio);
+    return () => consulta.removeEventListener('change', cambio);
+  });
+
   function mensaje(causa: unknown, porDefecto: string): string {
-    return causa instanceof ErrorApi || causa instanceof Error ? causa.message : porDefecto;
+    if (causa instanceof ErrorApi && causa.estado < 500) return causa.message;
+    return `${porDefecto.replace(/\.$/, '')}. Revisá la conexión con la API y probá de nuevo.`;
   }
 
   function reemplazar(nueva: Escuadra) {
@@ -64,14 +98,21 @@
     ocupado = orden;
     error = undefined;
     try {
+      const previo = escuadra.puestos.find((p) => p.orden === orden)?.personaje ?? null;
       reemplazar(await api.asignarPuesto(escuadra.slug, orden, slug));
+      if (!slug && previo) {
+        deshacer = { orden, slug: previo };
+        avisar(`${porSlug.get(previo)?.identidad.nombre ?? previo} salió del puesto ${orden}.`);
+      }
       if (slug) {
-        aviso = `${porSlug.get(slug)?.identidad.nombre} ocupa el puesto ${orden}.`;
+        deshacer = undefined;
+        avisar(`${porSlug.get(slug)?.identidad.nombre} ocupa el puesto ${orden}.`);
         puestoActivo = undefined;
         seleccionado = undefined;
       }
     } catch (causa) {
-      error = mensaje(causa, 'No se pudo asignar el puesto');
+      aviso = undefined;
+      error = mensaje(causa, 'No se pudo asignar el puesto.');
     } finally {
       ocupado = undefined;
     }
@@ -118,9 +159,9 @@
       const sinPuesto = hojas.slice(0, LOTE).map((h) => ({ ...h, tags: h.tags.filter((t) => !t.startsWith('cadena_de_mando/')) }));
       const nuevos = await api.canonizarVarios(sinPuesto);
       sumarPersonajes(nuevos);
-      aviso = `${nuevos.length} disponibles nuevos en ${ejercito.nombre}.`;
+      avisar(`${nuevos.length} disponibles nuevos en ${ejercito.nombre}.`);
     } catch (causa) {
-      error = mensaje(causa, 'No se pudo generar gente');
+      error = mensaje(causa, 'No se pudo generar personas');
     }
   }
 
@@ -137,10 +178,10 @@
   });
 </script>
 
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && seleccionado) { seleccionado = undefined; zonaActiva = undefined; } }} />
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && seleccionado && !e.defaultPrevented && !document.querySelector('dialog[open]')) cerrarFicha(); }} />
 
 <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_27rem]">
-  <section class="flex min-w-0 flex-col gap-5" aria-label="Personas disponibles">
+  <section class="flex min-w-0 flex-col gap-5" aria-label="Personas disponibles" inert={esMovil && Boolean(elegido)}>
     <FilterBar personajes={delAlcance} {filtro} {fijo} onfiltro={(nuevo) => (filtro = nuevo)}>
       <button type="button" class="libres" class:libres--activo={soloLibres} aria-pressed={soloLibres} onclick={() => (soloLibres = !soloLibres)}>solo sin escuadra</button>
       <span class="ml-auto font-mono text-xs text-subtle tabular-nums" aria-live="polite">
@@ -148,7 +189,7 @@
       </span>
     </FilterBar>
 
-    <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4" aria-label="Escuadra en armado">
+    <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4" aria-label="Escuadra en borrador">
       {#if asistente && escuadra}
         <div class="flex items-baseline justify-between gap-3">
           <h2 class="text-[0.9375rem] font-extrabold text-muted lowercase">puestos de <span class="text-ink normal-case">{escuadra.nombre}</span></h2>
@@ -157,7 +198,7 @@
       {:else}
       <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <label class="flex min-w-0 items-center gap-2.5">
-          <span class="text-[0.9375rem] font-extrabold text-muted lowercase">escuadra en armado</span>
+          <span class="text-[0.9375rem] font-extrabold text-muted lowercase">borrador</span>
           {#if escuadra}<span class="font-mono text-xs text-subtle tabular-nums">{ocupados(escuadra)}/{escuadra.puestos.length}</span>{/if}
           <select class="h-8 min-w-0 rounded-sm border-[1.5px] border-line bg-canvas px-2 text-sm font-bold text-ink" bind:value={activa} onchange={() => (puestoActivo = undefined)}>
             {#each borradores as e (e.slug)}<option value={e.slug}>{e.nombre}</option>{/each}
@@ -175,13 +216,23 @@
           {elegido ? 'Tocá un puesto verde para asignar.' : 'Tocá un puesto vacante para ver solo quién cumple, o una persona para ver dónde entra.'}
         </p>
       {:else if !leyendo}
-        <p class="text-sm text-muted">No hay escuadras sin canonizar. Creá una para empezar a asignar gente.</p>
+        <p class="text-sm text-muted">No hay borradores de escuadra. Creá uno para empezar a asignar personas.</p>
       {/if}
     </section>
 
     {#if !asistente}<ApiAlert />{/if}
-    {#if error}<p role="alert" class="rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>{/if}
-    {#if aviso}<p role="status" class="rounded-md border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm text-ink">{aviso}</p>{/if}
+    {#if error}
+      <div role="alert" class="flex items-start justify-between gap-3 rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <p>{error}</p>
+        <button type="button" class="shrink-0 cursor-pointer font-bold lowercase hover:text-ink" onclick={() => (error = undefined)}>cerrar</button>
+      </div>
+    {/if}
+    {#if aviso}
+      <div role="status" class="flex items-center justify-between gap-3 rounded-md border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm text-ink">
+        <p>{aviso}</p>
+        {#if deshacer}<button type="button" class="shrink-0 cursor-pointer font-bold text-accent-soft lowercase hover:text-ink" onclick={() => { const d = deshacer!; deshacer = undefined; asignar(d.orden, d.slug); }}>deshacer</button>{/if}
+      </div>
+    {/if}
 
     {#if leyendo}
       <div class="flex flex-wrap" aria-hidden="true">
@@ -200,18 +251,29 @@
         atenuar={(p) => asignados.has(slugDe(p)) || (deEscuadra !== undefined && !cumple(p, deEscuadra))}
         lote={asistente ? undefined : LOTE}
         ongenerar={asistente ? undefined : generar}
-        onelegir={(p) => {
+        onelegir={(p, e) => {
+          origen = e?.currentTarget instanceof HTMLElement ? e.currentTarget : null;
           seleccionado = seleccionado === slugDe(p) ? undefined : slugDe(p);
           zonaActiva = undefined;
           aviso = undefined;
+          if (seleccionado && (esMovil || e?.detail === 0)) tick().then(() => hoja?.focus());
         }}
       />
     {/if}
 
   </section>
 
-  {#if elegido}<button type="button" class="fixed inset-0 z-30 cursor-default bg-black/50 xl:hidden" aria-label="cerrar ficha" onclick={() => { seleccionado = undefined; zonaActiva = undefined; }}></button>{/if}
-  <aside class="min-w-0 xl:sticky xl:top-24" class:hoja-movil={elegido} class:max-xl:hidden={!elegido} aria-label="Ficha" aria-live="polite">
+  {#if elegido}<button type="button" class="fixed inset-0 z-30 cursor-default bg-black/50 xl:hidden" aria-label="cerrar ficha" onclick={cerrarFicha}></button>{/if}
+  <aside
+    bind:this={hoja}
+    tabindex="-1"
+    class="min-w-0 outline-none xl:sticky xl:top-24"
+    class:hoja-movil={elegido}
+    class:max-xl:hidden={!elegido}
+    role={esMovil && elegido ? 'dialog' : undefined}
+    aria-modal={esMovil && elegido ? 'true' : undefined}
+    aria-label={elegido ? `Ficha de ${elegido.identidad.nombre}` : 'Ficha'}
+  >
     {#if elegido}
       <span class="mx-auto mt-2 mb-1 block h-1 w-9 rounded-full bg-line-strong xl:hidden" aria-hidden="true"></span>
       <PersonSheet personaje={elegido} escuadra={asignacionElegido?.escuadra.nombre} {zonaActiva} onzona={buscarIgual}>
@@ -226,13 +288,13 @@
           {#if asignacionElegido && !canonizada(asignacionElegido.escuadra)}
             <ToolButton variant="ghost" size="sm" alinear="inicio" onclick={() => { activa = asignacionElegido.escuadra.slug; }}>ver su escuadra</ToolButton>
           {/if}
-          <ToolButton variant="ghost" size="sm" alinear="fin" class="ml-auto" onclick={() => { seleccionado = undefined; zonaActiva = undefined; }}>cerrar</ToolButton>
+          <ToolButton variant="ghost" size="sm" alinear="fin" class="ml-auto" onclick={cerrarFicha}>cerrar</ToolButton>
         {/snippet}
       </PersonSheet>
     {:else}
       <div class="flex flex-col items-center gap-3 rounded-lg border border-dashed border-line-strong px-6 py-12 text-center">
         <p class="text-sm text-muted">Elegí a alguien de la formación para ver su ficha completa.</p>
-        <p class="text-xs text-subtle">En la ficha, tocá una prenda o un tono para buscar gente igual.</p>
+        <p class="text-xs text-subtle">En la ficha, tocá una prenda o un tono para buscar personas iguales.</p>
       </div>
     {/if}
   </aside>
@@ -258,8 +320,8 @@
   }
 
   .libres--activo {
-    border-color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    border-color: var(--sel-border);
+    background: var(--sel-bg);
     color: var(--color-ink);
   }
 
@@ -274,6 +336,11 @@
       border-top: 1.5px solid var(--color-line-strong);
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
       background: var(--color-canvas);
+      transition: translate 0.24s var(--ease-settle);
+
+      @starting-style {
+        translate: 0 100%;
+      }
     }
   }
 </style>

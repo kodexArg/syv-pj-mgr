@@ -38,9 +38,11 @@
         aria-label={`${puesto.orden} · ${puesto.nombre}${quien ? ` · ${quien.identidad.nombre}` : motivo ? ` · ${motivo}` : apto ? ' · asignar aquí' : ' · vacante'}`}
         class:puesto--activo={puestoActivo === puesto.orden}
         aria-busy={ocupado === puesto.orden}
-        disabled={cerrada || ocupado !== undefined}
+        disabled={cerrada}
+        aria-disabled={ocupado !== undefined || undefined}
         title={motivo ?? `${puesto.nombre}${quien ? ` · ${quien.identidad.nombre}` : ' · vacante'}`}
-        onclick={() => onpuesto?.(puesto.orden)}
+        onclick={() => ocupado === undefined && onpuesto?.(puesto.orden)}
+        onkeydown={(e) => { if (quien && !cerrada && onquitar && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); onquitar(puesto.orden); } }}
       >
         <span class="flex w-full items-center justify-between px-1">
           <span class="text-amber-500"><Insignia nombre={insigniaDePuesto(puesto.nombre, puesto.rango)} size={16} label={puesto.nombre} /></span>
@@ -66,7 +68,8 @@
       {#if quien && !cerrada && onquitar}
         <button
           type="button"
-          class="absolute -top-1.5 -right-1.5 grid size-5 cursor-pointer place-items-center rounded-full border border-line bg-raised text-muted hover:text-danger"
+          class="quitar absolute -top-2 -right-2 grid size-6 cursor-pointer place-items-center rounded-full border border-line bg-raised text-muted hover:text-danger"
+          tabindex="-1"
           aria-label={`Quitar a ${quien.identidad.nombre} del puesto ${puesto.orden}`}
           onclick={() => onquitar(puesto.orden)}
         >
@@ -79,6 +82,12 @@
 {#if conteo}<p class="mt-2 font-mono text-xs text-subtle tabular-nums">{ocupados(escuadra)}/{escuadra.puestos.length}{cerrada ? ' · canonizada' : ''}</p>{/if}
 
 <style>
+  .quitar::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+
   .puestos {
     grid-template-columns: repeat(min(var(--columnas), 4), minmax(0, 1fr));
   }
@@ -112,7 +121,8 @@
 
   .puesto--activo {
     border-style: solid;
-    border-color: var(--color-accent-soft);
+    border-color: var(--sel-border);
+    background: var(--sel-bg);
   }
 
   .puesto:disabled {
@@ -123,8 +133,4 @@
     opacity: 0.6;
   }
 
-  .puesto:focus-visible {
-    outline: 2px solid var(--color-accent-soft);
-    outline-offset: 2px;
-  }
 </style>

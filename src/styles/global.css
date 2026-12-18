@@ -136,6 +136,8 @@
   --radius-lg: 12px;
 
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --sel-border: var(--color-accent);
+  --sel-bg: color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
 @utility kicker {
