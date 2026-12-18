@@ -1,14 +1,5 @@
-import { api, type Escuadra, type Personaje } from './api';
+import type { Escuadra, Personaje } from './api';
 import { conTagDeCategoria, cumple, type Filtro } from './filtro';
-
-const POR_PAGINA = 200;
-
-export async function leerCanonizados(): Promise<Personaje[]> {
-  const primera = await api.personajes({}, 1, POR_PAGINA);
-  const paginas = Math.ceil(primera.total / POR_PAGINA);
-  const resto = await Promise.all(Array.from({ length: Math.max(0, paginas - 1) }, (_, i) => api.personajes({}, i + 2, POR_PAGINA)));
-  return [primera, ...resto].flatMap((pagina) => pagina.personajes);
-}
 
 export function slugDe(personaje: Personaje): string {
   return personaje.identidad.slug ?? '';

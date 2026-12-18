@@ -37,7 +37,12 @@
 
 ## Estado y datos
 
-- El mgr no guarda estado propio: personas, escuadras y ejércitos viven en la API (D1). Nada queda en `localStorage`.
+- La verdad vive en la API (D1). El mgr solo guarda copias de lectura para que todo se vea al instante:
+  - **`GET /api/arranque`** (`src/pages/api/arranque.ts`) junta en una sola respuesta todo lo que leen las páginas: personas, escuadras, escuadras tipo, rangos, facciones, ejércitos y paletas. Lo arma el Worker en paralelo por el Service Binding y lo guarda en la Cache API del borde (`caches.default`) más una copia en memoria del isolate. Si la copia tiene más de 15 s, la sirve igual y la rearma en segundo plano (`cfContext.waitUntil`). Responde con `ETag` y acepta `If-None-Match`.
+  - Toda escritura que pasa por el proxy `/api/*` borra esa copia y la rearma en segundo plano. Una escritura hecha directo contra la API se ve en la próxima revalidación.
+  - El navegador guarda la última respuesta en `localStorage` (`syv-pj-mgr/arranque/v1`, `src/lib/almacen.svelte.ts`). Con ella pinta sin esperar y revalida en segundo plano. La primera visita muestra el splash mientras llega la respuesta.
+  - Las páginas navegan con `<ClientRouter />`, así que el almacén sigue vivo entre páginas y no se vuelve a pedir nada.
+- `session: false`: el mgr no usa sesiones, así que no hay KV de sesiones.
 - **Personas** son solo los canonizados (`GET /personajes`, paginado de a 200). Los filtros corren en el navegador con la misma semántica que el `filtro` de la API (`src/lib/filtro.ts`), para contar por opción al instante.
 - **Generar** sortea hojas con `GET /plantel?formato=hoja` y las canoniza en lote con `POST /canonizar` al confirmar.
 - **Escuadras** (`/escuadras`, `/escuadra/{slug}`): requisitos y puestos usan el mismo `filtro`; una persona ocupa una sola escuadra y la API responde 409 con el motivo si no cumple.

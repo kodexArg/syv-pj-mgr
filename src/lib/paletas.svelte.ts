@@ -1,4 +1,4 @@
-import { api, ErrorApi, RUTA_DE_PALETAS, type PaletasDeUniforme, type TonoDePaleta } from './api';
+import { ErrorApi, RUTA_DE_PALETAS, type PaletasDeUniforme, type TonoDePaleta } from './api';
 
 export interface Tono {
   slug: string;
@@ -17,7 +17,6 @@ const NOMBRES_CON_TILDE: Record<string, string> = {
 };
 
 const estado = $state<{ paletas: PaletasDeUniforme | null; error: string | null }>({ paletas: null, error: null });
-let pedido: Promise<PaletasDeUniforme | undefined> | undefined;
 
 export function nombreDeTono(slug: string): string {
   return NOMBRES_CON_TILDE[slug] ?? slug.replaceAll('_', ' ');
@@ -40,20 +39,6 @@ export function fallaDePaletas(causa: unknown): void {
   estado.error = mensajeDePaletas(causa);
 }
 
-export function cargarPaletas(): Promise<PaletasDeUniforme | undefined> {
-  pedido ??= api.paletas().then(
-    (paletas) => {
-      fijarPaletas(paletas);
-      return paletas;
-    },
-    (causa) => {
-      pedido = undefined;
-      fallaDePaletas(causa);
-      return undefined;
-    },
-  );
-  return pedido;
-}
 
 export const errorDePaletas = (): string | null => estado.error;
 

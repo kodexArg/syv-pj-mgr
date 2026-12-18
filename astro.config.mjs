@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://syv-pj-mgr.kodexarg.com',
+  session: false,
   adapter: cloudflare(),
   redirects: {
     '/cadena-de-mando/ejercito': '/cadena-de-mando/personas',

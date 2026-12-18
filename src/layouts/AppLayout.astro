@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import Splash from '../components/Splash.svelte';
 
 interface Props {
   title: string;
@@ -21,6 +22,7 @@ const links = [
 
 <BaseLayout title={`${title} · SyV`} description={description} noindex>
   <SiteHeader slot="header" brand="SyV · Personajes" sub="personajes" links={links} />
+  <Splash client:only="svelte" transition:persist="splash" />
   <slot />
   <SiteFooter
     slot="footer"
