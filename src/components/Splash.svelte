@@ -1,6 +1,11 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { arranque, cargarArranque, errorDeArranque } from '../lib/almacen.svelte';
+  import type { Apariencia } from '../lib/apariencia';
+  import Soldier from './Soldier.svelte';
+
+  const VACIO = { slug: '', nombre: '', hex: 'transparent', enJuego: true };
+  const FIGURA: Apariencia = { piel: VACIO, pelo: VACIO, genero: '', uniforme: { cabeza: 'casco', torso: 'camisa', chaleco: 'tactico', mangas: 'larga' } };
 
   interface Props {
     filas?: number;
@@ -36,11 +41,7 @@
       <p class="font-logo text-2xl tracking-[0.04em] text-ink">Subordinación y Valor</p>
       <div class="formacion grid gap-x-3 gap-y-4" style:--columnas={columnas} aria-hidden="true">
         {#each lugares as i (i)}
-          <svg class="silueta" style:--i={i} viewBox="0 0 40 72" width="30" height="54">
-            <path
-              d="M20 3c4.6 0 8 2.6 8.6 6.6.2 1.1-.6 2-1.7 2H13.1c-1.1 0-1.9-.9-1.7-2C12 5.6 15.4 3 20 3Zm-4.6 9.6h9.2c0 3.4-2 6.2-4.6 6.2s-4.6-2.8-4.6-6.2ZM12 21h16c2.8 0 5 2 5.6 4.7l3.8 17.1c.3 1.5-.8 2.9-2.3 2.9-1.1 0-2-.8-2.3-1.8L30 34v13.5l-.9 20.4c-.1 1.5-1.3 2.6-2.8 2.6-1.4 0-2.6-1.1-2.8-2.5L21.6 50h-3.2l-1.9 18c-.2 1.4-1.4 2.5-2.8 2.5-1.5 0-2.7-1.1-2.8-2.6L10 47.5V34l-2.8 9.9c-.3 1-1.2 1.8-2.3 1.8-1.5 0-2.6-1.4-2.3-2.9l3.8-17.1C7 23 9.2 21 12 21Z"
-            />
-          </svg>
+          <span class="silueta" style:--i={i}><Soldier apariencia={FIGURA} size={24} silueta label="" /></span>
         {/each}
       </div>
       <p class="font-mono text-xs text-subtle tabular-nums">
@@ -72,27 +73,35 @@
   }
 
   .silueta {
-    fill: var(--color-moss-700);
+    display: block;
     animation: formar 1.6s calc(var(--i) * 70ms) infinite both;
+  }
+
+  .silueta :global(*) {
+    transition: fill 0.3s;
   }
 
   .splash--sale .silueta {
     animation: none;
-    fill: var(--color-accent);
+    opacity: 1;
+  }
+
+  .splash--sale .silueta :global(*) {
+    fill: var(--color-accent) !important;
+    stroke: var(--color-accent) !important;
   }
 
   @keyframes formar {
     0% {
-      opacity: 0.25;
-      transform: translateY(4px);
+      opacity: 0.2;
+      translate: 0 4px;
     }
     35% {
       opacity: 1;
-      transform: translateY(0);
-      fill: var(--color-accent);
+      translate: 0 0;
     }
     100% {
-      opacity: 0.35;
+      opacity: 0.3;
     }
   }
 

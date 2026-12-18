@@ -912,7 +912,7 @@ const features = [
         <div class="max-w-xl"><OutfitPicker zona="torso" uniforme={aparienciaDe(personajeDeMuestra).uniforme} fijos={new Map([['torso', 'Camisa']])} onelegir={sinAccion} onsoltar={sinAccion} /></div>
       </Specimen>
       <Specimen {...specimen('pasos')}>
-        <StepNav actual={2} pasos={[{ titulo: 'nombre y requisitos', icono: 'estrella', listo: true }, { titulo: 'puestos', icono: 'galones-sargento', listo: true }, { titulo: 'cargar gente', icono: 'casco' }, { titulo: 'canonizar', icono: 'sol' }]} />
+        <StepNav actual={2} pasos={[{ titulo: 'nombre y requisitos', listo: true }, { titulo: 'puestos', listo: true }, { titulo: 'cargar gente' }, { titulo: 'canonizar' }]} />
       </Specimen>
       <Specimen {...specimen('editor-puesto')}>
         <ol><PostEditor puesto={escuadraDeMuestra.puestos[1]} rangos={[]} personajes={personajesDeMuestra} fijo={{}} cumplen={3} onchange={sinAccion} /></ol>

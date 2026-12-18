@@ -6,7 +6,7 @@ import Workspace from '../../components/Workspace.astro';
 ---
 
 <AppLayout title="Generar uno" seccion="generar">
-  <PageIntro title="Generar uno" description="Todo nace al azar; fijá lo que te guste y volvé a sortear el resto." />
+  <PageIntro compacto title="Generar uno" description="Todo nace al azar; fijá lo que te guste y volvé a sortear el resto." />
   <Workspace>
     <CharacterCreator client:only="svelte" personasHref="/cadena-de-mando/personas" />
   </Workspace>

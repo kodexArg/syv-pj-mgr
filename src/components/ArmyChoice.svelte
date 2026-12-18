@@ -49,8 +49,6 @@
 
   .ejercito__marca {
     background: var(--tono);
-    opacity: 0.55;
-    transition: opacity 200ms;
   }
 
   .ejercito:hover {

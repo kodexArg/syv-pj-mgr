@@ -43,7 +43,7 @@
       >
         <span class="flex w-full items-center justify-between px-1">
           <span class="text-amber-500"><Insignia nombre={insigniaDePuesto(puesto.nombre, puesto.rango)} size={16} label={puesto.nombre} /></span>
-          <span class="font-mono text-[0.625rem] text-subtle tabular-nums">{puesto.orden}</span>
+          <span class="font-mono text-[0.6875rem] text-subtle tabular-nums">{puesto.orden}</span>
         </span>
         {#if quien}
           <Soldier apariencia={aparienciaDe(quien)} size={30} label={quien.identidad.nombre} />
@@ -59,7 +59,7 @@
             {/if}
           </span>
           <span class="sr-only">{motivo ?? (apto ? 'asignar aquí' : 'vacante')}</span>
-          <span class="line-clamp-2 w-full text-center text-[0.625rem] leading-tight text-subtle lowercase">{puesto.nombre}</span>
+          <span class="line-clamp-2 w-full text-center text-[0.6875rem] leading-tight text-subtle lowercase">{puesto.nombre}</span>
         {/if}
       </button>
       {#if quien && !cerrada && onquitar}

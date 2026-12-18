@@ -1,10 +1,12 @@
 ---
 import AppLayout from '../../layouts/AppLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
 import SquadBench from '../../components/SquadBench.svelte';
 import Workspace from '../../components/Workspace.astro';
 ---
 
 <AppLayout title="Personas" seccion="personas">
+  <PageIntro compacto title="Personas" description="La tropa canonizada: elegí a alguien para ver su ficha o cargarlo en una escuadra." />
   <Workspace>
     <SquadBench client:only="svelte" escuadrasHref="/cadena-de-mando/escuadras" />
   </Workspace>

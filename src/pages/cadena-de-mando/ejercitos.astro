@@ -6,7 +6,7 @@ import Workspace from '../../components/Workspace.astro';
 ---
 
 <AppLayout title="Ejércitos" seccion="ejercitos">
-  <PageIntro title="Ejércitos" />
+  <PageIntro compacto title="Ejércitos" description="La escuadra canonizada más reciente de cada ejército es la que entra al juego." />
   <Workspace>
     <ArmyBoard client:only="svelte" escuadrasHref="/cadena-de-mando/escuadras" />
   </Workspace>

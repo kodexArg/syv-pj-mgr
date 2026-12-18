@@ -45,7 +45,7 @@
 
   <div class="flex flex-col gap-2 px-5 pt-4 md:px-6">
     <h3 class="rotulo text-subtle">atributos</h3>
-    <dl class="grid grid-cols-3 gap-2">
+    <dl class="grid grid-cols-1 gap-2 sm:grid-cols-3">
       {#each atributos as [stat, valor] (stat)}
         <AttributeGauge {stat} value={valor} />
       {/each}
