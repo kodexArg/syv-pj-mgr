@@ -112,9 +112,11 @@
 {/snippet}
 
 <div class="flex flex-col gap-3 border-b border-line pb-4">
-  <button type="button" class="chip self-start md:hidden" aria-expanded={visibleEnCelular} onclick={() => (visibleEnCelular = !visibleEnCelular)}>
-    filtros{vacio(filtro) ? '' : ` (${activos})`}
-  </button>
+  <div class="md:hidden">
+    <button type="button" class="chip" aria-expanded={visibleEnCelular} onclick={() => (visibleEnCelular = !visibleEnCelular)}>
+      filtros{vacio(filtro) ? '' : ` (${activos})`}
+    </button>
+  </div>
   <div class="flex-wrap items-center gap-x-3 gap-y-2.5 md:flex" class:flex={visibleEnCelular} class:hidden={!visibleEnCelular}>
     {#snippet ejercitos()}
       {#each EJERCITOS as ejercito (ejercito.faccion)}
