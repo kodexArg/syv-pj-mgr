@@ -13,7 +13,7 @@
   let { tono, size = 'md', forma = 'circulo', selected = false, cantidad, onclick }: Props = $props();
 
   const tamanos = { sm: 'size-3.5', md: 'size-5', lg: 'size-6' };
-  const titulo = $derived(`${tono.nombre}${tono.enJuego ? '' : ' · sin traducción al juego'}${cantidad === undefined ? '' : ` · ${cantidad}`}`);
+  const titulo = $derived(`${tono.nombre}${tono.enJuego ? '' : ' · no está en la paleta del juego'}${cantidad === undefined ? '' : ` · ${cantidad}`}`);
 </script>
 
 {#if onclick}

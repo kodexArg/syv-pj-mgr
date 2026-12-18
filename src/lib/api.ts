@@ -18,6 +18,7 @@ export interface Personaje {
   extras: Record<string, unknown> | null;
   metadatos?: { creado_en?: string; canonizado_en: string | null };
   retrato?: string | null;
+  aspecto?: { piel?: number; color_pelo?: number; [paso: string]: unknown } | null;
   es_canon: boolean;
   fatiga_max: number;
   moral_max: number;
@@ -133,6 +134,20 @@ export interface AspectoSorteado {
   tags: string[];
 }
 
+export interface TonoDePaleta {
+  indice: number;
+  slug: string;
+  color: string;
+}
+
+export interface PaletasDeUniforme {
+  telas: TonoDePaleta[];
+  pelo_colores: TonoDePaleta[];
+  pieles: TonoDePaleta[];
+}
+
+export const RUTA_DE_PALETAS = '/meta/uniforme/paletas';
+
 export class ErrorApi extends Error {
   constructor(
     readonly estado: number,
@@ -185,6 +200,7 @@ function parametrosDe(filtro: Filtro, extra: Record<string, string | number | un
 }
 
 export const api = {
+  paletas: () => obtener<PaletasDeUniforme>(RUTA_DE_PALETAS),
   escuadrasTipo: () => obtener<EscuadraTipo[]>('/meta/escuadra'),
   rangos: () => obtener<Rango[]>('/meta/rangos'),
   catalogo: (categoria: string) => obtener<Record<string, unknown>[]>(`/meta/${categoria}`),

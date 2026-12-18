@@ -45,7 +45,7 @@ Diseño Verde de `syv-design-system` (verde olivo militar, celeste y blanco inst
 
 ## Evidence on Hand
 
-- Paletas exactas del juego: piel 0..5 `f1d3b8 e0b48f c68a62 9a6342 6b4129 43281a`; pelo 0..5 `1c1612 3b2a1e 6b4a2f a7774a d9b77c 8a8a8a`; telas 0..8 `5a5f3a 26262a a89674 7a5c3e a07a45 6b7060 6e7075 1f2a44 edede6`; galones `d4a838`.
+- Paletas exactas del juego (piel, pelo, telas): se leen de `GET /meta/uniforme/paletas`, que sale de `syv-pj/resources/uniforme/pasos.md`; el mgr no guarda copia. Galones `d4a838`.
 - Puestos 1..7 (Sargento, Cabo Primero, Cabo, Estafeta, Apuntador, Capellán, Criptógrafo) y 8..16 Soldado, en los dos ejércitos.
 - Sin fotos reales todavía.
 

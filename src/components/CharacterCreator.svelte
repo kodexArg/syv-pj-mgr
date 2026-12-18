@@ -17,6 +17,8 @@
   import PatentBadge from './PatentBadge.svelte';
   import Soldier from './Soldier.svelte';
   import ToolButton from './ToolButton.svelte';
+  import PaletteAlert from './PaletteAlert.svelte';
+  import { cargarPaletas } from '../lib/paletas.svelte';
 
   interface Props {
     personasHref: string;
@@ -150,7 +152,7 @@
 
   onMount(async () => {
     try {
-      [rangos, escuadras] = await Promise.all([api.rangos(), api.escuadrasTipo()]);
+      [rangos, escuadras] = await Promise.all([api.rangos(), api.escuadrasTipo(), cargarPaletas()]);
     } catch (causa) {
       error = causa instanceof Error ? causa.message : 'No se pudo leer la API';
     }
@@ -214,6 +216,7 @@
   </aside>
 
   <section aria-live="polite" class="flex min-w-0 flex-col gap-4">
+    <PaletteAlert />
     {#if error}
       <p role="alert" class="rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>
     {/if}

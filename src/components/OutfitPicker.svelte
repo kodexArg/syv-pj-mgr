@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { OPCIONES_DE_PASO, PASOS_DE_ZONA, slugDeValor, TELAS, legible, type Uniforme, type Zona } from '../lib/apariencia';
+  import { OPCIONES_DE_PASO, PASOS_DE_ZONA, slugDeValor, legible, type Uniforme, type Zona } from '../lib/apariencia';
+  import { telas } from '../lib/paletas.svelte';
   import ToneSwatch from './ToneSwatch.svelte';
 
   interface Props {
@@ -47,8 +48,8 @@
       </div>
       {#if color}
         <div class="flex flex-wrap items-center gap-1" role="group" aria-label={`color de ${legible(paso)}`}>
-          {#each TELAS as tela, indice (tela.slug)}
-            <ToneSwatch tono={tela} forma="cuadro" selected={uniforme[color] === tela.slug} onclick={ocupado ? undefined : () => onelegir(color, String(indice))} />
+          {#each telas() as tela (tela.slug)}
+            <ToneSwatch tono={tela} forma="cuadro" selected={uniforme[color] === tela.slug} onclick={ocupado ? undefined : () => onelegir(color, String(tela.indice))} />
           {/each}
         </div>
       {/if}

@@ -196,7 +196,7 @@ Paleta cerrada de noche cálida: tintas casi negras, crema para el texto, verde 
 - **Hairline** (#3a352f, `--color-line`) y **Hairline musgo** (#4e564a, `--color-line-strong`): bordes, línea de suelo, hover de borde, bordes punteados de lo vacío.
 
 ### Paletas del juego
-Las paletas de `src/lib/apariencia.ts` (`PIELES`, `PELOS`, `TELAS`, `COLORES_DE_PIEZA`) son datos del juego, no tokens de interfaz: se dibujan tal cual en el muñeco y en las muestras de tono, y nunca se usan para pintar controles. Un tono con `enJuego: false` (pelirrojo) se muestra con contorno ámbar punteado.
+Piel, pelo y telas llegan de la API (`GET /meta/uniforme/paletas`, en `src/lib/paletas.svelte.ts`); `COLORES_DE_PIEZA` de `src/lib/apariencia.ts` completa las piezas fijas. Son datos del juego, no tokens de interfaz: se dibujan tal cual en el muñeco y en las muestras de tono, y nunca se usan para pintar controles. Un valor que no está en la paleta (`enJuego: false`) se muestra vacío con contorno ámbar punteado; si la API no entrega las paletas, `PaletteAlert` lo dice en rojo.
 
 ### Named Rules
 **The Un Solo Neón Rule.** El verde neón (#34e867, `--color-glow`) existe solo como halo radial de fondo; nunca es relleno, texto ni borde.
