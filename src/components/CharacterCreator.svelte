@@ -51,7 +51,7 @@
     const { tags } = await api.aspecto({
       ejercito,
       puesto: puestoDeJuego(rangoDe(base.tags)),
-      sexo: base.identidad.genero === 'femenino' ? 'Chica' : 'Chico',
+      sexo: base.identidad.genero.toLowerCase() === 'femenino' ? 'Chica' : 'Chico',
       semilla,
       fijos: [...fijos.entries()],
     });
