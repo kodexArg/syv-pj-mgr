@@ -28,11 +28,11 @@ const aligns = {
 };
 ---
 
-<section class:list={[fill ? 'flex flex-1 flex-col justify-center py-24' : 'py-24 md:py-32']}>
-  <Container class:list={['flex flex-col gap-6', aligns[align]]}>
+<section class:list={[fill ? 'flex flex-1 flex-col justify-center py-24' : 'pt-20 pb-14 md:pt-32 md:pb-20']}>
+  <Container class:list={['flex flex-col gap-5', aligns[align]]}>
     {eyebrow && <Eyebrow text={eyebrow} />}
     <Heading text={title} level={headingLevel} size={1} class="max-w-3xl" />
-    {description && <p class="max-w-xl text-pretty text-lg leading-relaxed text-muted">{description}</p>}
+    {description && <p class="max-w-xl text-pretty text-lg leading-relaxed text-muted md:text-xl">{description}</p>}
     {actions.length > 0 && (
       <div class:list={['mt-4 flex flex-wrap gap-3', align === 'center' && 'justify-center']}>
         {actions.map((action) => <Button {...action} />)}

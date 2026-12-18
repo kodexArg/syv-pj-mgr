@@ -12,10 +12,10 @@ interface Props {
 const { eyebrow, title, description } = Astro.props;
 ---
 
-<section class="border-b border-line py-10 md:py-14">
+<section class="border-b border-line pt-10 pb-8 md:pt-16 md:pb-12">
   <Container class="flex flex-col gap-3">
     {eyebrow && <Eyebrow text={eyebrow} />}
     <Heading text={title} level={1} size={2} />
-    {description && <p class="max-w-2xl text-pretty leading-relaxed text-muted">{description}</p>}
+    {description && <p class="max-w-2xl text-pretty text-[1.0625rem] leading-relaxed text-muted">{description}</p>}
   </Container>
 </section>

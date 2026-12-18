@@ -44,12 +44,12 @@ const describedBy = [extraDescribedBy, hint && `${id}-hint`].filter(Boolean).joi
         disabled={disabled}
         required={required}
         aria-describedby={describedBy}
-        class="peer size-4 cursor-pointer appearance-none rounded-sm border border-line-strong bg-surface transition-colors duration-150 checked:border-ink checked:bg-ink hover:border-muted disabled:cursor-not-allowed disabled:hover:border-line-strong"
+        class="peer size-4 cursor-pointer appearance-none rounded-sm border border-line-strong bg-surface transition-colors duration-150 checked:border-accent checked:bg-accent hover:border-accent disabled:cursor-not-allowed disabled:hover:border-line-strong"
       />
       <Icon
         name="check"
         size={12}
-        class="pointer-events-none absolute text-canvas opacity-0 transition-opacity duration-150 peer-checked:opacity-100"
+        class="pointer-events-none absolute text-accent-ink opacity-0 transition-opacity duration-150 peer-checked:opacity-100"
       />
     </span>
     <span class="py-0.5 text-sm leading-5 text-ink">

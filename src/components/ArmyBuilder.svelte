@@ -7,7 +7,9 @@
   import { casillasDe, rolDeCasilla, type Casilla } from '../lib/escuadra';
   import { enTandas } from '../lib/en-tandas';
   import { generarPersonaje } from '../lib/personaje/creador';
+  import ArmyChoice from './ArmyChoice.svelte';
   import SlotCard from './SlotCard.svelte';
+  import ToolButton from './ToolButton.svelte';
 
   interface Props {
     editorHref: string;
@@ -18,6 +20,7 @@
   let escuadras = $state<Escuadra[]>([]);
   let activa = $state(EJERCITOS[0].faccion);
   let error = $state<string | undefined>();
+  let leyendo = $state(true);
   const plantel = new SvelteMap<string, Personaje>();
   const cargando = new SvelteMap<string, boolean>();
   const errores = new SvelteMap<string, string>();
@@ -65,80 +68,65 @@
       escuadras = (await api.escuadras()).filter((escuadra) => esDeCadenaDeMando(escuadra.faccion));
     } catch (causa) {
       error = causa instanceof Error ? causa.message : 'No se pudo leer la API';
+    } finally {
+      leyendo = false;
     }
   });
 </script>
 
 <div class="flex flex-col gap-6">
-  <div class="flex flex-wrap items-center justify-between gap-4">
-    <div role="tablist" aria-label="Ejércitos" class="flex gap-2">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div role="tablist" aria-label="Ejércitos" class="grid grid-cols-1 gap-2 min-[28rem]:grid-cols-2 sm:flex">
       {#each EJERCITOS as ejercito (ejercito.faccion)}
         {@const casillas = casillasPorFaccion[ejercito.faccion] ?? []}
-        <button
-          type="button"
+        <ArmyChoice
+          {ejercito}
           role="tab"
-          aria-selected={activa === ejercito.faccion}
-          class="flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors duration-150"
-          class:border-confederacion={activa === ejercito.faccion && ejercito.tono === 'confederacion'}
-          class:border-rojo={activa === ejercito.faccion && ejercito.tono === 'rojo'}
-          class:text-ink={activa === ejercito.faccion}
-          class:border-line={activa !== ejercito.faccion}
-          class:text-muted={activa !== ejercito.faccion}
+          selected={activa === ejercito.faccion}
+          ocupadas={ocupadas(casillas)}
+          total={casillas.length || PUESTOS_POR_ESCUADRA}
           onclick={() => {
             activa = ejercito.faccion;
             history.replaceState(null, '', `#${ejercito.faccion}`);
           }}
-        >
-          <span
-            aria-hidden="true"
-            class="size-2 rounded-full"
-            class:bg-confederacion={ejercito.tono === 'confederacion'}
-            class:bg-rojo={ejercito.tono === 'rojo'}
-          ></span>
-          {ejercito.nombre}
-          <span class="font-mono text-xs text-subtle tabular-nums">{ocupadas(casillas)}/{casillas.length || PUESTOS_POR_ESCUADRA}</span>
-        </button>
+        />
       {/each}
     </div>
 
     <div class="flex flex-wrap gap-2">
-      <button
-        type="button"
-        class="h-10 rounded-md border border-line-strong px-4 text-sm text-ink hover:bg-raised disabled:opacity-50"
+      <ToolButton
+        variant="secondary"
+        class="max-sm:flex-1"
         disabled={ocupando}
         onclick={() => sortearVarias(casillasActivas.filter((c) => !plantel.has(c.id)))}
       >
         Completar vacantes
-      </button>
-      <button
-        type="button"
-        class="h-10 rounded-md border border-line-strong px-4 text-sm text-ink hover:bg-raised disabled:opacity-50"
-        disabled={ocupando}
-        onclick={() => sortearVarias(casillasActivas)}
-      >
+      </ToolButton>
+      <ToolButton variant="secondary" class="max-sm:flex-1" disabled={ocupando} onclick={() => sortearVarias(casillasActivas)}>
         Re-sortear escuadra
-      </button>
-      <button
-        type="button"
-        class="h-10 rounded-md bg-ink px-4 text-sm font-semibold text-canvas hover:bg-ink/90 disabled:opacity-50"
+      </ToolButton>
+      <ToolButton
+        variant="primary"
+        busy={ocupando}
         disabled={ocupando}
+        class="max-sm:order-first max-sm:w-full"
         onclick={() => sortearVarias(todas)}
       >
         Sortear los {todas.length || PUESTOS_POR_ESCUADRA * EJERCITOS.length}
-      </button>
-      <button
-        type="button"
-        class="h-10 rounded-md px-3 text-sm text-subtle hover:text-danger disabled:opacity-50"
+      </ToolButton>
+      <ToolButton
+        variant="ghost"
+        class="hover:text-danger! max-sm:w-full"
         disabled={ocupando || ocupadoTodo === 0}
         onclick={() => vaciar(casillasActivas)}
       >
         Vaciar
-      </button>
+      </ToolButton>
     </div>
   </div>
 
   {#if error}
-    <p role="alert" class="rounded-md border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>
+    <p role="alert" class="rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>
   {/if}
 
   <ol class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" role="tabpanel">
@@ -151,6 +139,16 @@
         editarHref={`${editorHref}?casilla=${casilla.id}`}
         onrerolear={() => sortear(casilla)}
       />
+    {:else}
+      {#if leyendo}
+        {#each Array.from({ length: PUESTOS_POR_ESCUADRA }, (_, i) => i) as indice (indice)}
+          <li aria-hidden="true" class="flex min-h-44 flex-col gap-3 rounded-lg border border-line p-4">
+            <div class="h-3 w-24 animate-pulse rounded-xs bg-moss-700/50"></div>
+            <div class="h-5 w-3/4 animate-pulse rounded-xs bg-moss-700/40"></div>
+            <div class="mt-auto h-8 animate-pulse rounded-sm bg-moss-700/25"></div>
+          </li>
+        {/each}
+      {/if}
     {/each}
   </ol>
 </div>

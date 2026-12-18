@@ -9,7 +9,9 @@
   import { generarPersonaje } from '../lib/personaje/creador';
   import type { EstadoAspecto } from '../lib/personaje/estado';
   import { aspectosFijadosPorRol, type Rol } from '../lib/personaje/rol';
+  import ArmyChoice from './ArmyChoice.svelte';
   import CharacterSheet from './CharacterSheet.svelte';
+  import ToolButton from './ToolButton.svelte';
 
   interface Props {
     volverHref: string;
@@ -97,97 +99,89 @@
   });
 </script>
 
-<div class="grid gap-6 lg:grid-cols-[18rem_1fr]">
-  <aside class="flex flex-col gap-5">
+<div class="grid items-start gap-6 lg:grid-cols-[19.5rem_minmax(0,1fr)] lg:gap-8">
+  <aside class="flex flex-col gap-6 lg:sticky lg:top-24">
     {#if casilla}
-      <div class="flex flex-col gap-1 rounded-lg border border-line bg-surface p-4">
-        <span class="font-mono text-xs tracking-widest text-subtle uppercase">Editando puesto #{casilla.numero}</span>
-        <span class="text-lg font-semibold text-ink">{casilla.puesto.nombre}</span>
+      <div class="flex flex-col gap-1.5 rounded-lg border border-line bg-canvas p-4" class:luz-celeste={ejercitoDe(casilla.faccion)?.tono === 'confederacion'} class:luz-rojo={ejercitoDe(casilla.faccion)?.tono === 'rojo'}>
+        <span class="rotulo">Editando puesto #{casilla.numero}</span>
+        <span class="text-xl leading-tight font-extrabold tracking-[-0.01em] text-ink lowercase">{casilla.puesto.nombre}</span>
         <span class="text-sm text-muted">{ejercitoDe(casilla.faccion)?.nombre} · rol y ejército bloqueados</span>
       </div>
     {:else}
-      <fieldset class="flex flex-col gap-2">
-        <legend class="mb-2 font-mono text-xs tracking-widest text-subtle uppercase">Ejército</legend>
+      <fieldset class="flex flex-col gap-2.5">
+        <legend class="rotulo mb-2.5">Ejército</legend>
         <div class="grid grid-cols-2 gap-2">
           {#each EJERCITOS as ejercito (ejercito.faccion)}
-            <button
-              type="button"
-              class="h-10 rounded-md border text-sm font-medium transition-colors duration-150"
-              class:border-confederacion={faccion === ejercito.faccion && ejercito.tono === 'confederacion'}
-              class:border-rojo={faccion === ejercito.faccion && ejercito.tono === 'rojo'}
-              class:text-ink={faccion === ejercito.faccion}
-              class:border-line={faccion !== ejercito.faccion}
-              class:text-muted={faccion !== ejercito.faccion}
-              aria-pressed={faccion === ejercito.faccion}
-              onclick={() => cambiarEjercito(ejercito.faccion)}
-            >
-              {ejercito.nombre}
-            </button>
+            <ArmyChoice {ejercito} selected={faccion === ejercito.faccion} onclick={() => cambiarEjercito(ejercito.faccion)} />
           {/each}
         </div>
       </fieldset>
 
-      <label class="flex flex-col gap-2">
-        <span class="font-mono text-xs tracking-widest text-subtle uppercase">Rango</span>
-        <select
-          class="h-10 rounded-md border border-line bg-surface px-3 text-sm text-ink"
-          bind:value={rango}
-        >
-          <option value="">Al azar</option>
-          {#each rangosDelEjercito as opcion (opcion.slug)}
-            <option value={opcion.slug}>{opcion.nombre}</option>
-          {/each}
-        </select>
+      <label class="flex flex-col gap-2.5">
+        <span class="rotulo">Rango</span>
+        <span class="relative">
+          <select
+            class="h-11 w-full cursor-pointer appearance-none rounded-md border border-transparent border-b-line bg-surface pr-10 pl-3 font-mono text-sm text-ink transition-colors duration-150 hover:bg-raised focus:border-b-accent focus:bg-accent/5 focus:outline-none"
+            bind:value={rango}
+          >
+            <option value="">Al azar</option>
+            {#each rangosDelEjercito as opcion (opcion.slug)}
+              <option value={opcion.slug}>{opcion.nombre}</option>
+            {/each}
+          </select>
+          <svg aria-hidden="true" class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+        </span>
       </label>
     {/if}
 
     <div class="flex flex-col gap-2">
-      <button
-        type="button"
-        class="h-11 rounded-md bg-ink text-sm font-semibold text-canvas transition-colors duration-150 hover:bg-ink/90 disabled:opacity-50"
-        disabled={cargando}
-        onclick={aleatorizar}
-      >
+      <ToolButton size="lg" busy={cargando} disabled={cargando} onclick={aleatorizar}>
         {cargando ? 'Sorteando…' : 'Aleatorizar lo libre'}
-      </button>
+      </ToolButton>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" class="h-9 rounded-md border border-line text-sm text-muted hover:bg-raised" onclick={() => bloquearTodo(true)}>Fijar todo</button>
-        <button type="button" class="h-9 rounded-md border border-line text-sm text-muted hover:bg-raised" onclick={() => bloquearTodo(false)}>Liberar todo</button>
+        <ToolButton variant="secondary" onclick={() => bloquearTodo(true)}>Fijar todo</ToolButton>
+        <ToolButton variant="secondary" onclick={() => bloquearTodo(false)}>Liberar todo</ToolButton>
       </div>
       {#if casilla}
-        <button
-          type="button"
-          class="h-10 rounded-md border border-accent text-sm font-medium text-accent transition-colors duration-150 hover:bg-accent/10 disabled:opacity-50"
-          disabled={!personaje || cargando}
-          onclick={guardarEnEscuadra}
-        >
+        <ToolButton variant="secondary" class="mt-2 border-accent!" disabled={!personaje || cargando} onclick={guardarEnEscuadra}>
           Guardar en la escuadra
-        </button>
-        <a class="text-center text-sm text-subtle hover:text-ink" href={`${volverHref}#${casilla.faccion}`}>Volver sin guardar</a>
+        </ToolButton>
+        <ToolButton variant="ghost" href={`${volverHref}#${casilla.faccion}`}>Volver sin guardar</ToolButton>
       {/if}
     </div>
 
-    <p class="text-xs leading-relaxed text-subtle">
+    <p class="border-t border-line pt-4 text-sm leading-relaxed text-subtle">
       Todo nace al azar. Fijá un aspecto para conservarlo en el próximo sorteo; lo que queda libre se vuelve a sortear.
     </p>
   </aside>
 
-  <section aria-live="polite" class="flex flex-col gap-4">
+  <section aria-live="polite" class="flex min-w-0 flex-col gap-4">
     {#if error}
-      <p role="alert" class="rounded-md border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>
+      <p role="alert" class="rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>
     {/if}
     {#if personaje}
-      <div class:opacity-60={cargando} class="transition-opacity duration-150">
+      <div class:opacity-60={cargando} class="transition-opacity duration-200 ease-settle">
         <CharacterSheet {personaje} puesto={casilla?.puesto.nombre} {estadoDe} onalternar={alternar} />
       </div>
       {#if personaje.historia}
-        <details class="rounded-lg border border-line bg-surface p-4 text-sm text-muted">
-          <summary class="cursor-pointer font-mono text-xs tracking-widest text-subtle uppercase">Historia (borrador)</summary>
-          <p class="mt-3 leading-relaxed">{personaje.historia}</p>
+        <details class="group rounded-lg border border-line bg-canvas p-4 md:px-6">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+            <span class="rotulo">Historia (borrador)</span>
+            <svg aria-hidden="true" class="size-4 text-muted transition-transform duration-200 ease-settle group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+          </summary>
+          <p class="mt-4 max-w-[68ch] text-[1.0625rem] leading-[1.62] text-cream-200">{personaje.historia}</p>
         </details>
       {/if}
     {:else if !error}
-      <div class="h-96 animate-pulse rounded-lg border border-line bg-surface"></div>
+      <div class="flex h-96 flex-col gap-4 rounded-lg border border-line bg-canvas p-6" aria-label="Generando">
+        <div class="h-3 w-40 animate-pulse rounded-xs bg-moss-700/50"></div>
+        <div class="h-8 w-2/3 animate-pulse rounded-xs bg-moss-700/60"></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="h-16 animate-pulse rounded-md bg-moss-700/30"></div>
+          <div class="h-16 animate-pulse rounded-md bg-moss-700/30"></div>
+          <div class="h-16 animate-pulse rounded-md bg-moss-700/30"></div>
+        </div>
+      </div>
     {/if}
   </section>
 </div>

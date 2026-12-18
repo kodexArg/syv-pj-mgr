@@ -4,6 +4,7 @@
   import { etiquetaDe } from '../lib/etiquetas';
   import type { EstadoAspecto } from '../lib/personaje/estado';
   import AspectRow from './AspectRow.svelte';
+  import AttributeGauge from './AttributeGauge.svelte';
 
   interface Props {
     personaje: Personaje;
@@ -16,38 +17,45 @@
 
   const aspectos = crearAspectos();
   const atributos = $derived([
-    ['Cuerpo', personaje.atributos.cuerpo],
-    ['Mente', personaje.atributos.mente],
-    ['Alma', personaje.atributos.alma],
+    ['cuerpo', personaje.atributos.cuerpo],
+    ['mente', personaje.atributos.mente],
+    ['alma', personaje.atributos.alma],
+  ] as const);
+  const reservas = $derived([
     ['Fatiga', personaje.fatiga_max],
     ['Moral', personaje.moral_max],
   ] as const);
 </script>
 
-<article class="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5">
-  <header class="flex flex-wrap items-end justify-between gap-4">
-    <div class="flex flex-col gap-1">
-      <span class="font-mono text-xs tracking-widest text-accent uppercase">
-        {puesto ?? etiquetaDe(personaje.filiacion.rango)} · {etiquetaDe(personaje.filiacion.faccion)}
+<article class="luz flex flex-col gap-6 rounded-lg border border-line bg-canvas p-5 md:p-6">
+  <header class="flex flex-col gap-5">
+    <div class="flex flex-col gap-2">
+      <span class="kicker">
+        {puesto ?? etiquetaDe(personaje.filiacion.rango)} <span class="text-line-strong">·</span> <span class="text-muted">{etiquetaDe(personaje.filiacion.faccion)}</span>
       </span>
-      <h2 class="text-2xl font-semibold tracking-tight text-ink">
+      <h2 class="normal-case text-[1.75rem] leading-[1.08] font-extrabold tracking-[-0.02em] text-balance text-ink md:text-[2.125rem]">
         {personaje.identidad.nombre}
         {#if personaje.identidad.sobrenombre}
-          <span class="text-muted">«{personaje.identidad.sobrenombre}»</span>
+          <span class="text-accent-soft">«{personaje.identidad.sobrenombre}»</span>
         {/if}
       </h2>
     </div>
-    <dl class="flex gap-4">
-      {#each atributos as [nombre, valor] (nombre)}
-        <div class="flex flex-col items-center">
-          <dt class="font-mono text-[0.65rem] tracking-wide text-subtle uppercase">{nombre}</dt>
-          <dd class="text-xl font-semibold text-ink tabular-nums">{valor}</dd>
-        </div>
+    <dl class="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+      {#each atributos as [stat, valor] (stat)}
+        <AttributeGauge {stat} value={valor} />
       {/each}
+      <div class="flex flex-col gap-2 sm:justify-center sm:gap-1.5 sm:pl-2">
+        {#each reservas as [nombre, valor] (nombre)}
+          <div class="flex flex-1 items-center justify-between gap-3 rounded-md border border-line px-3 sm:flex-none sm:border-0 sm:p-0">
+            <dt class="rotulo">{nombre}</dt>
+            <dd class="text-lg leading-none font-extrabold text-ink tabular-nums">{valor}</dd>
+          </div>
+        {/each}
+      </div>
     </dl>
   </header>
 
-  <div>
+  <div class="border-t border-line">
     {#each aspectos as aspecto (aspecto.clave)}
       <AspectRow
         etiqueta={aspecto.etiqueta}

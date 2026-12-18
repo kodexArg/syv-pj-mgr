@@ -10,13 +10,13 @@ const { text, level = 1, size, class: className } = Astro.props;
 const Tag = `h${level}`;
 
 const sizes = {
-  1: 'text-4xl leading-[1.05] md:text-6xl',
-  2: 'text-2xl leading-tight md:text-3xl',
-  3: 'text-xl leading-snug',
-  4: 'text-lg leading-snug',
-  5: 'text-base leading-snug',
-  6: 'text-sm leading-snug',
+  1: 'text-[2.375rem] leading-[1.04] font-extrabold tracking-[-0.025em] md:text-[3.5rem]',
+  2: 'text-[1.75rem] leading-[1.08] font-extrabold tracking-[-0.02em] md:text-[2.25rem]',
+  3: 'text-xl leading-tight font-extrabold tracking-[-0.015em]',
+  4: 'text-lg leading-snug font-extrabold tracking-[-0.01em]',
+  5: 'text-base leading-snug font-bold',
+  6: 'text-sm leading-snug font-bold',
 };
 ---
 
-<Tag class:list={['text-balance font-medium tracking-tight text-ink', sizes[size ?? level], className]}>{text}</Tag>
+<Tag class:list={['text-balance lowercase text-ink', sizes[size ?? level], className]}>{text}</Tag>

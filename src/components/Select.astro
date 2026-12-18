@@ -50,8 +50,8 @@ const sizes = {
 };
 
 const states = {
-  default: 'border-line-strong hover:border-muted disabled:hover:border-line-strong',
-  error: 'border-danger',
+  default: 'border-b-line hover:bg-raised focus:border-b-accent focus:bg-accent/5 disabled:hover:bg-surface',
+  error: 'border-b-danger focus:bg-danger/5',
 };
 ---
 
@@ -67,7 +67,7 @@ const states = {
       aria-invalid={error ? 'true' : undefined}
       aria-describedby={describedBy}
       class:list={[
-        'block w-full appearance-none rounded-md border bg-surface pr-10 pl-3 text-sm text-ink transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50',
+        'block w-full appearance-none rounded-md border border-transparent bg-surface font-mono pr-10 pl-3 text-sm text-ink transition-colors duration-150 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         sizes[size],
         error ? states.error : states.default,
       ]}

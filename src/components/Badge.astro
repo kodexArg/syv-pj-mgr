@@ -12,26 +12,26 @@ const { label, tone = 'neutral', variant = 'soft', dot = false, class: className
 const styles = {
   soft: {
     neutral: 'bg-raised text-muted',
-    accent: 'bg-accent/10 text-accent',
+    accent: 'bg-accent/15 text-accent-soft',
     success: 'bg-success/10 text-success',
     warning: 'bg-warning/10 text-warning',
     danger: 'bg-danger/10 text-danger',
     info: 'bg-info/10 text-info',
   },
   outline: {
-    neutral: 'border border-line-strong text-muted',
-    accent: 'border border-accent/40 text-accent',
-    success: 'border border-success/40 text-success',
-    warning: 'border border-warning/40 text-warning',
-    danger: 'border border-danger/40 text-danger',
-    info: 'border border-info/40 text-info',
+    neutral: 'border-line text-muted',
+    accent: 'border-accent/60 text-accent-soft',
+    success: 'border-success/50 text-success',
+    warning: 'border-warning/50 text-warning',
+    danger: 'border-danger/50 text-danger',
+    info: 'border-info/50 text-info',
   },
 };
 ---
 
 <span
   class:list={[
-    'inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap',
+    'inline-flex h-6 items-center gap-1.5 rounded-sm border border-transparent px-2 font-mono text-xs tracking-[0.03em] whitespace-nowrap',
     styles[variant][tone],
     className,
   ]}
