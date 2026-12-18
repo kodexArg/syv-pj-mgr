@@ -13,6 +13,7 @@ export interface Personaje {
   tags: string[];
   historia: string | null;
   extras: Record<string, unknown> | null;
+  metadatos?: { creado_en?: string; canonizado_en: string | null };
   es_canon: boolean;
   fatiga_max: number;
   moral_max: number;
@@ -71,6 +72,17 @@ export interface PedidoGeneracion {
   tags?: string[];
 }
 
+export interface PersonajeDeBarraca {
+  semilla?: number | string;
+  identidad: { numero: number; ejercito: string; puesto: number; nombre: string; slug: string | null };
+}
+
+export interface PlantelBarraca {
+  version: number;
+  contrato: string;
+  personajes: PersonajeDeBarraca[];
+}
+
 export class ErrorApi extends Error {
   constructor(
     readonly estado: number,
@@ -82,13 +94,21 @@ export class ErrorApi extends Error {
 
 const BASE = '/api';
 
-async function obtener<T>(ruta: string, parametros?: URLSearchParams): Promise<T> {
-  const consulta = parametros && [...parametros].length ? `?${parametros}` : '';
-  const respuesta = await fetch(`${BASE}${ruta}${consulta}`, { headers: { accept: 'application/json' } });
+async function pedir<T>(ruta: string, inicio: RequestInit = {}): Promise<T> {
+  const respuesta = await fetch(`${BASE}${ruta}`, { ...inicio, headers: { accept: 'application/json', ...inicio.headers } });
   if (!respuesta.ok) {
-    throw new ErrorApi(respuesta.status, `${ruta} respondió ${respuesta.status}`);
+    throw new ErrorApi(respuesta.status, `${ruta.split('?')[0]} respondió ${respuesta.status}`);
   }
   return respuesta.json() as Promise<T>;
+}
+
+function obtener<T>(ruta: string, parametros?: URLSearchParams): Promise<T> {
+  const consulta = parametros && [...parametros].length ? `?${parametros}` : '';
+  return pedir<T>(`${ruta}${consulta}`);
+}
+
+function enviar<T>(ruta: string, cuerpo: unknown): Promise<T> {
+  return pedir<T>(ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
 }
 
 export const api = {
@@ -102,4 +122,7 @@ export const api = {
     for (const tag of pedido.tags ?? []) parametros.append('tag', tag);
     return obtener<Personaje>('/generar', parametros);
   },
+  personaje: (slug: string) => obtener<Personaje>(`/personaje/${encodeURIComponent(slug)}`),
+  canonizar: (personaje: Personaje) => enviar<Personaje>('/canonizar', personaje),
+  plantel: (parametros: URLSearchParams) => obtener<PlantelBarraca>('/plantel', parametros),
 };

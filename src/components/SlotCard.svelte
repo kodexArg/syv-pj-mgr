@@ -3,6 +3,7 @@
   import type { Casilla } from '../lib/escuadra';
   import { etiquetaDe } from '../lib/etiquetas';
   import { crearAspecto } from '../lib/personaje/aspectos';
+  import PatentBadge from './PatentBadge.svelte';
   import ToolButton from './ToolButton.svelte';
 
   interface Props {
@@ -11,13 +12,15 @@
     cargando?: boolean;
     error?: string;
     editarHref: string;
+    fichaHref?: string;
     onrerolear?: () => void;
   }
 
-  let { casilla, personaje, cargando = false, error, editarHref, onrerolear }: Props = $props();
+  let { casilla, personaje, cargando = false, error, editarHref, fichaHref, onrerolear }: Props = $props();
 
   const aspectoFenotipo = crearAspecto('fenotipo');
   const fenotipo = $derived(personaje ? aspectoFenotipo.leer(personaje) : []);
+  const patente = $derived(personaje?.identidad.slug ?? null);
 </script>
 
 <li
@@ -28,6 +31,7 @@
   <header class="flex items-baseline gap-2.5">
     <span class="font-mono text-xs text-subtle tabular-nums">#{String(casilla.numero).padStart(2, '0')}</span>
     <span class="kicker min-w-0 truncate">{casilla.puesto.nombre}</span>
+    {#if patente && !cargando}<span class="ml-auto"><PatentBadge {patente} href={fichaHref} /></span>{/if}
   </header>
 
   {#if cargando}

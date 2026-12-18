@@ -4,18 +4,22 @@
   import { api, type Escuadra, type Personaje } from '../lib/api';
   import { guardarPlantel, leerPlantel } from '../lib/almacen';
   import { EJERCITOS, esDeCadenaDeMando, PUESTOS_POR_ESCUADRA } from '../lib/cadena-de-mando';
+  import { canonizar } from '../lib/canon';
   import { casillasDe, rolDeCasilla, type Casilla } from '../lib/escuadra';
   import { enTandas } from '../lib/en-tandas';
   import { generarPersonaje } from '../lib/personaje/creador';
   import ArmyChoice from './ArmyChoice.svelte';
+  import ConfirmButton from './ConfirmButton.svelte';
   import SlotCard from './SlotCard.svelte';
   import ToolButton from './ToolButton.svelte';
 
   interface Props {
     editorHref: string;
+    fichaHref: string;
+    plantelHref: string;
   }
 
-  let { editorHref }: Props = $props();
+  let { editorHref, fichaHref, plantelHref }: Props = $props();
 
   let escuadras = $state<Escuadra[]>([]);
   let activa = $state(EJERCITOS[0].faccion);
@@ -33,6 +37,9 @@
   const ocupadas = (casillas: Casilla[]) => casillas.filter((c) => plantel.has(c.id)).length;
   const ocupadoTodo = $derived(ocupadas(todas));
   const ocupando = $derived([...cargando.values()].some(Boolean));
+  const porCanonizar = $derived(todas.filter((c) => plantel.has(c.id) && !plantel.get(c.id)!.identidad.slug));
+  let canonizando = $state(false);
+  let resultado = $state<string | undefined>();
 
   function persistir() {
     guardarPlantel(Object.fromEntries(plantel));
@@ -53,6 +60,29 @@
 
   async function sortearVarias(casillas: Casilla[]) {
     await enTandas(casillas.map((casilla) => () => sortear(casilla)));
+  }
+
+  async function canonizarEjercito() {
+    canonizando = true;
+    resultado = undefined;
+    const casillas = porCanonizar;
+    const hechos = await enTandas(
+      casillas.map((casilla) => async () => {
+        errores.delete(casilla.id);
+        try {
+          plantel.set(casilla.id, await canonizar(plantel.get(casilla.id)!, casilla));
+        } catch (causa) {
+          errores.set(casilla.id, causa instanceof Error ? causa.message : 'No se pudo canonizar');
+          throw causa;
+        }
+      }),
+    );
+    persistir();
+    const fallidos = hechos.filter((hecho) => hecho.status === 'rejected').length;
+    resultado = fallidos
+      ? `Se canonizaron ${casillas.length - fallidos} de ${casillas.length}; ${fallidos} fallaron.`
+      : `Se canonizaron ${casillas.length} personajes.`;
+    canonizando = false;
   }
 
   function vaciar(casillas: Casilla[]) {
@@ -114,6 +144,22 @@
       >
         Sortear los {todas.length || PUESTOS_POR_ESCUADRA * EJERCITOS.length}
       </ToolButton>
+      <ConfirmButton
+        label="Canonizar ejército"
+        title="¿Canonizar el ejército?"
+        confirmLabel={`Canonizar ${porCanonizar.length}`}
+        class="border-accent! max-sm:w-full"
+        disabled={ocupando || canonizando || porCanonizar.length === 0}
+        onconfirm={canonizarEjercito}
+      >
+        <p>
+          Se guardan en la API los {porCanonizar.length} personajes de las dos escuadras que todavía no tienen patente, cada uno en su
+          puesto. Es persistente: el juego los va a repartir como cartas.
+        </p>
+        {#if porCanonizar.length < todas.length}
+          <p>Los puestos vacíos y los ya canonizados no se tocan.</p>
+        {/if}
+      </ConfirmButton>
       <ToolButton
         variant="ghost"
         class="hover:text-danger! max-sm:w-full"
@@ -124,6 +170,13 @@
       </ToolButton>
     </div>
   </div>
+
+  {#if resultado}
+    <p role="status" class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-accent/50 bg-accent/10 px-4 py-3 text-sm text-ink">
+      {resultado}
+      <a class="font-bold text-accent-soft underline underline-offset-2" href={plantelHref}>Ver el plantel canonizado</a>
+    </p>
+  {/if}
 
   {#if error}
     <p role="alert" class="rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>
@@ -137,6 +190,7 @@
         cargando={cargando.get(casilla.id) ?? false}
         error={errores.get(casilla.id)}
         editarHref={`${editorHref}?casilla=${casilla.id}`}
+        fichaHref={plantel.get(casilla.id)?.identidad.slug ? `${fichaHref}?patente=${plantel.get(casilla.id)!.identidad.slug}` : undefined}
         onrerolear={() => sortear(casilla)}
       />
     {:else}

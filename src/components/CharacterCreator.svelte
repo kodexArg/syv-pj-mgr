@@ -4,6 +4,7 @@
   import { api, type Escuadra, type Personaje, type Rango } from '../lib/api';
   import { leerPlantel, guardarPlantel } from '../lib/almacen';
   import { EJERCITOS, ejercitoDe } from '../lib/cadena-de-mando';
+  import { canonizar } from '../lib/canon';
   import { casillasDe, rolDeCasilla, type Casilla } from '../lib/escuadra';
   import { CLAVES_DE_ASPECTO } from '../lib/personaje/aspectos';
   import { generarPersonaje } from '../lib/personaje/creador';
@@ -11,13 +12,16 @@
   import { aspectosFijadosPorRol, type Rol } from '../lib/personaje/rol';
   import ArmyChoice from './ArmyChoice.svelte';
   import CharacterSheet from './CharacterSheet.svelte';
+  import ConfirmButton from './ConfirmButton.svelte';
+  import PatentBadge from './PatentBadge.svelte';
   import ToolButton from './ToolButton.svelte';
 
   interface Props {
     volverHref: string;
+    fichaHref: string;
   }
 
-  let { volverHref }: Props = $props();
+  let { volverHref, fichaHref }: Props = $props();
 
   let rangos = $state<Rango[]>([]);
   let escuadras = $state<Escuadra[]>([]);
@@ -28,6 +32,8 @@
   let cargando = $state(false);
   let error = $state<string | undefined>();
   const bloqueados = new SvelteSet<string>();
+  let canonizando = $state(false);
+  const patente = $derived(personaje?.identidad.slug ?? null);
 
   const subfaccionDelEjercito = $derived(escuadras.find((e) => e.faccion === faccion)?.subfaccion);
   const rol = $derived<Rol>(
@@ -80,6 +86,19 @@
     location.assign(`${volverHref}#${casilla.faccion}`);
   }
 
+  async function canonizarPuesto() {
+    if (!casilla || !personaje) return;
+    canonizando = true;
+    error = undefined;
+    try {
+      personaje = await canonizar(personaje, casilla);
+      guardarPlantel({ ...leerPlantel(), [casilla.id]: personaje });
+    } catch (causa) {
+      error = causa instanceof Error ? causa.message : 'No se pudo canonizar';
+    } finally {
+      canonizando = false;
+    }
+  }
 
   onMount(async () => {
     const id = new URL(location.href).searchParams.get('casilla');
@@ -106,6 +125,7 @@
         <span class="rotulo">Editando puesto #{casilla.numero}</span>
         <span class="text-xl leading-tight font-extrabold tracking-[-0.01em] text-ink lowercase">{casilla.puesto.nombre}</span>
         <span class="text-sm text-muted">{ejercitoDe(casilla.faccion)?.nombre} · rol y ejército bloqueados</span>
+        {#if patente}<span class="mt-1"><PatentBadge {patente} href={`${fichaHref}?patente=${patente}`} /></span>{/if}
       </div>
     {:else}
       <fieldset class="flex flex-col gap-2.5">
@@ -146,6 +166,18 @@
         <ToolButton variant="secondary" class="mt-2 border-accent!" disabled={!personaje || cargando} onclick={guardarEnEscuadra}>
           Guardar en la escuadra
         </ToolButton>
+        <ConfirmButton
+          label={patente ? 'Canonizado' : 'Canonizar'}
+          title="¿Canonizar este personaje?"
+          confirmLabel="Canonizar"
+          disabled={!personaje || cargando || canonizando || !!patente}
+          onconfirm={canonizarPuesto}
+        >
+          <p>
+            {personaje?.identidad.nombre} queda guardado en la API como {casilla.puesto.nombre.toLowerCase()} del puesto #{casilla.numero}
+            de {ejercitoDe(casilla.faccion)?.nombre}, con una patente propia. Es persistente: el juego lo va a repartir como carta.
+          </p>
+        </ConfirmButton>
         <ToolButton variant="ghost" href={`${volverHref}#${casilla.faccion}`}>Volver sin guardar</ToolButton>
       {/if}
     </div>

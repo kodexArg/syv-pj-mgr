@@ -1,4 +1,5 @@
 import type { Personaje } from '../api';
+import type { Canonizado } from '../canon';
 import type { Casilla } from '../escuadra';
 
 export const personajeDeMuestra: Personaje = {
@@ -32,4 +33,16 @@ export const casillaDeMuestra: Casilla = {
   numero: 1,
   subfaccion: 'ejercito_regular',
   puesto: { orden: 1, nombre: 'Sargento', rango: 'sargento', especialidad: 'especialidad/combate/lider' },
+};
+
+export const personajeCanonizadoDeMuestra: Personaje = {
+  ...personajeDeMuestra,
+  identidad: { ...personajeDeMuestra.identidad, slug: 'K7Q2M9XA' },
+  es_canon: true,
+};
+
+export const canonizadoDeMuestra: Canonizado = {
+  slug: 'K7Q2M9XA',
+  casilla: casillaDeMuestra.id,
+  lugar: { juego: 'cadena_de_mando', ejercito: 'Confederación', numero: 17, puesto: 1 },
 };

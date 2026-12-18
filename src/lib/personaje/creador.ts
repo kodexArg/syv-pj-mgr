@@ -25,6 +25,7 @@ export async function generarPersonaje(
     semilla: nuevaSemilla(),
     tags: [...exigidos],
   });
-  const compuesto = conservados.reduce((personaje, aspecto) => aspecto.conservar(personaje, actual!), generado);
+  const conservado = conservados.reduce((personaje, aspecto) => aspecto.conservar(personaje, actual!), generado);
+  const compuesto = { ...conservado, identidad: { ...conservado.identidad, slug: null }, es_canon: false };
   return rol.especialidad === null ? sinEspecialidad(compuesto) : compuesto;
 }

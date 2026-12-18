@@ -3,6 +3,8 @@ export interface Ejercito {
   nombre: string;
   lema: string;
   tono: 'confederacion' | 'rojo';
+  enPlantel: string;
+  desde: number;
 }
 
 export const EJERCITOS: Ejercito[] = [
@@ -11,12 +13,16 @@ export const EJERCITOS: Ejercito[] = [
     nombre: 'Confederación',
     lema: 'Fuerzas Armadas de la Confederación Argentina',
     tono: 'confederacion',
+    enPlantel: 'Confederación',
+    desde: 17,
   },
   {
     faccion: 'ejercito_rojo',
     nombre: 'Ejército Rojo',
     lema: 'Columna revolucionaria',
     tono: 'rojo',
+    enPlantel: 'Rojo',
+    desde: 1,
   },
 ];
 
