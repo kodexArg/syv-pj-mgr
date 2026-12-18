@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { api, ErrorApi, type Escuadra, type Personaje } from '../lib/api';
   import { aparienciaDe, tagDeZona, type Zona } from '../lib/apariencia';
-  import { canonizada, FACCION_DE_EJERCITO, filtroDePuesto, motivoParaPuesto } from '../lib/escuadras';
+  import { canonizada, FACCION_DE_EJERCITO, filtroDePuesto, motivoParaPuesto, ocupados } from '../lib/escuadras';
   import { combinar, conTagDeCategoria, cumple, type Filtro } from '../lib/filtro';
   import { asignaciones, slugDe } from '../lib/personas';
   import FilterBar from './FilterBar.svelte';
@@ -141,31 +141,34 @@
   <section class="flex min-w-0 flex-col gap-5" aria-label="Personas disponibles">
     <FilterBar personajes={delAlcance} {filtro} {fijo} onfiltro={(nuevo) => (filtro = nuevo)}>
       <button type="button" class="libres" class:libres--activo={soloLibres} aria-pressed={soloLibres} onclick={() => (soloLibres = !soloLibres)}>solo sin escuadra</button>
+      <span class="ml-auto font-mono text-xs text-subtle tabular-nums" aria-live="polite">
+        {leyendo ? 'leyendo…' : `${visibles.length} de ${delAlcance.length}`}{puesto ? ` · cumplen el puesto ${puesto.orden}` : ''}
+      </span>
     </FilterBar>
-
-    <p class="font-mono text-xs text-subtle tabular-nums" aria-live="polite">
-      {leyendo ? 'leyendo…' : `${visibles.length} de ${delAlcance.length}`}{puesto ? ` · cumplen el puesto ${puesto.orden} (${puesto.nombre.toLowerCase()})` : ''}
-    </p>
 
     <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4" aria-label="Escuadra en armado">
       {#if asistente && escuadra}
-        <h2 class="text-sm font-extrabold text-muted lowercase">puestos de <span class="text-ink normal-case">{escuadra.nombre}</span></h2>
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 class="text-[0.9375rem] font-extrabold text-muted lowercase">puestos de <span class="text-ink normal-case">{escuadra.nombre}</span></h2>
+          <span class="font-mono text-xs text-subtle tabular-nums">{ocupados(escuadra)}/{escuadra.puestos.length}</span>
+        </div>
       {:else}
       <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <label class="flex min-w-0 items-center gap-2.5">
-          <span class="text-sm font-extrabold text-muted lowercase">escuadra en armado</span>
+          <span class="text-[0.9375rem] font-extrabold text-muted lowercase">escuadra en armado</span>
+          {#if escuadra}<span class="font-mono text-xs text-subtle tabular-nums">{ocupados(escuadra)}/{escuadra.puestos.length}</span>{/if}
           <select class="h-8 min-w-0 rounded-sm border-[1.5px] border-line bg-canvas px-2 text-sm font-bold text-ink" bind:value={activa} onchange={() => (puestoActivo = undefined)}>
             {#each borradores as e (e.slug)}<option value={e.slug}>{e.nombre}</option>{/each}
             {#if !borradores.length}<option value={undefined}>ninguna</option>{/if}
           </select>
         </label>
-        <ToolButton variant="ghost" size="sm" class="-ml-3 sm:ml-0" href={escuadra ? `${escuadrasHref}?escuadra=${escuadra.slug}` : escuadrasHref}>
+        <ToolButton variant="ghost" size="sm" alinear="fin" class="max-sm:-ml-3 max-sm:mr-0" href={escuadra ? `${escuadrasHref}?escuadra=${escuadra.slug}` : escuadrasHref}>
           {escuadra ? 'abrir en escuadras' : 'crear una escuadra'}
         </ToolButton>
       </div>
       {/if}
       {#if escuadra}
-        <SquadDock {escuadra} personajes={porSlug} seleccionado={elegido} {puestoActivo} {ocupado} onpuesto={tocarPuesto} onquitar={(orden) => asignar(orden, null)} />
+        <SquadDock conteo={false} {escuadra} personajes={porSlug} seleccionado={elegido} {puestoActivo} {ocupado} onpuesto={tocarPuesto} onquitar={(orden) => asignar(orden, null)} />
         <p class="text-xs text-subtle">
           {elegido ? 'Tocá un puesto verde para asignar.' : 'Tocá un puesto vacante para ver solo quién cumple, o una persona para ver dónde entra.'}
         </p>
@@ -205,8 +208,10 @@
 
   </section>
 
+  {#if elegido}<button type="button" class="fixed inset-0 z-30 cursor-default bg-black/50 xl:hidden" aria-label="cerrar ficha" onclick={() => { seleccionado = undefined; zonaActiva = undefined; }}></button>{/if}
   <aside class="min-w-0 xl:sticky xl:top-24" class:hoja-movil={elegido} class:max-xl:hidden={!elegido} aria-label="Ficha" aria-live="polite">
     {#if elegido}
+      <span class="mx-auto mt-2 mb-1 block h-1 w-9 rounded-full bg-line-strong xl:hidden" aria-hidden="true"></span>
       <PersonSheet personaje={elegido} escuadra={asignacionElegido?.escuadra.nombre} {zonaActiva} onzona={buscarIgual}>
         {#snippet acciones()}
           {#if destino}
@@ -217,9 +222,9 @@
             <span class="self-center text-xs text-warning">no entra en ningún puesto libre de {escuadra.nombre}</span>
           {/if}
           {#if asignacionElegido && !canonizada(asignacionElegido.escuadra)}
-            <ToolButton variant="ghost" size="sm" onclick={() => { activa = asignacionElegido.escuadra.slug; }}>ver su escuadra</ToolButton>
+            <ToolButton variant="ghost" size="sm" alinear="inicio" onclick={() => { activa = asignacionElegido.escuadra.slug; }}>ver su escuadra</ToolButton>
           {/if}
-          <ToolButton variant="ghost" size="sm" class="ml-auto" onclick={() => { seleccionado = undefined; zonaActiva = undefined; }}>cerrar</ToolButton>
+          <ToolButton variant="ghost" size="sm" alinear="fin" class="ml-auto" onclick={() => { seleccionado = undefined; zonaActiva = undefined; }}>cerrar</ToolButton>
         {/snippet}
       </PersonSheet>
     {:else}
@@ -261,7 +266,7 @@
       position: fixed;
       inset: auto 0 0 0;
       z-index: 40;
-      max-height: 85dvh;
+      max-height: 70dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
       border-top: 1.5px solid var(--color-line-strong);

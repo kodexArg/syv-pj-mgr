@@ -13,7 +13,7 @@
   let { pasos, actual, onpaso }: Props = $props();
 </script>
 
-<ol class="pasos grid gap-2" style:grid-template-columns={`repeat(${pasos.length}, minmax(0, 1fr))`} aria-label="Pasos">
+<ol class="pasos grid gap-6" style:grid-template-columns={`repeat(${pasos.length}, minmax(0, 1fr))`} aria-label="Pasos">
   {#each pasos as paso, i (paso.titulo)}
     <li class="relative" class:li--hecho={i < actual}>
       <button
@@ -43,8 +43,8 @@
     content: '';
     position: absolute;
     top: 50%;
-    right: -0.5rem;
-    width: 0.5rem;
+    right: -1.5rem;
+    width: 1.5rem;
     height: 1.5px;
     background: var(--color-line);
   }

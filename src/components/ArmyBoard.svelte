@@ -56,7 +56,7 @@
           <SquadCard escuadra={actual} personajes={porSlug} href={`${escuadrasHref}?escuadra=${actual.slug}&paso=4`} />
         </div>
       {:else if !leyendo}
-        <div class="flex flex-col items-center gap-3 rounded-md border border-dashed border-line-strong px-4 py-7 text-center">
+        <div class="flex flex-1 flex-col items-center justify-center gap-3 rounded-md border border-dashed border-line-strong px-4 py-7 text-center">
           <p class="text-sm font-bold text-ink">todavía no hay escuadra vigente</p>
           <p class="max-w-xs text-xs text-muted">Canonizá una escuadra de {ejercito.nombre.toLowerCase()} para que entre al juego.</p>
           <ToolButton variant="secondary" size="sm" href={`${escuadrasHref}?ejercito=${ejercito.faccion}`}>nueva escuadra de {ejercito.nombre.toLowerCase()}</ToolButton>

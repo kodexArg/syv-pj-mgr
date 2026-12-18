@@ -14,9 +14,10 @@
     ocupado?: number;
     onpuesto?: (orden: number) => void;
     onquitar?: (orden: number) => void;
+    conteo?: boolean;
   }
 
-  let { escuadra, personajes, seleccionado, puestoActivo, ocupado, onpuesto, onquitar }: Props = $props();
+  let { escuadra, personajes, seleccionado, puestoActivo, ocupado, onpuesto, onquitar, conteo = true }: Props = $props();
 
   const cerrada = $derived(canonizada(escuadra));
   const columnas = $derived(escuadra.puestos.length <= 8 ? escuadra.puestos.length : 8);
@@ -59,7 +60,7 @@
             {/if}
           </span>
           <span class="sr-only">{motivo ?? (apto ? 'asignar aquí' : 'vacante')}</span>
-          <span class="line-clamp-2 w-full text-center text-[0.6875rem] leading-tight text-subtle lowercase">{puesto.nombre}</span>
+          <span class="line-clamp-2 w-full text-center text-[0.6875rem] leading-tight hyphens-auto text-subtle lowercase [overflow-wrap:anywhere]">{puesto.nombre}</span>
         {/if}
       </button>
       {#if quien && !cerrada && onquitar}
@@ -75,7 +76,7 @@
     </li>
   {/each}
 </ol>
-<p class="mt-2 font-mono text-xs text-subtle tabular-nums">{ocupados(escuadra)}/{escuadra.puestos.length}{cerrada ? ' · canonizada' : ''}</p>
+{#if conteo}<p class="mt-2 font-mono text-xs text-subtle tabular-nums">{ocupados(escuadra)}/{escuadra.puestos.length}{cerrada ? ' · canonizada' : ''}</p>{/if}
 
 <style>
   .puestos {

@@ -185,11 +185,11 @@
 {#if !escuadra}
   <div class="flex flex-col gap-8">
     <section class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5" aria-label="Nueva escuadra">
-      <h2 class="text-lg font-extrabold lowercase">nueva escuadra</h2>
+      <h2 class="text-[0.9375rem] font-extrabold lowercase">nueva escuadra</h2>
       <div class="flex flex-wrap items-end gap-4">
         <label class="flex w-full max-w-sm min-w-60 flex-col gap-2">
           <span class="rotulo">nombre</span>
-          <input class="h-11 rounded-md border-[1.5px] border-transparent border-b-line bg-canvas px-3 text-[0.9375rem] font-bold text-ink focus:border-b-accent focus:outline-none" placeholder="Patrulla Celeste" bind:value={nuevoNombre} bind:this={campoNombre} />
+          <input class="h-11 rounded-md border-[1.5px] border-transparent border-b-line bg-canvas px-3 text-[0.9375rem] font-bold text-ink placeholder:font-normal placeholder:text-subtle focus:border-b-accent focus:outline-none" placeholder="p. ej. Sección Norte" bind:value={nuevoNombre} bind:this={campoNombre} />
         </label>
         <div class="flex flex-col gap-2">
           <span class="rotulo">ejército</span>
@@ -221,28 +221,31 @@
             {#each propias as x (x.slug)}<SquadCard escuadra={x} personajes={porSlug} href={`${href}?escuadra=${x.slug}&paso=${canonizada(x) ? 4 : 1}`} />{/each}
           </div>
         {:else if !leyendo}
+          <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           <button
             type="button"
-            class="flex h-28 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong text-sm font-bold text-muted lowercase transition-colors duration-150 hover:border-accent hover:text-ink md:w-1/2 xl:w-1/3"
+            class="flex h-28 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong text-sm font-bold text-muted lowercase transition-colors duration-150 hover:border-accent hover:text-ink"
             onclick={() => { nuevoEjercito = e.faccion; campoNombre?.focus(); campoNombre?.scrollIntoView({ block: 'center' }); }}
           >
             + nueva escuadra de {e.nombre.toLowerCase()}
           </button>
+          </div>
         {/if}
       </section>
     {/each}
   </div>
 {:else if borrador}
   <div class="flex flex-col gap-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex min-w-0 items-center gap-3">
-        <ToolButton variant="ghost" size="sm" onclick={async () => { if (await guardar()) navegar(null); }}>todas las escuadras</ToolButton>
-        <h2 class="truncate text-2xl font-extrabold tracking-[-0.02em] normal-case">{borrador.nombre}</h2>
-      </div>
-      <span class="font-mono text-xs text-subtle">{guardando ? 'guardando…' : sucio ? 'cambios sin guardar' : cerrada ? 'canonizada' : 'guardado'}</span>
-    </div>
+    <nav class="flex min-w-0 items-baseline gap-2 text-2xl font-extrabold tracking-[-0.02em]" aria-label="Ruta">
+      <button type="button" class="cursor-pointer text-muted lowercase transition-colors hover:text-accent-soft" onclick={async () => { if (await guardar()) navegar(null); }}>escuadras</button>
+      <span class="text-line-strong" aria-hidden="true">/</span>
+      <h2 class="truncate text-ink normal-case">{borrador.nombre}</h2>
+    </nav>
 
-    <StepNav pasos={PASOS} actual={paso} onpaso={irA} />
+    <div class="flex flex-col gap-2">
+      <StepNav pasos={PASOS} actual={paso} onpaso={irA} />
+      <span class="self-end font-mono text-xs text-subtle">{guardando ? 'guardando…' : sucio ? 'cambios sin guardar' : cerrada ? 'canonizada' : 'guardado'}</span>
+    </div>
 
     {#if paso === 0}
       <section class="flex flex-col gap-5" aria-label="Nombre y requisitos">
@@ -262,7 +265,7 @@
         </div>
         <div class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-ink lowercase">requisitos para pertenecer</h3>
+            <h3 class="text-[0.9375rem] font-extrabold text-ink lowercase">requisitos para pertenecer</h3>
             <span class="font-mono text-xs text-subtle tabular-nums"><b class="text-ink">{cumplenEscuadra}</b> de {delEjercito.length} cumplen</span>
           </div>
           {#if !cerrada}
@@ -280,10 +283,10 @@
             {/each}
           </div>
         </div>
-        <div class="grid grid-cols-[2rem_minmax(0,22rem)_minmax(0,12rem)_auto] gap-3 px-3 max-md:hidden" aria-hidden="true">
+        <div class="grid grid-cols-[2rem_minmax(0,22rem)_minmax(0,12rem)_auto] gap-3 px-6 max-md:hidden" aria-hidden="true">
           <span></span><span class="rotulo text-subtle">puesto</span><span class="rotulo text-subtle">grado</span><span class="rotulo text-subtle">requisitos</span>
         </div>
-        <ol class="flex flex-col gap-1.5">
+        <ol class="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
           {#each borrador.puestos as puesto (puesto.orden)}
             {@const filtro = filtroDePuesto(borrador, puesto)}
             <PostEditor
@@ -323,7 +326,7 @@
 
     {#if paso < 3}
       <div class="flex justify-between gap-2 border-t border-line pt-4">
-        <ToolButton variant="ghost" disabled={paso === 0} onclick={() => irA(paso - 1)}>anterior</ToolButton>
+        <ToolButton variant="ghost" alinear="inicio" disabled={paso === 0} onclick={() => irA(paso - 1)}>anterior</ToolButton>
         <ToolButton busy={guardando} onclick={() => irA(paso + 1)}>{sucio ? 'guardar y seguir' : 'seguir'}</ToolButton>
       </div>
     {/if}
