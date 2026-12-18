@@ -1,10 +1,6 @@
 <script lang="ts">
-  import { INSIGNIAS, type Insignia as NombreDeInsignia } from '../lib/insignias';
-  import Insignia from './Insignia.svelte';
-
   interface Paso {
     titulo: string;
-    icono: NombreDeInsignia;
     listo?: boolean;
   }
 
@@ -17,9 +13,9 @@
   let { pasos, actual, onpaso }: Props = $props();
 </script>
 
-<ol class="grid gap-2" style:grid-template-columns={`repeat(${pasos.length}, minmax(0, 1fr))`} aria-label="Pasos">
+<ol class="pasos grid gap-2" style:grid-template-columns={`repeat(${pasos.length}, minmax(0, 1fr))`} aria-label="Pasos">
   {#each pasos as paso, i (paso.titulo)}
-    <li>
+    <li class="relative" class:li--hecho={i < actual}>
       <button
         type="button"
         class="paso flex h-12 w-full cursor-pointer items-center gap-2.5 rounded-sm border-[1.5px] px-3 text-left text-sm font-extrabold lowercase transition-colors duration-150 ease-settle"
@@ -33,7 +29,7 @@
           {#if paso.listo && i !== actual}
             <svg aria-hidden="true" viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           {:else}
-            <Insignia nombre={paso.icono in INSIGNIAS ? paso.icono : 'casco'} size={15} />
+            <span class="font-mono text-xs tabular-nums">{i + 1}</span>
           {/if}
         </span>
         <span class="min-w-0 truncate">{paso.titulo}</span>
@@ -43,6 +39,20 @@
 </ol>
 
 <style>
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -0.5rem;
+    width: 0.5rem;
+    height: 1.5px;
+    background: var(--color-line);
+  }
+
+  .li--hecho::after {
+    background: var(--color-accent) !important;
+  }
+
   .paso {
     border-color: var(--color-line);
     color: var(--color-subtle);

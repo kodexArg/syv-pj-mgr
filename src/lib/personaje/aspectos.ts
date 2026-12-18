@@ -24,10 +24,7 @@ function reemplazarCategoria(destino: Personaje, origen: Personaje, categoria: s
 const identidad: Fabrica = () => ({
   clave: 'identidad',
   etiqueta: 'Identidad',
-  leer: ({ identidad: i }) => [
-    i.sobrenombre ? `${i.nombre} «${i.sobrenombre}»` : i.nombre,
-    `${i.genero.toLowerCase()}, ${i.edad} años`,
-  ],
+  leer: ({ identidad: i }) => [`${i.genero.toLowerCase().replaceAll('_', ' ')}, ${i.edad} años`],
   exigir: () => [],
   conservar: (destino, origen) => ({
     ...destino,

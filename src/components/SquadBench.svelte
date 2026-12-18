@@ -2,28 +2,26 @@
   import { onMount } from 'svelte';
   import { api, ErrorApi, type Escuadra, type Personaje } from '../lib/api';
   import { aparienciaDe, tagDeZona, type Zona } from '../lib/apariencia';
-  import { FACCIONES_DE_JUEGO } from '../lib/cadena-de-mando';
   import { canonizada, FACCION_DE_EJERCITO, filtroDePuesto, motivoParaPuesto } from '../lib/escuadras';
   import { combinar, conTagDeCategoria, cumple, type Filtro } from '../lib/filtro';
   import { asignaciones, slugDe } from '../lib/personas';
-  import ConfirmButton from './ConfirmButton.svelte';
   import FilterBar from './FilterBar.svelte';
   import Formation from './Formation.svelte';
   import PersonSheet from './PersonSheet.svelte';
   import SquadDock from './SquadDock.svelte';
   import ToolButton from './ToolButton.svelte';
   import ApiAlert from './ApiAlert.svelte';
-  import { ejercitoDe, ejercitos } from '../lib/nombres.svelte';
+  import { ejercitoDe } from '../lib/nombres.svelte';
   import { arranque, cargarArranque, escuadras as escuadrasDelAlmacen, personajes as personasDelAlmacen, ponerEscuadra, sumarPersonajes } from '../lib/almacen.svelte';
 
   interface Props {
     escuadraInicial?: string;
     puestoInicial?: number;
     escuadrasHref: string;
-    avisarPaletas?: boolean;
+    asistente?: boolean;
   }
 
-  let { escuadraInicial, puestoInicial, escuadrasHref, avisarPaletas = true }: Props = $props();
+  let { escuadraInicial, puestoInicial, escuadrasHref, asistente = false }: Props = $props();
 
   const LOTE = 16;
 
@@ -38,7 +36,6 @@
   let error = $state<string | undefined>();
   let aviso = $state<string | undefined>();
   let soloLibres = $state(false);
-  let ejercitoAGenerar = $state(FACCIONES_DE_JUEGO[0].faccion);
   let zonaActiva = $state<Zona | undefined>();
 
   const porSlug = $derived(new Map(personajes.map((p) => [slugDe(p), p])));
@@ -48,7 +45,8 @@
   const puesto = $derived(escuadra?.puestos.find((p) => p.orden === puestoActivo));
   const fijo = $derived<Filtro>(escuadra && puesto ? filtroDePuesto(escuadra, puesto) : {});
   const deEscuadra = $derived<Filtro | undefined>(escuadra ? combinar(escuadra.restricciones, { faccion: FACCION_DE_EJERCITO[escuadra.ejercito] }) : undefined);
-  const efectivo = $derived(combinar(filtro, fijo));
+  const efectivo = $derived(asistente && deEscuadra ? combinar(combinar(filtro, fijo), deEscuadra) : combinar(filtro, fijo));
+  const delAlcance = $derived(asistente && deEscuadra ? personajes.filter((p) => cumple(p, deEscuadra)) : personajes);
   const visibles = $derived(personajes.filter((p) => cumple(p, efectivo) && (!soloLibres || !asignados.has(slugDe(p)))));
   const elegido = $derived(seleccionado ? porSlug.get(seleccionado) : undefined);
   const asignacionElegido = $derived(seleccionado ? asignados.get(seleccionado) : undefined);
@@ -111,9 +109,9 @@
     filtro = conTagDeCategoria(filtro, categoria, filtro.tags?.includes(tag) ? undefined : tag);
   }
 
-  async function generar() {
+  async function generar(faccion: string) {
     error = undefined;
-    const ejercito = ejercitoDe(ejercitoAGenerar)!;
+    const ejercito = ejercitoDe(faccion)!;
     const semilla = String(crypto.getRandomValues(new Uint32Array(1))[0] >>> 1);
     try {
       const { personajes: hojas } = await api.hojas(new URLSearchParams({ ejercito: ejercito.nombre, semilla }));
@@ -139,29 +137,21 @@
   });
 </script>
 
-<div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_27rem]">
+<div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_27rem]">
   <section class="flex min-w-0 flex-col gap-5" aria-label="Personas disponibles">
-    <FilterBar {personajes} {filtro} {fijo} onfiltro={(nuevo) => (filtro = nuevo)} />
+    <FilterBar personajes={delAlcance} {filtro} {fijo} onfiltro={(nuevo) => (filtro = nuevo)}>
+      <button type="button" class="libres" class:libres--activo={soloLibres} aria-pressed={soloLibres} onclick={() => (soloLibres = !soloLibres)}>solo sin escuadra</button>
+    </FilterBar>
 
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <p class="font-mono text-xs text-subtle tabular-nums" aria-live="polite">
-        {leyendo ? 'leyendo…' : `${visibles.length} de ${personajes.length}`}{puesto ? ` · cumplen el puesto ${puesto.orden} (${puesto.nombre.toLowerCase()})` : ''}
-      </p>
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" class="size-4 accent-[var(--color-accent)]" bind:checked={soloLibres} /> solo sin escuadra
-        </label>
-        <select class="h-8 rounded-sm border-[1.5px] border-line bg-surface px-2 text-sm text-ink" bind:value={ejercitoAGenerar} aria-label="Ejército para generar">
-          {#each ejercitos() as e (e.faccion)}<option value={e.faccion}>{e.nombre}</option>{/each}
-        </select>
-        <ConfirmButton label={`generar ${LOTE}`} title={`¿Generar ${LOTE} personas?`} confirmLabel="Generar y canonizar" size="sm" onconfirm={generar}>
-          <p>Se sortean {LOTE} personas con las reglas de Cadena de Mando y quedan canonizadas como disponibles, con patente propia. Es persistente.</p>
-        </ConfirmButton>
-      </div>
-    </div>
+    <p class="font-mono text-xs text-subtle tabular-nums" aria-live="polite">
+      {leyendo ? 'leyendo…' : `${visibles.length} de ${delAlcance.length}`}{puesto ? ` · cumplen el puesto ${puesto.orden} (${puesto.nombre.toLowerCase()})` : ''}
+    </p>
 
     <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4" aria-label="Escuadra en armado">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      {#if asistente && escuadra}
+        <h2 class="text-sm font-extrabold text-muted lowercase">puestos de <span class="text-ink normal-case">{escuadra.nombre}</span></h2>
+      {:else}
+      <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <label class="flex min-w-0 items-center gap-2.5">
           <span class="text-sm font-extrabold text-muted lowercase">escuadra en armado</span>
           <select class="h-8 min-w-0 rounded-sm border-[1.5px] border-line bg-canvas px-2 text-sm font-bold text-ink" bind:value={activa} onchange={() => (puestoActivo = undefined)}>
@@ -169,10 +159,11 @@
             {#if !borradores.length}<option value={undefined}>ninguna</option>{/if}
           </select>
         </label>
-        <ToolButton variant="ghost" size="sm" href={escuadra ? `${escuadrasHref}?escuadra=${escuadra.slug}` : escuadrasHref}>
+        <ToolButton variant="ghost" size="sm" class="-ml-3 sm:ml-0" href={escuadra ? `${escuadrasHref}?escuadra=${escuadra.slug}` : escuadrasHref}>
           {escuadra ? 'abrir en escuadras' : 'crear una escuadra'}
         </ToolButton>
       </div>
+      {/if}
       {#if escuadra}
         <SquadDock {escuadra} personajes={porSlug} seleccionado={elegido} {puestoActivo} {ocupado} onpuesto={tocarPuesto} onquitar={(orden) => asignar(orden, null)} />
         <p class="text-xs text-subtle">
@@ -183,7 +174,7 @@
       {/if}
     </section>
 
-    {#if avisarPaletas}<ApiAlert />{/if}
+    {#if !asistente}<ApiAlert />{/if}
     {#if error}<p role="alert" class="rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>{/if}
     {#if aviso}<p role="status" class="rounded-md border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm text-ink">{aviso}</p>{/if}
 
@@ -202,6 +193,8 @@
         {seleccionado}
         {asignados}
         atenuar={(p) => asignados.has(slugDe(p)) || (deEscuadra !== undefined && !cumple(p, deEscuadra))}
+        lote={asistente ? undefined : LOTE}
+        ongenerar={asistente ? undefined : generar}
         onelegir={(p) => {
           seleccionado = seleccionado === slugDe(p) ? undefined : slugDe(p);
           zonaActiva = undefined;
@@ -212,7 +205,7 @@
 
   </section>
 
-  <aside class="xl:sticky xl:top-24" aria-label="Ficha" aria-live="polite">
+  <aside class="min-w-0 xl:sticky xl:top-24" class:hoja-movil={elegido} class:max-xl:hidden={!elegido} aria-label="Ficha" aria-live="polite">
     {#if elegido}
       <PersonSheet personaje={elegido} escuadra={asignacionElegido?.escuadra.nombre} {zonaActiva} onzona={buscarIgual}>
         {#snippet acciones()}
@@ -237,3 +230,43 @@
     {/if}
   </aside>
 </div>
+
+<style>
+  .libres {
+    display: inline-flex;
+    align-items: center;
+    height: 2rem;
+    padding: 0 0.625rem;
+    border: 1.5px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+
+  .libres:hover {
+    border-color: var(--color-line-strong);
+    color: var(--color-ink);
+  }
+
+  .libres--activo {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    color: var(--color-ink);
+  }
+
+  @media (max-width: 79.999rem) {
+    .hoja-movil {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 40;
+      max-height: 85dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-top: 1.5px solid var(--color-line-strong);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      background: var(--color-canvas);
+    }
+  }
+</style>

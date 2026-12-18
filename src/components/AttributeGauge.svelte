@@ -27,15 +27,15 @@
   const marcas = Array.from({ length: MAXIMO - MINIMO + 1 }, (_, i) => MINIMO + i);
 </script>
 
-<div class="atributo atributo--{stat} relative grid min-w-0 grid-cols-[1fr_auto] items-center gap-x-2 gap-y-2.5 overflow-hidden rounded-md border border-line bg-canvas p-3">
+<div class="atributo atributo--{stat} relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 overflow-hidden rounded-md border border-line bg-canvas px-3 py-2.5 sm:grid-cols-[1fr_auto] sm:p-3">
   <dt class="relative flex min-w-0 items-center gap-2 text-sm font-extrabold lowercase text-ink">
     <svg aria-hidden="true" class="atributo__icono size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
       {#each iconos[stat] as trazo (trazo)}<path d={trazo} />{/each}
     </svg>
-    <span class="truncate">{nombres[stat]}</span>
+    <span>{nombres[stat]}</span>
   </dt>
-  <dd class="atributo__valor relative text-2xl leading-none font-extrabold tabular-nums">{value}</dd>
-  <dd aria-hidden="true" class="relative col-span-2 flex gap-1">
+  <dd class="atributo__valor relative text-2xl leading-none font-extrabold tabular-nums max-sm:order-3">{value}</dd>
+  <dd aria-hidden="true" class="relative flex gap-1 max-sm:order-2 sm:col-span-2">
     {#each marcas as marca (marca)}
       <span class="atributo__marca h-1.5 flex-1 rounded-xs border border-line" class:atributo__marca--llena={marca <= value}></span>
     {/each}

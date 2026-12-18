@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import ApiAlert from './ApiAlert.svelte';
   import { ejercitoDe } from '../lib/nombres.svelte';
+  import { FACCIONES_DE_JUEGO } from '../lib/cadena-de-mando';
   import { arranque, cargarArranque, escuadras as escuadrasDelAlmacen, personajes as personasDelAlmacen } from '../lib/almacen.svelte';
   import type { EjercitoDeJuego, Escuadra } from '../lib/api';
   import { canonizada, ocupados } from '../lib/escuadras';
@@ -15,7 +16,7 @@
 
   let { escuadrasHref }: Props = $props();
 
-  const ejercitos = $derived<EjercitoDeJuego[]>(arranque()?.ejercitos ?? []);
+  const ejercitos = $derived<EjercitoDeJuego[]>((arranque()?.ejercitos ?? []).toSorted((a, b) => FACCIONES_DE_JUEGO.findIndex((f) => f.faccion === a.faccion) - FACCIONES_DE_JUEGO.findIndex((f) => f.faccion === b.faccion)));
   const escuadras = $derived(escuadrasDelAlmacen());
   const personajes = $derived(personasDelAlmacen());
   let leyendo = $state(!arranque());
@@ -34,7 +35,7 @@
 
 <ApiAlert class="mb-5" />
 
-<div class="grid items-start gap-6 lg:grid-cols-2">
+<div class="grid items-stretch gap-6 lg:grid-cols-2">
   {#each ejercitos as ejercito (ejercito.slug)}
     {@const tono = ejercitoDe(ejercito.faccion)?.tono}
     {@const propias = escuadras.filter((e) => e.ejercito === ejercito.slug)}
@@ -55,7 +56,11 @@
           <SquadCard escuadra={actual} personajes={porSlug} href={`${escuadrasHref}?escuadra=${actual.slug}&paso=4`} />
         </div>
       {:else if !leyendo}
-        <p class="rounded-md border border-dashed border-line-strong px-4 py-6 text-center text-sm text-muted">Sin escuadra canonizada: Cadena de Mando no tiene a quién repartir.</p>
+        <div class="flex flex-col items-center gap-3 rounded-md border border-dashed border-line-strong px-4 py-7 text-center">
+          <p class="text-sm font-bold text-ink">todavía no hay escuadra vigente</p>
+          <p class="max-w-xs text-xs text-muted">Canonizá una escuadra de {ejercito.nombre.toLowerCase()} para que entre al juego.</p>
+          <ToolButton variant="secondary" size="sm" href={`${escuadrasHref}?ejercito=${ejercito.faccion}`}>nueva escuadra de {ejercito.nombre.toLowerCase()}</ToolButton>
+        </div>
       {/if}
 
       {#each canon.filter((e) => e !== actual) as e (e.slug)}
@@ -69,7 +74,9 @@
         </div>
       {/if}
 
-      <ToolButton variant="secondary" size="sm" href={escuadrasHref}>nueva escuadra</ToolButton>
+      {#if actual || !leyendo}
+        {#if actual}<ToolButton variant="ghost" size="sm" class="mt-auto self-start" href={`${escuadrasHref}?ejercito=${ejercito.faccion}`}>+ nueva escuadra de {ejercito.nombre.toLowerCase()}</ToolButton>{/if}
+      {/if}
     </section>
   {:else}
     {#if leyendo}

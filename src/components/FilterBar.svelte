@@ -15,9 +15,11 @@
     filtro: Filtro;
     fijo?: Filtro;
     onfiltro: (filtro: Filtro) => void;
+    children?: Snippet;
+    suelto?: boolean;
   }
 
-  let { personajes, filtro, fijo = {}, onfiltro }: Props = $props();
+  let { personajes, filtro, fijo = {}, onfiltro, children, suelto = false }: Props = $props();
 
   let abierto = $state(false);
   let visibleEnCelular = $state(false);
@@ -62,8 +64,9 @@
 </script>
 
 {#snippet grupo(etiqueta: string, cuerpo: Snippet)}
-  <div class="flex flex-wrap items-center gap-1.5 border-line pr-3 not-last:border-r" role="group" aria-label={etiqueta}>
-    {@render cuerpo()}
+  <div class="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-3" role="group" aria-label={etiqueta}>
+    <span class="rotulo pt-2 text-subtle">{etiqueta}</span>
+    <div class="flex flex-wrap items-center gap-1.5">{@render cuerpo()}</div>
   </div>
 {/snippet}
 
@@ -85,7 +88,8 @@
           aria-label={`${etiqueta}: ${clave === 'rango' ? nombreDeRango(valor) : legible(valor)}, ${cantidad}`}
           onclick={() => alternar(clave, valor)}
         >
-          {#if icono}<Insignia nombre={icono} size={18} />{:else}<span>{legible(valor)}</span>{/if}
+          {#if icono}<Insignia nombre={icono} size={18} />{/if}
+          {#if !icono || activo}<span class="lowercase">{clave === 'rango' ? nombreDeRango(valor) : legible(valor)}</span>{/if}
           <span class="chip__n">{cantidad}</span>
         </button>
       {/each}
@@ -97,7 +101,6 @@
 {#snippet tonos(clave: ClaveDeFaceta, etiqueta: string, paleta: Tono[], forma: 'circulo' | 'cuadro' = 'circulo')}
   {@const cuenta = cuentas(clave)}
   {#snippet contenido()}
-    <span class="rotulo mr-1">{etiqueta}</span>
     {#each [...paleta, ...[...cuenta.keys()].filter((slug) => !paleta.some((t) => t.slug === slug)).map(sinPaleta)] as tono (tono.slug)}
       <ToneSwatch
         {tono}
@@ -111,13 +114,13 @@
   {@render grupo(etiqueta, contenido)}
 {/snippet}
 
-<div class="flex flex-col gap-3 border-b border-line pb-4">
+<div class="flex flex-col gap-2.5" class:border-b={!suelto} class:border-line={!suelto} class:pb-4={!suelto}>
   <div class="md:hidden">
     <button type="button" class="chip" aria-expanded={visibleEnCelular} onclick={() => (visibleEnCelular = !visibleEnCelular)}>
       filtros{vacio(filtro) ? '' : ` (${activos})`}
     </button>
   </div>
-  <div class="flex-wrap items-center gap-x-3 gap-y-2.5 md:flex" class:flex={visibleEnCelular} class:hidden={!visibleEnCelular}>
+  <div class="flex-col gap-2.5 md:flex" class:flex={visibleEnCelular} class:hidden={!visibleEnCelular}>
     {#snippet ejercitos()}
       {#each ejercitosDeJuego() as ejercito (ejercito.faccion)}
         {@const n = cuentas('faccion').get(ejercito.faccion) ?? 0}
@@ -141,15 +144,7 @@
     {#each PRINCIPALES as [clave, etiqueta] (clave)}
       {@render chips(clave, etiqueta)}
     {/each}
-    <button type="button" class="chip" aria-expanded={abierto} onclick={() => (abierto = !abierto)}>
-      {abierto ? 'menos filtros' : 'más filtros'}
-    </button>
-    {#if !vacio(filtro)}
-      <button type="button" class="chip hover:text-danger!" onclick={() => onfiltro({})}>limpiar</button>
-    {/if}
-  </div>
-  {#if abierto}
-    <div class="flex-wrap items-center gap-x-3 gap-y-2.5 md:flex" class:flex={visibleEnCelular} class:hidden={!visibleEnCelular}>
+    {#if abierto}
       {#each SECUNDARIAS as [clave, etiqueta] (clave)}
         {@render chips(clave, etiqueta)}
       {/each}
@@ -157,11 +152,24 @@
         {@const valores = [...cuentas(clave).keys()].map((slug) => tela(slug))}
         {@render tonos(clave, etiqueta, valores, 'cuadro')}
       {/each}
+    {/if}
+    <div class="flex flex-wrap items-center gap-1.5 sm:pl-[6.25rem]">
+      <button type="button" class="chip chip--suave" aria-expanded={abierto} onclick={() => (abierto = !abierto)}>
+        {abierto ? 'menos filtros' : 'más filtros'}
+      </button>
+      {#if !vacio(filtro)}
+        <button type="button" class="chip chip--suave hover:text-danger!" onclick={() => onfiltro({})}>limpiar · {activos}</button>
+      {/if}
+      {@render children?.()}
     </div>
-  {/if}
+  </div>
 </div>
 
 <style>
+  .chip--suave {
+    border-style: dashed;
+  }
+
   .chip {
     display: inline-flex;
     align-items: center;

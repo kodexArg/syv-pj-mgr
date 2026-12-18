@@ -20,11 +20,11 @@
   let abierto = $state(false);
 </script>
 
-<li class="flex flex-col gap-3 rounded-md border border-line bg-canvas p-3">
-  <div class="grid grid-cols-[2rem_minmax(0,1fr)_minmax(0,12rem)_auto] items-center gap-3">
-    <span class="flex flex-col items-center gap-0.5 text-amber-500">
+<li class="flex flex-col gap-3 rounded-md border border-line bg-canvas px-3 py-2">
+  <div class="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-3 md:grid-cols-[2rem_minmax(0,22rem)_minmax(0,12rem)_auto]">
+    <span class="flex flex-col items-center gap-0.5 text-amber-500 max-md:row-span-3">
       <Insignia nombre={insigniaDePuesto(puesto.nombre, puesto.rango)} size={20} />
-      <span class="font-mono text-[0.625rem] text-subtle tabular-nums">{puesto.orden}</span>
+      <span class="font-mono text-[0.6875rem] text-subtle tabular-nums">{puesto.orden}</span>
     </span>
     <input
       class="h-9 min-w-0 rounded-sm border-[1.5px] border-transparent border-b-line bg-surface px-2.5 text-sm font-bold text-ink focus:border-b-accent focus:outline-none"
@@ -51,11 +51,11 @@
       aria-expanded={abierto}
       onclick={() => (abierto = !abierto)}
     >
-      requisitos
-      <span class="font-mono text-xs font-normal tabular-nums" class:text-warning={cumplen === 0} class:text-subtle={cumplen > 0}>{cumplen}</span>
+      {vacio(puesto.restricciones ?? {}) ? 'sin requisitos' : 'con requisitos'}
+      <span class="font-mono text-xs font-normal tabular-nums" class:text-warning={cumplen === 0} class:text-subtle={cumplen > 0}>{cumplen} cumplen</span>
     </button>
   </div>
   {#if abierto}
-    <FilterBar {personajes} filtro={puesto.restricciones ?? {}} {fijo} onfiltro={(restricciones) => onchange({ ...puesto, restricciones })} />
+    <FilterBar suelto {personajes} filtro={puesto.restricciones ?? {}} {fijo} onfiltro={(restricciones) => onchange({ ...puesto, restricciones })} />
   {/if}
 </li>

@@ -17,15 +17,15 @@
   };
 </script>
 
-<div class="fila grid grid-cols-[7.5rem_minmax(0,1fr)_2rem] items-start gap-x-3 py-2.5" class:fila--fija={estado !== 'libre'}>
-  <span class="pt-px text-[0.8125rem] text-muted lowercase">{etiqueta}</span>
-  <p class="min-w-0 text-[0.9375rem] leading-snug font-bold text-ink">
+<div class="fila grid grid-cols-[minmax(0,1fr)_2rem] items-start gap-x-3 gap-y-0.5 py-2.5 sm:grid-cols-[7.5rem_minmax(0,1fr)_2rem]" class:fila--fija={estado !== 'libre'}>
+  <span class="pt-px text-[0.8125rem] text-muted lowercase max-sm:col-start-1 max-sm:row-start-1">{etiqueta}</span>
+  <p class="min-w-0 text-[0.9375rem] leading-snug font-bold break-words text-ink max-sm:col-start-1 max-sm:row-start-2">
     {#each valores as valor, i (valor)}{#if i}<span class="px-1.5 font-normal text-line-strong" aria-hidden="true">·</span>{/if}<span>{valor}</span>{:else}<span class="font-normal text-subtle">—</span>{/each}
   </p>
   {#if onalternar}
     <button
       type="button"
-      class="candado grid size-7 cursor-pointer place-items-center rounded-sm border transition-colors duration-150 ease-settle disabled:cursor-default"
+      class="candado grid size-7 max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1 max-sm:self-center cursor-pointer place-items-center rounded-sm border transition-colors duration-150 ease-settle disabled:cursor-default"
       class:candado--libre={estado === 'libre'}
       class:candado--fijo={estado === 'bloqueado'}
       class:candado--puesto={estado === 'rol'}
@@ -53,13 +53,8 @@
   }
 
   .candado--libre {
-    border-color: transparent;
-    color: var(--color-subtle);
-  }
-
-  .fila:hover .candado--libre,
-  .candado--libre:focus-visible {
     border-color: var(--color-line);
+    color: var(--color-subtle);
   }
 
   .candado--libre:hover {

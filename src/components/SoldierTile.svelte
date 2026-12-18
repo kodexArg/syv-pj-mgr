@@ -11,10 +11,11 @@
     atenuado?: boolean;
     escuadra?: string;
     size?: number;
+    orden?: number;
     onclick?: () => void;
   }
 
-  let { personaje, selected = false, atenuado = false, escuadra, size = 44, onclick }: Props = $props();
+  let { personaje, selected = false, atenuado = false, escuadra, size = 44, orden = 0, onclick }: Props = $props();
 
   const apariencia = $derived(aparienciaDe(personaje));
   const rango = $derived(rangoDe(personaje.tags));
@@ -25,8 +26,9 @@
   type="button"
   class="soldado group relative flex w-[5.5rem] shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-md border-[1.5px] border-transparent px-1 pt-2.5 pb-1.5 transition-[background-color,border-color,opacity] duration-200 ease-settle"
   class:soldado--elegido={selected}
-  class:opacity-35={atenuado && !selected}
+  class:soldado--atenuado={atenuado && !selected}
   aria-pressed={selected}
+  style:--orden={Math.min(orden, 24)}
   title={`${personaje.identidad.nombre}${escuadra ? ` · en ${escuadra}` : ''}`}
   {onclick}
 >
@@ -40,12 +42,40 @@
     {/if}
   </span>
   <span class="w-full truncate text-center text-[0.75rem] leading-tight font-extrabold text-muted group-aria-pressed:text-ink">{nombre}</span>
-  <span class="font-mono text-[0.625rem] leading-none tracking-[0.06em] text-subtle tabular-nums">{personaje.identidad.slug}</span>
+  <span class="font-mono text-[0.6875rem] leading-none tracking-[0.06em] text-subtle tabular-nums">{personaje.identidad.slug}</span>
 </button>
 
 <style>
+  .soldado {
+    content-visibility: auto;
+    contain-intrinsic-size: 5.5rem 9.5rem;
+    animation: formar 0.42s calc(var(--orden, 0) * 22ms) var(--ease-settle) both;
+  }
+
+  @keyframes formar {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .soldado {
+      animation: none;
+    }
+  }
+
   .soldado:hover {
     background: color-mix(in srgb, var(--color-moss-700) 30%, transparent);
+  }
+
+  .soldado--atenuado .suelo {
+    opacity: 0.32;
+    filter: saturate(0.5);
+  }
+
+  .soldado--atenuado .text-muted {
+    color: var(--color-subtle);
   }
 
   .soldado--elegido {

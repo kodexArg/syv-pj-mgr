@@ -173,7 +173,7 @@
         <span class="rotulo">Rango</span>
         <span class="relative">
           <select
-            class="h-11 w-full cursor-pointer appearance-none rounded-md border border-transparent border-b-line bg-surface pr-10 pl-3 font-mono text-sm text-ink transition-colors duration-150 hover:bg-raised focus:border-b-accent focus:bg-accent/5 focus:outline-none"
+            class="h-11 w-full cursor-pointer appearance-none rounded-md border border-transparent border-b-line bg-surface pr-10 pl-3 text-sm text-ink transition-colors duration-150 hover:bg-raised focus:border-b-accent focus:bg-accent/5 focus:outline-none"
             bind:value={rango}
           >
             <option value="">Al azar</option>
@@ -208,9 +208,6 @@
       {/if}
     </div>
 
-    <p class="border-t border-line pt-4 text-sm leading-relaxed text-subtle">
-      Todo nace al azar. Fijá un aspecto para conservarlo en el próximo sorteo; lo que queda libre se vuelve a sortear.
-    </p>
   </aside>
 
   <section aria-live="polite" class="flex min-w-0 flex-col gap-4">
@@ -226,13 +223,12 @@
               <Soldier apariencia={aparienciaDe(personaje)} size={110} zonaActiva={zona} onzona={(z) => (zona = zona === z ? undefined : z)} label={`Figura de ${personaje.identidad.nombre}, tocá una prenda para cambiarla`} />
             </div>
             <ToolButton variant="secondary" size="sm" busy={vistiendo} disabled={vistiendo} onclick={revestir}>re-sortear uniforme</ToolButton>
-            {#if fijos.size}<p class="font-mono text-[0.6875rem] text-subtle">fijo: {[...fijos.keys()].join(', ')}</p>{/if}
+            <p class="text-xs leading-snug text-subtle">Tocá una prenda del muñeco para elegirla; el resto se vuelve a sortear compatible, como en el juego.</p>
+            {#if fijos.size}<p class="text-xs text-accent-soft">fijo: {[...fijos.keys()].join(', ')}</p>{/if}
           </div>
           <div class="flex min-w-0 flex-col gap-4">
             {#if zona}
               <OutfitPicker {zona} uniforme={aparienciaDe(personaje).uniforme} {fijos} ocupado={vistiendo} error={errorDeVestido} onelegir={fijarPrenda} onsoltar={(paso) => fijos.delete(paso)} />
-            {:else}
-              <p class="text-sm text-subtle">Tocá una prenda del muñeco para elegirla; el resto se vuelve a sortear compatible, como en el juego.</p>
             {/if}
             <CharacterSheet {personaje} {estadoDe} onalternar={alternar} />
           </div>
@@ -240,11 +236,11 @@
       </div>
       {#if personaje.historia}
         <details class="group rounded-lg border border-line bg-canvas p-4 md:px-6">
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-            <span class="rotulo">Historia (borrador)</span>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-muted lowercase [&::-webkit-details-marker]:hidden">
+            <span>historia <span class="font-normal text-subtle">· borrador</span></span>
             <svg aria-hidden="true" class="size-4 text-muted transition-transform duration-200 ease-settle group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
           </summary>
-          <p class="mt-4 max-w-[68ch] text-[1.0625rem] leading-[1.62] text-cream-200">{personaje.historia}</p>
+          <p class="mt-4 max-w-[68ch] text-[0.9375rem] leading-[1.62] text-cream-200">{personaje.historia}</p>
         </details>
       {/if}
     {:else if !error}

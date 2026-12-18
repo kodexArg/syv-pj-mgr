@@ -47,6 +47,7 @@
   let error = $state<string | undefined>();
   let nuevoNombre = $state('');
   let nuevoEjercito = $state(FACCIONES_DE_JUEGO[0].faccion);
+  let campoNombre = $state<HTMLInputElement | undefined>();
   let nuevoTamano = $state<number>(7);
 
   const porSlug = $derived(new Map(personajes.map((p) => [slugDe(p), p])));
@@ -57,10 +58,10 @@
   const cumplenEscuadra = $derived(delEjercito.filter((p) => cumple(p, borrador?.restricciones ?? {})).length);
   const rangosDelEjercito = $derived(rangos.filter((r) => r.faccion === faccion));
   const PASOS = $derived([
-    { titulo: 'nombre y requisitos', icono: 'estrella' as const, listo: Boolean(escuadra?.nombre) },
-    { titulo: 'puestos', icono: 'galones-sargento' as const, listo: Boolean(escuadra?.puestos.length) },
-    { titulo: 'cargar gente', icono: 'casco' as const, listo: escuadra ? ocupados(escuadra) === escuadra.puestos.length : false },
-    { titulo: 'canonizar', icono: 'sol' as const, listo: cerrada },
+    { titulo: 'nombre y requisitos', listo: Boolean(escuadra?.nombre) },
+    { titulo: 'puestos', listo: Boolean(escuadra?.puestos.length) },
+    { titulo: 'cargar gente', listo: escuadra ? ocupados(escuadra) === escuadra.puestos.length : false },
+    { titulo: 'canonizar', listo: cerrada },
   ]);
 
   function mensaje(causa: unknown, porDefecto: string) {
@@ -165,6 +166,8 @@
     try {
       await cargarArranque();
       const url = new URL(location.href);
+      const ejercitoPedido = url.searchParams.get('ejercito');
+      if (ejercitoPedido && FACCIONES_DE_JUEGO.some((f) => f.faccion === ejercitoPedido)) nuevoEjercito = ejercitoPedido;
       const pedido = url.searchParams.get('escuadra');
       const pedidoPaso = Math.min(3, Math.max(0, Number(url.searchParams.get('paso') ?? 1) - 1));
       if (pedido && escuadras.some((e) => e.slug === pedido)) navegar(pedido, pedidoPaso);
@@ -184,9 +187,9 @@
     <section class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5" aria-label="Nueva escuadra">
       <h2 class="text-lg font-extrabold lowercase">nueva escuadra</h2>
       <div class="flex flex-wrap items-end gap-4">
-        <label class="flex min-w-60 flex-1 flex-col gap-2">
+        <label class="flex w-full max-w-sm min-w-60 flex-col gap-2">
           <span class="rotulo">nombre</span>
-          <input class="h-11 rounded-md border-[1.5px] border-transparent border-b-line bg-canvas px-3 text-[0.9375rem] font-bold text-ink focus:border-b-accent focus:outline-none" placeholder="Patrulla Celeste" bind:value={nuevoNombre} />
+          <input class="h-11 rounded-md border-[1.5px] border-transparent border-b-line bg-canvas px-3 text-[0.9375rem] font-bold text-ink focus:border-b-accent focus:outline-none" placeholder="Patrulla Celeste" bind:value={nuevoNombre} bind:this={campoNombre} />
         </label>
         <div class="flex flex-col gap-2">
           <span class="rotulo">ejército</span>
@@ -196,13 +199,13 @@
         </div>
         <div class="flex flex-col gap-2">
           <span class="rotulo">puestos</span>
-          <div class="flex gap-2">
+          <div class="segmento flex h-11 overflow-hidden rounded-sm border border-line" role="radiogroup" aria-label="Cantidad de puestos">
             {#each TAMANOS_DE_ESCUADRA as n (n)}
-              <ToolButton variant={nuevoTamano === n ? 'primary' : 'secondary'} onclick={() => (nuevoTamano = n)}>{n}</ToolButton>
+              <button type="button" role="radio" aria-checked={nuevoTamano === n} class="segmento__opcion w-12 font-mono text-sm font-bold tabular-nums" class:segmento__opcion--activa={nuevoTamano === n} onclick={() => (nuevoTamano = n)}>{n}</button>
             {/each}
           </div>
         </div>
-        <ToolButton size="lg" disabled={leyendo} onclick={crear}>crear y seguir</ToolButton>
+        <ToolButton class="h-11!" disabled={leyendo} onclick={crear}>crear y seguir</ToolButton>
       </div>
     </section>
 
@@ -218,7 +221,13 @@
             {#each propias as x (x.slug)}<SquadCard escuadra={x} personajes={porSlug} href={`${href}?escuadra=${x.slug}&paso=${canonizada(x) ? 4 : 1}`} />{/each}
           </div>
         {:else if !leyendo}
-          <p class="text-sm text-subtle">Todavía no hay escuadras de {e.nombre}.</p>
+          <button
+            type="button"
+            class="flex h-28 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong text-sm font-bold text-muted lowercase transition-colors duration-150 hover:border-accent hover:text-ink md:w-1/2 xl:w-1/3"
+            onclick={() => { nuevoEjercito = e.faccion; campoNombre?.focus(); campoNombre?.scrollIntoView({ block: 'center' }); }}
+          >
+            + nueva escuadra de {e.nombre.toLowerCase()}
+          </button>
         {/if}
       </section>
     {/each}
@@ -238,7 +247,7 @@
     {#if paso === 0}
       <section class="flex flex-col gap-5" aria-label="Nombre y requisitos">
         <div class="flex flex-wrap items-end gap-4">
-          <label class="flex min-w-60 flex-1 flex-col gap-2">
+          <label class="flex w-full max-w-sm min-w-60 flex-col gap-2">
             <span class="rotulo">nombre</span>
             <input class="h-11 rounded-md border-[1.5px] border-transparent border-b-line bg-surface px-3 text-[0.9375rem] font-bold text-ink focus:border-b-accent focus:outline-none" value={borrador.nombre} disabled={cerrada} oninput={(e) => editar({ nombre: e.currentTarget.value })} />
           </label>
@@ -251,22 +260,30 @@
             </div>
           </div>
         </div>
-        <div class="flex flex-col gap-2">
-          <p class="text-sm text-muted">Requisitos para pertenecer: <b class="font-mono text-ink tabular-nums">{cumplenEscuadra}</b> de {delEjercito.length} personas de este ejército cumplen.</p>
+        <div class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-ink lowercase">requisitos para pertenecer</h3>
+            <span class="font-mono text-xs text-subtle tabular-nums"><b class="text-ink">{cumplenEscuadra}</b> de {delEjercito.length} cumplen</span>
+          </div>
           {#if !cerrada}
-            <FilterBar personajes={delEjercito} filtro={borrador.restricciones} fijo={{ faccion }} onfiltro={(restricciones) => editar({ restricciones })} />
+            <FilterBar suelto personajes={delEjercito} filtro={borrador.restricciones} fijo={{ faccion }} onfiltro={(restricciones) => editar({ restricciones })} />
           {/if}
         </div>
       </section>
     {:else if paso === 1}
       <section class="flex flex-col gap-4" aria-label="Puestos">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-sm text-muted">Puestos:</span>
-          {#each TAMANOS_DE_ESCUADRA as n (n)}
-            <ToolButton size="sm" variant={borrador.puestos.length === n ? 'primary' : 'secondary'} disabled={cerrada} onclick={() => cambiarTamano(n)}>{n}</ToolButton>
-          {/each}
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="rotulo text-subtle">cantidad de puestos</span>
+          <div class="segmento flex h-9 overflow-hidden rounded-sm border border-line" role="radiogroup" aria-label="Cantidad de puestos">
+            {#each TAMANOS_DE_ESCUADRA as n (n)}
+              <button type="button" role="radio" aria-checked={borrador.puestos.length === n} disabled={cerrada} class="segmento__opcion w-11 font-mono text-sm font-bold tabular-nums" class:segmento__opcion--activa={borrador.puestos.length === n} onclick={() => cambiarTamano(n)}>{n}</button>
+            {/each}
+          </div>
         </div>
-        <ol class="flex flex-col gap-2">
+        <div class="grid grid-cols-[2rem_minmax(0,22rem)_minmax(0,12rem)_auto] gap-3 px-3 max-md:hidden" aria-hidden="true">
+          <span></span><span class="rotulo text-subtle">puesto</span><span class="rotulo text-subtle">grado</span><span class="rotulo text-subtle">requisitos</span>
+        </div>
+        <ol class="flex flex-col gap-1.5">
           {#each borrador.puestos as puesto (puesto.orden)}
             {@const filtro = filtroDePuesto(borrador, puesto)}
             <PostEditor
@@ -282,7 +299,7 @@
         </ol>
       </section>
     {:else if paso === 2}
-      <SquadBench escuadraInicial={escuadra.slug} escuadrasHref={href} avisarPaletas={false} />
+      <SquadBench escuadraInicial={escuadra.slug} escuadrasHref={href} asistente />
     {:else}
       <section class="flex flex-col gap-5" aria-label="Canonizar">
         <SquadDock {escuadra} personajes={porSlug} />
@@ -312,3 +329,24 @@
     {/if}
   </div>
 {/if}
+
+<style>
+  .segmento__opcion {
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: background-color 150ms, color 150ms;
+  }
+
+  .segmento__opcion + .segmento__opcion {
+    border-left: 1px solid var(--color-line);
+  }
+
+  .segmento__opcion:hover {
+    color: var(--color-ink);
+  }
+
+  .segmento__opcion--activa {
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+    color: var(--color-ink);
+  }
+</style>
