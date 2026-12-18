@@ -3,7 +3,7 @@ import type { Arranque } from './arranque';
 import { fijarNombres } from './nombres.svelte';
 import { fijarPaletas } from './paletas.svelte';
 
-const LLAVE = 'syv-pj-mgr/arranque/v2';
+const LLAVE = 'syv-pj-mgr/arranque/v3';
 const RUTA = '/api/arranque';
 
 const estado = $state<{ error: string | null; revalidando: boolean }>({ error: null, revalidando: false });
@@ -31,6 +31,7 @@ function leerGuardado(): void {
   if (datos || typeof localStorage === 'undefined') return;
   try {
     localStorage.removeItem('syv-pj-mgr/arranque/v1');
+    localStorage.removeItem('syv-pj-mgr/arranque/v2');
     const texto = localStorage.getItem(LLAVE);
     if (texto) aplicar(JSON.parse(texto) as Arranque);
   } catch {

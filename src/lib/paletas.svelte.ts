@@ -1,4 +1,3 @@
-import { conTildes } from './nombres.svelte';
 import { ErrorApi, RUTA_DE_PALETAS, type PaletasDeUniforme, type TonoDePaleta } from './api';
 
 export interface Tono {
@@ -12,11 +11,11 @@ export interface Tono {
 const estado = $state<{ paletas: PaletasDeUniforme | null; error: string | null }>({ paletas: null, error: null });
 
 export function nombreDeTono(slug: string): string {
-  return conTildes(slug);
+  return slug.replaceAll('_', ' ');
 }
 
 function aTono(tono: TonoDePaleta): Tono {
-  return { slug: tono.slug, nombre: nombreDeTono(tono.slug), hex: tono.color, enJuego: true, indice: tono.indice };
+  return { slug: tono.slug, nombre: (tono.nombre ?? nombreDeTono(tono.slug)).toLowerCase(), hex: tono.color, enJuego: true, indice: tono.indice };
 }
 
 export function sinPaleta(slug: string): Tono {

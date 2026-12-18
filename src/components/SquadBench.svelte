@@ -137,6 +137,8 @@
   });
 </script>
 
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && seleccionado) { seleccionado = undefined; zonaActiva = undefined; } }} />
+
 <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_27rem]">
   <section class="flex min-w-0 flex-col gap-5" aria-label="Personas disponibles">
     <FilterBar personajes={delAlcance} {filtro} {fijo} onfiltro={(nuevo) => (filtro = nuevo)}>
