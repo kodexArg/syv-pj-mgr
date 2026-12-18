@@ -59,7 +59,7 @@ const POR_RANGO: Record<string, Insignia> = {
   capellan: 'cruz',
   teniente: 'soles-2',
   coronel: 'soles-3',
-  piquetero: 'panuelo',
+  patriota: 'panuelo',
   soldado_revolucionario: 'casco-estrella',
   tecnico_voluntario: 'llave',
   comisario: 'estrella',
