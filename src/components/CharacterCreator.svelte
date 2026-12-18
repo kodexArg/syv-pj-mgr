@@ -1,9 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { SvelteSet } from 'svelte/reactivity';
+  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { api, type EscuadraTipo, type Personaje, type Rango } from '../lib/api';
   import { EJERCITOS, ejercitoDe } from '../lib/cadena-de-mando';
-  import { aparienciaDe } from '../lib/apariencia';
+  import { aparienciaDe, conUniforme, puestoDeJuego, type Zona } from '../lib/apariencia';
+  import { EJERCITO_DE_FACCION } from '../lib/escuadras';
+  import { rangoDe } from '../lib/insignias';
+  import OutfitPicker from './OutfitPicker.svelte';
   import { CLAVES_DE_ASPECTO } from '../lib/personaje/aspectos';
   import { generarPersonaje } from '../lib/personaje/creador';
   import type { EstadoAspecto } from '../lib/personaje/estado';
@@ -29,6 +32,59 @@
   let cargando = $state(false);
   let error = $state<string | undefined>();
   const bloqueados = new SvelteSet<string>();
+  const fijos = new SvelteMap<string, string>();
+  let zona = $state<Zona | undefined>();
+  let vistiendo = $state(false);
+  let errorDeVestido = $state<string | undefined>();
+  let semillaDeVestido = $state(nuevaSemillaDeVestido());
+
+  function nuevaSemillaDeVestido(): number {
+    return crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
+  }
+
+  async function vestir(base: Personaje, semilla = semillaDeVestido): Promise<Personaje> {
+    const ejercito = EJERCITO_DE_FACCION[base.filiacion.faccion];
+    if (!ejercito) return base;
+    const { tags } = await api.aspecto({
+      ejercito,
+      puesto: puestoDeJuego(rangoDe(base.tags)),
+      sexo: base.identidad.genero === 'femenino' ? 'Chica' : 'Chico',
+      semilla,
+      fijos: [...fijos.entries()],
+    });
+    return { ...base, tags: conUniforme(base.tags, tags) };
+  }
+
+  async function fijarPrenda(paso: string, valor: string) {
+    if (!personaje) return;
+    const anterior = fijos.get(paso);
+    fijos.set(paso, valor);
+    vistiendo = true;
+    errorDeVestido = undefined;
+    try {
+      personaje = await vestir(personaje);
+    } catch (causa) {
+      if (anterior === undefined) fijos.delete(paso);
+      else fijos.set(paso, anterior);
+      errorDeVestido = causa instanceof Error ? causa.message : 'No combina con lo fijado';
+    } finally {
+      vistiendo = false;
+    }
+  }
+
+  async function revestir() {
+    if (!personaje) return;
+    semillaDeVestido = nuevaSemillaDeVestido();
+    vistiendo = true;
+    errorDeVestido = undefined;
+    try {
+      personaje = await vestir(personaje);
+    } catch (causa) {
+      errorDeVestido = causa instanceof Error ? causa.message : 'No se pudo re-sortear el uniforme';
+    } finally {
+      vistiendo = false;
+    }
+  }
   let canonizando = $state(false);
   const patente = $derived(personaje?.identidad.slug ?? null);
 
@@ -60,7 +116,8 @@
     cargando = true;
     error = undefined;
     try {
-      personaje = await generarPersonaje(rol, personaje, bloqueados);
+      const nuevo = await generarPersonaje(rol, personaje, bloqueados);
+      personaje = fijos.size ? await vestir(nuevo) : nuevo;
     } catch (causa) {
       error = causa instanceof Error ? causa.message : 'No se pudo generar el personaje';
     } finally {
@@ -73,6 +130,7 @@
     faccion = nueva;
     rango = '';
     bloqueados.clear();
+    fijos.clear();
     personaje = undefined;
     aleatorizar();
   }
@@ -161,11 +219,22 @@
     {/if}
     {#if personaje}
       <div class:opacity-60={cargando} class="transition-opacity duration-200 ease-settle">
-        <div class="grid items-start gap-4 md:grid-cols-[9rem_minmax(0,1fr)]">
-          <div class="escenario grid h-72 place-items-end justify-center rounded-lg border border-line pb-3 max-md:hidden">
-            <Soldier apariencia={aparienciaDe(personaje)} size={110} label={`Figura de ${personaje.identidad.nombre}`} />
+        <div class="grid items-start gap-4 md:grid-cols-[10rem_minmax(0,1fr)]">
+          <div class="flex flex-col gap-3">
+            <div class="escenario grid h-72 place-items-end justify-center rounded-lg border border-line pb-3">
+              <Soldier apariencia={aparienciaDe(personaje)} size={110} zonaActiva={zona} onzona={(z) => (zona = zona === z ? undefined : z)} label={`Figura de ${personaje.identidad.nombre}, tocá una prenda para cambiarla`} />
+            </div>
+            <ToolButton variant="secondary" size="sm" busy={vistiendo} disabled={vistiendo} onclick={revestir}>re-sortear uniforme</ToolButton>
+            {#if fijos.size}<p class="font-mono text-[0.6875rem] text-subtle">fijo: {[...fijos.keys()].join(', ')}</p>{/if}
           </div>
-          <CharacterSheet {personaje} {estadoDe} onalternar={alternar} />
+          <div class="flex min-w-0 flex-col gap-4">
+            {#if zona}
+              <OutfitPicker {zona} uniforme={aparienciaDe(personaje).uniforme} {fijos} ocupado={vistiendo} error={errorDeVestido} onelegir={fijarPrenda} onsoltar={(paso) => fijos.delete(paso)} />
+            {:else}
+              <p class="text-sm text-subtle">Tocá una prenda del muñeco para elegirla; el resto se vuelve a sortear compatible, como en el juego.</p>
+            {/if}
+            <CharacterSheet {personaje} {estadoDe} onalternar={alternar} />
+          </div>
         </div>
       </div>
       {#if personaje.historia}

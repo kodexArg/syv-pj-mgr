@@ -22,7 +22,7 @@
   const columnas = $derived(escuadra.puestos.length <= 8 ? escuadra.puestos.length : 8);
 </script>
 
-<ol class="grid gap-2" style:grid-template-columns={`repeat(${columnas}, minmax(0, 1fr))`} aria-label={`Puestos de ${escuadra.nombre}`}>
+<ol class="puestos grid gap-2" style:--columnas={columnas} aria-label={`Puestos de ${escuadra.nombre}`}>
   {#each escuadra.puestos as puesto (puesto.orden)}
     {@const quien = puesto.personaje ? personajes.get(puesto.personaje) : undefined}
     {@const motivo = seleccionado && !quien ? motivoParaPuesto(escuadra, puesto, seleccionado) : null}
@@ -34,6 +34,7 @@
         class:puesto--lleno={quien}
         class:puesto--apto={apto}
         class:puesto--no={motivo}
+        aria-label={`${puesto.orden} · ${puesto.nombre}${quien ? ` · ${quien.identidad.nombre}` : motivo ? ` · ${motivo}` : apto ? ' · asignar aquí' : ' · vacante'}`}
         class:puesto--activo={puestoActivo === puesto.orden}
         aria-busy={ocupado === puesto.orden}
         disabled={cerrada || ocupado !== undefined}
@@ -48,10 +49,17 @@
           <Soldier apariencia={aparienciaDe(quien)} size={30} label={quien.identidad.nombre} />
           <span class="w-full truncate text-center text-[0.6875rem] leading-tight font-extrabold text-ink">{quien.identidad.nombre.split(' ')[0]}</span>
         {:else}
-          <span class="text-[0.6875rem] leading-tight" class:text-warning={motivo} class:text-accent-soft={apto}>
-            {motivo ? 'no cumple' : apto ? 'asignar' : 'vacante'}
+          <span class="grid size-8 place-items-center rounded-full" class:text-warning={motivo} class:text-accent-soft={apto} class:text-line-strong={!motivo && !apto}>
+            {#if motivo}
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8" /><path d="M7 17L17 7" /></svg>
+            {:else if apto}
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            {:else}
+              <span class="h-9 w-4 rounded-xs border border-dashed border-current"></span>
+            {/if}
           </span>
-          <span class="w-full truncate text-center text-[0.625rem] leading-tight text-subtle lowercase">{puesto.nombre}</span>
+          <span class="sr-only">{motivo ?? (apto ? 'asignar aquí' : 'vacante')}</span>
+          <span class="line-clamp-2 w-full text-center text-[0.625rem] leading-tight text-subtle lowercase">{puesto.nombre}</span>
         {/if}
       </button>
       {#if quien && !cerrada && onquitar}
@@ -70,6 +78,16 @@
 <p class="mt-2 font-mono text-xs text-subtle tabular-nums">{ocupados(escuadra)}/{escuadra.puestos.length}{cerrada ? ' · canonizada' : ''}</p>
 
 <style>
+  .puestos {
+    grid-template-columns: repeat(min(var(--columnas), 4), minmax(0, 1fr));
+  }
+
+  @media (min-width: 40rem) {
+    .puestos {
+      grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    }
+  }
+
   .puesto {
     border-style: dashed;
     border-color: var(--color-line-strong);

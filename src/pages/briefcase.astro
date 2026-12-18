@@ -71,6 +71,7 @@ import LinkGrid from '../components/LinkGrid.astro';
 import PageIntro from '../components/PageIntro.astro';
 import FilterBar from '../components/FilterBar.svelte';
 import Formation from '../components/Formation.svelte';
+import OutfitPicker from '../components/OutfitPicker.svelte';
 import Insignia from '../components/Insignia.svelte';
 import PersonSheet from '../components/PersonSheet.svelte';
 import PostEditor from '../components/PostEditor.svelte';
@@ -164,6 +165,7 @@ const specimens: SpecimenMeta[] = [
   { id: 'ficha-persona', section: 'cadena-de-mando', title: 'Ficha en vivo', file: 'PersonSheet.svelte', layout: 'stack' },
   { id: 'puestos', section: 'cadena-de-mando', title: 'Puestos de escuadra', file: 'SquadDock.svelte', description: 'Verde: la persona elegida cumple; ámbar: no cumple.', layout: 'stack' },
   { id: 'tarjeta-escuadra', section: 'cadena-de-mando', title: 'Tarjeta de escuadra', file: 'SquadCard.svelte', layout: 'grid' },
+  { id: 'vestir', section: 'cadena-de-mando', title: 'Vestir', file: 'OutfitPicker.svelte', description: 'Se abre al tocar una prenda del muñeco; lo elegido queda fijo y el resto se re-sortea compatible.', layout: 'stack' },
   { id: 'pasos', section: 'cadena-de-mando', title: 'Pasos', file: 'StepNav.svelte', layout: 'stack' },
   { id: 'editor-puesto', section: 'cadena-de-mando', title: 'Editor de puesto', file: 'PostEditor.svelte', layout: 'stack' },
   { id: 'patente', section: 'cadena-de-mando', title: 'Patente', file: 'PatentBadge.svelte', description: 'El slug que la API le asigna a un personaje al canonizarlo.' },
@@ -873,6 +875,9 @@ const features = [
       <Specimen {...specimen('tarjeta-escuadra')}>
         <SquadCard escuadra={escuadraDeMuestra} personajes={mapaDeMuestra} href="#tarjeta-escuadra" />
         <SquadCard escuadra={{ ...escuadraDeMuestra, nombre: 'Columna Roja', ejercito: 'rojo', metadatos: { ...escuadraDeMuestra.metadatos, canonizado_en: '2026-12-18T00:00:00Z' } }} personajes={mapaDeMuestra} />
+      </Specimen>
+      <Specimen {...specimen('vestir')}>
+        <div class="max-w-xl"><OutfitPicker zona="torso" uniforme={aparienciaDe(personajeDeMuestra).uniforme} fijos={new Map([['torso', 'Camisa']])} onelegir={sinAccion} onsoltar={sinAccion} /></div>
       </Specimen>
       <Specimen {...specimen('pasos')}>
         <StepNav actual={2} pasos={[{ titulo: 'nombre y requisitos', icono: 'estrella', listo: true }, { titulo: 'puestos', icono: 'galones-sargento', listo: true }, { titulo: 'cargar gente', icono: 'casco' }, { titulo: 'canonizar', icono: 'sol' }]} />

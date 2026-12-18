@@ -1,12 +1,10 @@
 ---
 import AppLayout from '../../layouts/AppLayout.astro';
-import PageIntro from '../../components/PageIntro.astro';
 import SquadBench from '../../components/SquadBench.svelte';
 import Workspace from '../../components/Workspace.astro';
 ---
 
 <AppLayout title="Personas" seccion="personas">
-  <PageIntro title="Personas" />
   <Workspace>
     <SquadBench client:only="svelte" escuadrasHref="/cadena-de-mando/escuadras" />
   </Workspace>

@@ -149,3 +149,49 @@ export function tagDeZona(apariencia: Apariencia, zona: Zona): string | undefine
   const valor = paso ? apariencia.uniforme[paso] : undefined;
   return paso && valor ? tagDeUniforme(paso, valor) : undefined;
 }
+
+export const OPCIONES_DE_PASO: Partial<Record<Paso, string[]>> = {
+  cabeza: ['Nada', 'Casco', 'Gorra', 'Gorra blanca', 'Boina', 'Cofia', 'Casco médico frontal', 'Casco médico lateral'],
+  peinado: ['Pelado', 'Muy corto', 'Muy corto 2', 'Muy corto 3', 'Princesa', 'Rodete', 'Coleta', 'Afro'],
+  torso: ['Camisa', 'Remera'],
+  mangas: ['Larga', 'Arremangada', 'Corta'],
+  chaleco: ['Ninguno', 'Táctico', 'Ligero'],
+  pantalon: ['Largo', 'Corto', 'Bermuda'],
+  calzado: ['Borceguí', 'Borceguí negro'],
+};
+
+export const PASOS_DE_ZONA: Partial<Record<Zona, { paso: Paso; color?: Paso }[]>> = {
+  pelo: [{ paso: 'peinado' }],
+  cabeza: [{ paso: 'cabeza' }],
+  torso: [{ paso: 'torso', color: 'color_torso' }, { paso: 'mangas' }],
+  chaleco: [{ paso: 'chaleco', color: 'color_chaleco' }],
+  pantalon: [{ paso: 'pantalon', color: 'tela' }],
+  calzado: [{ paso: 'calzado' }],
+};
+
+export function slugDeValor(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replaceAll(' ', '_');
+}
+
+const PUESTO_DE_RANGO: Record<string, string> = {
+  sargento: 'Sargento',
+  lider_revolucionario: 'Sargento',
+  cabo_primero: 'Cabo Primero',
+  comisario: 'Cabo Primero',
+  cabo: 'Cabo',
+  capellan: 'Capellán',
+  oficial_criptografo: 'Criptógrafo',
+  tecnico_voluntario: 'Criptógrafo',
+};
+
+export function puestoDeJuego(rango: string | undefined): string {
+  return (rango && PUESTO_DE_RANGO[rango]) || 'Soldado';
+}
+
+export function conUniforme(tags: string[], uniforme: string[]): string[] {
+  return [...tags.filter((t) => !t.startsWith(PREFIJO_UNIFORME)), ...uniforme];
+}

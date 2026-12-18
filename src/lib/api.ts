@@ -119,6 +119,20 @@ export interface PaginaDePersonajes {
   personajes: Personaje[];
 }
 
+export interface PedidoDeAspecto {
+  ejercito: string;
+  puesto: string;
+  sexo: 'Chica' | 'Chico';
+  semilla: number;
+  fijos: [string, string][];
+}
+
+export interface AspectoSorteado {
+  semilla: number;
+  aspecto: Record<string, unknown>;
+  tags: string[];
+}
+
 export class ErrorApi extends Error {
   constructor(
     readonly estado: number,
@@ -187,6 +201,11 @@ export const api = {
   canonizarVarios: (personajes: Personaje[]) => conCuerpo<Personaje[]>('POST', '/canonizar', personajes),
   personajes: (filtro: Filtro, pagina = 1, por_pagina = 200) =>
     obtener<PaginaDePersonajes>('/personajes', parametrosDe(filtro, { pagina, por_pagina })),
+  aspecto: (pedido: PedidoDeAspecto) => {
+    const parametros = new URLSearchParams({ ejercito: pedido.ejercito, puesto: pedido.puesto, sexo: pedido.sexo, semilla: String(pedido.semilla) });
+    for (const [paso, valor] of pedido.fijos) parametros.append('fijo', `${paso}:${valor}`);
+    return obtener<AspectoSorteado>('/aspecto', parametros);
+  },
   ejercitos: () => obtener<EjercitoDeJuego[]>('/ejercitos'),
   escuadras: (ejercito?: string) => obtener<Escuadra[]>('/escuadras', parametrosDe({}, { ejercito })),
   escuadra: (slug: string) => obtener<Escuadra>(`/escuadra/${encodeURIComponent(slug)}`),
