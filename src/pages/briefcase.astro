@@ -69,12 +69,26 @@ import { EJERCITOS } from '../lib/cadena-de-mando';
 import CharacterSheet from '../components/CharacterSheet.svelte';
 import LinkGrid from '../components/LinkGrid.astro';
 import PageIntro from '../components/PageIntro.astro';
-import SlotCard from '../components/SlotCard.svelte';
-import CanonSlotCard from '../components/CanonSlotCard.svelte';
+import FilterBar from '../components/FilterBar.svelte';
+import Formation from '../components/Formation.svelte';
+import Insignia from '../components/Insignia.svelte';
+import PersonSheet from '../components/PersonSheet.svelte';
+import PostEditor from '../components/PostEditor.svelte';
+import Soldier from '../components/Soldier.svelte';
+import SoldierTile from '../components/SoldierTile.svelte';
+import SquadCard from '../components/SquadCard.svelte';
+import SquadDock from '../components/SquadDock.svelte';
+import StepNav from '../components/StepNav.svelte';
+import ToneSwatch from '../components/ToneSwatch.svelte';
+import { aparienciaDe, PELOS, PIELES, TELAS } from '../lib/apariencia';
+import { INSIGNIAS, type Insignia as NombreDeInsignia } from '../lib/insignias';
 import ConfirmButton from '../components/ConfirmButton.svelte';
 import PatentBadge from '../components/PatentBadge.svelte';
 import Workspace from '../components/Workspace.astro';
-import { canonizadoDeMuestra, casillaDeMuestra, personajeCanonizadoDeMuestra, personajeDeMuestra } from '../lib/fixtures/personaje';
+import { escuadraDeMuestra, mapaDeMuestra, personajeDeMuestra, personajeMedicoDeMuestra, personajesDeMuestra } from '../lib/fixtures/personaje';
+
+const nombresDeInsignia = Object.keys(INSIGNIAS) as NombreDeInsignia[];
+const sinAccion = () => undefined;
 
 interface SectionMeta {
   id: string;
@@ -131,7 +145,7 @@ const sections: SectionMeta[] = [
   {
     id: 'cadena-de-mando',
     title: 'Cadena de Mando',
-    description: 'Piezas propias del gestor de personajes: páginas, fichas y casillas de escuadra.',
+    description: 'Piezas propias del gestor de personajes: muñeco, insignias, formación, fichas y escuadras.',
   },
 ];
 
@@ -141,9 +155,18 @@ const specimens: SpecimenMeta[] = [
   { id: 'area-trabajo', section: 'cadena-de-mando', title: 'Área de trabajo', file: 'Workspace.astro', layout: 'stack', flush: true },
   { id: 'fila-aspecto', section: 'cadena-de-mando', title: 'Fila de aspecto', file: 'AspectRow.svelte', description: 'Libre, fijada por el usuario o fijada por el puesto.', layout: 'stack' },
   { id: 'ficha-personaje', section: 'cadena-de-mando', title: 'Ficha de personaje', file: 'CharacterSheet.svelte', layout: 'stack' },
-  { id: 'casilla', section: 'cadena-de-mando', title: 'Casilla de escuadra', file: 'SlotCard.svelte', layout: 'grid' },
+  { id: 'muneco', section: 'cadena-de-mando', title: 'Muñeco', file: 'Soldier.svelte', description: 'Sin rostro, vestido con las paletas y prendas exactas de Cadena de Mando.' },
+  { id: 'insignias', section: 'cadena-de-mando', title: 'Insignias', file: 'Insignia.svelte', description: 'Grados con galones y soles, funciones y prendas, en un solo trazo de 1.8.' },
+  { id: 'tonos', section: 'cadena-de-mando', title: 'Tonos', file: 'ToneSwatch.svelte', description: 'Piel, pelo y telas del juego; borde punteado si syv-pj tiene un valor sin traducción.', layout: 'stack' },
+  { id: 'soldado-formacion', section: 'cadena-de-mando', title: 'Soldado en formación', file: 'SoldierTile.svelte' },
+  { id: 'formacion', section: 'cadena-de-mando', title: 'Formación', file: 'Formation.svelte', layout: 'stack' },
+  { id: 'barra-filtros', section: 'cadena-de-mando', title: 'Barra de filtros', file: 'FilterBar.svelte', description: 'Cada opción cuenta cuántos quedan; lo fijo por la escuadra va punteado.', layout: 'stack' },
+  { id: 'ficha-persona', section: 'cadena-de-mando', title: 'Ficha en vivo', file: 'PersonSheet.svelte', layout: 'stack' },
+  { id: 'puestos', section: 'cadena-de-mando', title: 'Puestos de escuadra', file: 'SquadDock.svelte', description: 'Verde: la persona elegida cumple; ámbar: no cumple.', layout: 'stack' },
+  { id: 'tarjeta-escuadra', section: 'cadena-de-mando', title: 'Tarjeta de escuadra', file: 'SquadCard.svelte', layout: 'grid' },
+  { id: 'pasos', section: 'cadena-de-mando', title: 'Pasos', file: 'StepNav.svelte', layout: 'stack' },
+  { id: 'editor-puesto', section: 'cadena-de-mando', title: 'Editor de puesto', file: 'PostEditor.svelte', layout: 'stack' },
   { id: 'patente', section: 'cadena-de-mando', title: 'Patente', file: 'PatentBadge.svelte', description: 'El slug que la API le asigna a un personaje al canonizarlo.' },
-  { id: 'casilla-canonizada', section: 'cadena-de-mando', title: 'Casilla canonizada', file: 'CanonSlotCard.svelte', description: 'Un puesto del plantel guardado en la API, con patente o vacío.', layout: 'grid' },
   { id: 'boton-confirmar', section: 'cadena-de-mando', title: 'Botón con confirmación', file: 'ConfirmButton.svelte', description: 'Para acciones persistentes: abre un diálogo antes de actuar.' },
   { id: 'logo', section: 'cadena-de-mando', title: 'Logo', file: 'Logo.astro', description: 'Cruz y dos galones de sargento; el wordmark es la única aparición de Saira Stencil One.', layout: 'stack' },
   { id: 'boton-herramienta', section: 'cadena-de-mando', title: 'Botón de herramienta', file: 'ToolButton.svelte', description: 'El mismo botón que Button.astro, para las islas Svelte.' },
@@ -819,23 +842,47 @@ const features = [
       <Specimen {...specimen('ficha-personaje')}>
         <CharacterSheet personaje={personajeDeMuestra} puesto="Sargento" />
       </Specimen>
-      <Specimen {...specimen('casilla')}>
-        <ol class="contents">
-          <SlotCard casilla={casillaDeMuestra} personaje={personajeDeMuestra} editarHref="#casilla" />
-          <SlotCard casilla={casillaDeMuestra} editarHref="#casilla" />
-          <SlotCard casilla={casillaDeMuestra} cargando editarHref="#casilla" />
-          <SlotCard casilla={casillaDeMuestra} personaje={personajeCanonizadoDeMuestra} editarHref="#casilla" fichaHref="#patente" />
-        </ol>
+      <Specimen {...specimen('muneco')}>
+        {personajesDeMuestra.map((p) => <Soldier apariencia={aparienciaDe(p)} size={64} label={p.identidad.nombre} />)}
+      </Specimen>
+      <Specimen {...specimen('insignias')}>
+        {nombresDeInsignia.map((nombre) => <span class="flex w-20 flex-col items-center gap-1.5 text-ink"><Insignia nombre={nombre} size={24} /><span class="font-mono text-[0.625rem] text-subtle">{nombre}</span></span>)}
+      </Specimen>
+      <Specimen {...specimen('tonos')}>
+        <div class="flex gap-2">{PIELES.map((t) => <ToneSwatch tono={t} size="lg" />)}</div>
+        <div class="flex gap-2">{PELOS.map((t) => <ToneSwatch tono={t} size="lg" />)}</div>
+        <div class="flex gap-2">{TELAS.map((t) => <ToneSwatch tono={t} size="lg" forma="cuadro" />)}</div>
+      </Specimen>
+      <Specimen {...specimen('soldado-formacion')}>
+        <SoldierTile personaje={personajeDeMuestra} selected />
+        <SoldierTile personaje={personajeMedicoDeMuestra} escuadra="Patrulla Celeste" />
+        <SoldierTile personaje={personajeMedicoDeMuestra} atenuado />
+      </Specimen>
+      <Specimen {...specimen('formacion')}>
+        <Formation personajes={personajesDeMuestra} seleccionado="K7Q2M9XA" onelegir={sinAccion} />
+      </Specimen>
+      <Specimen {...specimen('barra-filtros')}>
+        <FilterBar personajes={personajesDeMuestra} filtro={{ faccion: 'fuerzas_armadas' }} fijo={{ tags: ['uniforme/chaleco/tactico'] }} onfiltro={sinAccion} />
+      </Specimen>
+      <Specimen {...specimen('ficha-persona')}>
+        <div class="max-w-md"><PersonSheet personaje={personajeDeMuestra} escuadra="Patrulla Celeste" zonaActiva="cabeza" onzona={sinAccion} /></div>
+      </Specimen>
+      <Specimen {...specimen('puestos')}>
+        <SquadDock escuadra={escuadraDeMuestra} personajes={mapaDeMuestra} seleccionado={personajeMedicoDeMuestra} />
+      </Specimen>
+      <Specimen {...specimen('tarjeta-escuadra')}>
+        <SquadCard escuadra={escuadraDeMuestra} personajes={mapaDeMuestra} href="#tarjeta-escuadra" />
+        <SquadCard escuadra={{ ...escuadraDeMuestra, nombre: 'Columna Roja', ejercito: 'rojo', metadatos: { ...escuadraDeMuestra.metadatos, canonizado_en: '2026-12-18T00:00:00Z' } }} personajes={mapaDeMuestra} />
+      </Specimen>
+      <Specimen {...specimen('pasos')}>
+        <StepNav actual={2} pasos={[{ titulo: 'nombre y requisitos', icono: 'estrella', listo: true }, { titulo: 'puestos', icono: 'galones-sargento', listo: true }, { titulo: 'cargar gente', icono: 'casco' }, { titulo: 'canonizar', icono: 'sol' }]} />
+      </Specimen>
+      <Specimen {...specimen('editor-puesto')}>
+        <ol><PostEditor puesto={escuadraDeMuestra.puestos[1]} rangos={[]} personajes={personajesDeMuestra} fijo={{}} cumplen={3} onchange={sinAccion} /></ol>
       </Specimen>
       <Specimen {...specimen('patente')}>
         <PatentBadge patente="K7Q2M9XA" />
         <PatentBadge patente="K7Q2M9XA" href="#patente" />
-      </Specimen>
-      <Specimen {...specimen('casilla-canonizada')}>
-        <ol class="contents">
-          <CanonSlotCard casilla={casillaDeMuestra} canonizado={canonizadoDeMuestra} fichaHref="#casilla-canonizada" llenarHref="#casilla-canonizada" />
-          <CanonSlotCard casilla={casillaDeMuestra} llenarHref="#casilla-canonizada" />
-        </ol>
       </Specimen>
       <Specimen {...specimen('boton-confirmar')}>
         <ConfirmButton client:visible label="Canonizar" title="¿Canonizar este personaje?" confirmLabel="Canonizar">

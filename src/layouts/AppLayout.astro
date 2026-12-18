@@ -6,16 +6,16 @@ import SiteHeader from '../components/SiteHeader.astro';
 interface Props {
   title: string;
   description?: string;
-  seccion?: 'inicio' | 'cadena-de-mando' | 'ejercito' | 'personaje' | 'plantel';
+  seccion?: 'inicio' | 'cadena-de-mando' | 'personas' | 'escuadras' | 'ejercitos' | 'generar';
 }
 
 const { title, description, seccion = 'inicio' } = Astro.props;
 
 const links = [
-  { label: 'Cadena de Mando', href: '/cadena-de-mando', current: seccion === 'cadena-de-mando' },
-  { label: 'Ejército', href: '/cadena-de-mando/ejercito', current: seccion === 'ejercito' },
-  { label: 'Personaje', href: '/cadena-de-mando/personaje', current: seccion === 'personaje' },
-  { label: 'Plantel', href: '/cadena-de-mando/plantel', current: seccion === 'plantel' },
+  { label: 'Personas', href: '/cadena-de-mando/personas', current: seccion === 'personas' },
+  { label: 'Escuadras', href: '/cadena-de-mando/escuadras', current: seccion === 'escuadras' },
+  { label: 'Ejércitos', href: '/cadena-de-mando/ejercitos', current: seccion === 'ejercitos' },
+  { label: 'Generar', href: '/cadena-de-mando/personaje', current: seccion === 'generar' },
 ];
 ---
 

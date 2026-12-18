@@ -1,0 +1,52 @@
+<script lang="ts">
+  import type { Personaje } from '../lib/api';
+  import { EJERCITOS } from '../lib/cadena-de-mando';
+  import SoldierTile from './SoldierTile.svelte';
+
+  interface Props {
+    personajes: Personaje[];
+    seleccionado?: string;
+    asignados?: Map<string, { escuadra: { nombre: string } }>;
+    atenuar?: (personaje: Personaje) => boolean;
+    onelegir: (personaje: Personaje) => void;
+  }
+
+  let { personajes, seleccionado, asignados, atenuar, onelegir }: Props = $props();
+
+  const filas = $derived(
+    EJERCITOS.map((ejercito) => ({
+      ejercito,
+      gente: personajes.filter((p) => p.tags.includes(`faccion/${ejercito.faccion}`)),
+    })).filter((fila) => fila.gente.length),
+  );
+</script>
+
+<div class="flex flex-col gap-6">
+  {#each filas as { ejercito, gente } (ejercito.faccion)}
+    <section aria-label={ejercito.nombre} class="flex flex-col gap-2">
+      <header class="flex items-baseline justify-between gap-3">
+        <h2 class="flex items-center gap-2 text-[0.9375rem] font-extrabold lowercase">
+          <span class="size-2 rounded-full" class:bg-confederacion={ejercito.tono === 'confederacion'} class:bg-rojo={ejercito.tono === 'rojo'}></span>
+          {ejercito.nombre}
+        </h2>
+        <span class="font-mono text-xs text-subtle tabular-nums">{gente.length}</span>
+      </header>
+      <div class="flex flex-wrap">
+        {#each gente as personaje (personaje.identidad.slug)}
+          {@const slug = personaje.identidad.slug ?? ''}
+          <SoldierTile
+            {personaje}
+            selected={seleccionado === slug}
+            atenuado={atenuar?.(personaje) ?? false}
+            escuadra={asignados?.get(slug)?.escuadra.nombre}
+            onclick={() => onelegir(personaje)}
+          />
+        {/each}
+      </div>
+    </section>
+  {:else}
+    <p class="rounded-lg border border-dashed border-line-strong px-5 py-8 text-center text-sm text-muted">
+      Nadie cumple estos filtros. Quitá uno o generá gente nueva.
+    </p>
+  {/each}
+</div>

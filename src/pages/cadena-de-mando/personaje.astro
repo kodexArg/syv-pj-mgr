@@ -5,13 +5,9 @@ import PageIntro from '../../components/PageIntro.astro';
 import Workspace from '../../components/Workspace.astro';
 ---
 
-<AppLayout title="Creador de personaje" seccion="personaje">
-  <PageIntro
-    eyebrow="Cadena de Mando"
-    title="Creador de personaje"
-    description="Primero todo al azar. Después fijá aspecto por aspecto y volvé a sortear lo que queda libre."
-  />
+<AppLayout title="Generar uno" seccion="generar">
+  <PageIntro title="Generar uno" description="Todo nace al azar; fijá lo que te guste y volvé a sortear el resto." />
   <Workspace>
-    <CharacterCreator client:only="svelte" volverHref="/cadena-de-mando/ejercito" fichaHref="/cadena-de-mando/ficha" />
+    <CharacterCreator client:only="svelte" personasHref="/cadena-de-mando/personas" />
   </Workspace>
 </AppLayout>

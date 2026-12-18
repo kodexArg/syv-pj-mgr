@@ -1,11 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
-  import { api, type Escuadra, type Personaje, type Rango } from '../lib/api';
-  import { leerPlantel, guardarPlantel } from '../lib/almacen';
+  import { api, type EscuadraTipo, type Personaje, type Rango } from '../lib/api';
   import { EJERCITOS, ejercitoDe } from '../lib/cadena-de-mando';
-  import { canonizar } from '../lib/canon';
-  import { casillasDe, rolDeCasilla, type Casilla } from '../lib/escuadra';
+  import { aparienciaDe } from '../lib/apariencia';
   import { CLAVES_DE_ASPECTO } from '../lib/personaje/aspectos';
   import { generarPersonaje } from '../lib/personaje/creador';
   import type { EstadoAspecto } from '../lib/personaje/estado';
@@ -14,18 +12,17 @@
   import CharacterSheet from './CharacterSheet.svelte';
   import ConfirmButton from './ConfirmButton.svelte';
   import PatentBadge from './PatentBadge.svelte';
+  import Soldier from './Soldier.svelte';
   import ToolButton from './ToolButton.svelte';
 
   interface Props {
-    volverHref: string;
-    fichaHref: string;
+    personasHref: string;
   }
 
-  let { volverHref, fichaHref }: Props = $props();
+  let { personasHref }: Props = $props();
 
   let rangos = $state<Rango[]>([]);
-  let escuadras = $state<Escuadra[]>([]);
-  let casilla = $state<Casilla | undefined>();
+  let escuadras = $state<EscuadraTipo[]>([]);
   let faccion = $state(EJERCITOS[Math.floor(Math.random() * EJERCITOS.length)].faccion);
   let rango = $state('');
   let personaje = $state<Personaje | undefined>();
@@ -37,7 +34,7 @@
 
   const subfaccionDelEjercito = $derived(escuadras.find((e) => e.faccion === faccion)?.subfaccion);
   const rol = $derived<Rol>(
-    casilla ? rolDeCasilla(casilla) : { faccion, subfaccion: subfaccionDelEjercito, rango: rango || undefined },
+    { faccion, subfaccion: subfaccionDelEjercito, rango: rango || undefined },
   );
   const fijadosPorRol = $derived(aspectosFijadosPorRol(rol));
   const rangosDelEjercito = $derived(rangos.filter((r) => r.faccion === faccion));
@@ -80,19 +77,12 @@
     aleatorizar();
   }
 
-  function guardarEnEscuadra() {
-    if (!casilla || !personaje) return;
-    guardarPlantel({ ...leerPlantel(), [casilla.id]: personaje });
-    location.assign(`${volverHref}#${casilla.faccion}`);
-  }
-
-  async function canonizarPuesto() {
-    if (!casilla || !personaje) return;
+  async function canonizarUno() {
+    if (!personaje) return;
     canonizando = true;
     error = undefined;
     try {
-      personaje = await canonizar(personaje, casilla);
-      guardarPlantel({ ...leerPlantel(), [casilla.id]: personaje });
+      personaje = await api.canonizar(personaje);
     } catch (causa) {
       error = causa instanceof Error ? causa.message : 'No se pudo canonizar';
     } finally {
@@ -101,33 +91,17 @@
   }
 
   onMount(async () => {
-    const id = new URL(location.href).searchParams.get('casilla');
     try {
-      [rangos, escuadras] = await Promise.all([api.rangos(), api.escuadras()]);
-      if (id) {
-        casilla = escuadras.flatMap(casillasDe).find((c) => c.id === id);
-        if (casilla) {
-          faccion = casilla.faccion;
-          personaje = leerPlantel()[casilla.id];
-        }
-      }
+      [rangos, escuadras] = await Promise.all([api.rangos(), api.escuadrasTipo()]);
     } catch (causa) {
       error = causa instanceof Error ? causa.message : 'No se pudo leer la API';
     }
-    if (!personaje) await aleatorizar();
+    await aleatorizar();
   });
 </script>
 
 <div class="grid items-start gap-6 lg:grid-cols-[19.5rem_minmax(0,1fr)] lg:gap-8">
   <aside class="flex flex-col gap-6 lg:sticky lg:top-24">
-    {#if casilla}
-      <div class="flex flex-col gap-1.5 rounded-lg border border-line bg-canvas p-4" class:luz-celeste={ejercitoDe(casilla.faccion)?.tono === 'confederacion'} class:luz-rojo={ejercitoDe(casilla.faccion)?.tono === 'rojo'}>
-        <span class="rotulo">Editando puesto #{casilla.numero}</span>
-        <span class="text-xl leading-tight font-extrabold tracking-[-0.01em] text-ink lowercase">{casilla.puesto.nombre}</span>
-        <span class="text-sm text-muted">{ejercitoDe(casilla.faccion)?.nombre} · rol y ejército bloqueados</span>
-        {#if patente}<span class="mt-1"><PatentBadge {patente} href={`${fichaHref}?patente=${patente}`} /></span>{/if}
-      </div>
-    {:else}
       <fieldset class="flex flex-col gap-2.5">
         <legend class="rotulo mb-2.5">Ejército</legend>
         <div class="grid grid-cols-2 gap-2">
@@ -152,7 +126,6 @@
           <svg aria-hidden="true" class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
         </span>
       </label>
-    {/if}
 
     <div class="flex flex-col gap-2">
       <ToolButton size="lg" busy={cargando} disabled={cargando} onclick={aleatorizar}>
@@ -162,23 +135,18 @@
         <ToolButton variant="secondary" onclick={() => bloquearTodo(true)}>Fijar todo</ToolButton>
         <ToolButton variant="secondary" onclick={() => bloquearTodo(false)}>Liberar todo</ToolButton>
       </div>
-      {#if casilla}
-        <ToolButton variant="secondary" class="mt-2 border-accent!" disabled={!personaje || cargando} onclick={guardarEnEscuadra}>
-          Guardar en la escuadra
-        </ToolButton>
-        <ConfirmButton
-          label={patente ? 'Canonizado' : 'Canonizar'}
-          title="¿Canonizar este personaje?"
-          confirmLabel="Canonizar"
-          disabled={!personaje || cargando || canonizando || !!patente}
-          onconfirm={canonizarPuesto}
-        >
-          <p>
-            {personaje?.identidad.nombre} queda guardado en la API como {casilla.puesto.nombre.toLowerCase()} del puesto #{casilla.numero}
-            de {ejercitoDe(casilla.faccion)?.nombre}, con una patente propia. Es persistente: el juego lo va a repartir como carta.
-          </p>
-        </ConfirmButton>
-        <ToolButton variant="ghost" href={`${volverHref}#${casilla.faccion}`}>Volver sin guardar</ToolButton>
+      <ConfirmButton
+        label={patente ? 'Canonizado' : 'Canonizar como disponible'}
+        title="¿Canonizar este personaje?"
+        confirmLabel="Canonizar"
+        class="mt-2"
+        disabled={!personaje || cargando || canonizando || !!patente}
+        onconfirm={canonizarUno}
+      >
+        <p>{personaje?.identidad.nombre} queda guardado en la API con una patente propia y aparece en personas, listo para una escuadra. Es persistente.</p>
+      </ConfirmButton>
+      {#if patente}
+        <span class="flex items-center gap-2 text-sm text-muted"><PatentBadge {patente} /> <a class="font-bold text-accent-soft underline underline-offset-2" href={personasHref}>ver en personas</a></span>
       {/if}
     </div>
 
@@ -193,7 +161,12 @@
     {/if}
     {#if personaje}
       <div class:opacity-60={cargando} class="transition-opacity duration-200 ease-settle">
-        <CharacterSheet {personaje} puesto={casilla?.puesto.nombre} {estadoDe} onalternar={alternar} />
+        <div class="grid items-start gap-4 md:grid-cols-[9rem_minmax(0,1fr)]">
+          <div class="escenario grid h-72 place-items-end justify-center rounded-lg border border-line pb-3 max-md:hidden">
+            <Soldier apariencia={aparienciaDe(personaje)} size={110} label={`Figura de ${personaje.identidad.nombre}`} />
+          </div>
+          <CharacterSheet {personaje} {estadoDe} onalternar={alternar} />
+        </div>
       </div>
       {#if personaje.historia}
         <details class="group rounded-lg border border-line bg-canvas p-4 md:px-6">
@@ -217,3 +190,9 @@
     {/if}
   </section>
 </div>
+
+<style>
+  .escenario {
+    background: linear-gradient(var(--color-surface), var(--color-band));
+  }
+</style>
