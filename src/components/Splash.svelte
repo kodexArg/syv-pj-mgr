@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { arranque, cargarArranque, errorDeArranque } from '../lib/almacen.svelte';
 
   interface Props {
@@ -14,7 +14,7 @@
   const listo = $derived(!forzado && Boolean(arranque()));
   const lugares = $derived(Array.from({ length: filas * columnas }, (_, i) => i));
   let segundos = $state(0);
-  let visible = $state(forzado || !arranque());
+  let visible = $state(untrack(() => forzado) || !arranque());
 
   $effect(() => {
     if (!listo) return;

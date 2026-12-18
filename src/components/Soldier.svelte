@@ -6,11 +6,14 @@
     size?: number;
     zonaActiva?: Zona;
     label?: string;
+    silueta?: boolean;
     onzona?: (zona: Zona) => void;
   }
 
-  let { apariencia, size = 80, zonaActiva, label, onzona }: Props = $props();
+  let { apariencia, size = 80, zonaActiva, label, silueta = false, onzona }: Props = $props();
 
+  const uid = $props.id();
+  const TINTA = '#0c0b09';
   const u = $derived(apariencia.uniforme);
   const piel = $derived(apariencia.piel.hex);
   const pelo = $derived(apariencia.pelo.hex);
@@ -24,6 +27,8 @@
   const corto = $derived(u.pantalon === 'corto' || u.pantalon === 'bermuda');
   const poncho = $derived(u.poncho && u.poncho !== 'ninguno' ? u.poncho : undefined);
   const chaleco = $derived(!poncho && u.chaleco && u.chaleco !== 'ninguno' ? u.chaleco : undefined);
+  const casco = $derived(cabeza === 'casco' || cabeza.startsWith('casco_medico'));
+  const tapaPelo = $derived(casco || cabeza === 'cofia');
   const colorCabeza = $derived.by(() => {
     if (cabeza === 'casco') return C.casco;
     if (cabeza.startsWith('casco_medico')) return C.cascoMedico;
@@ -34,8 +39,30 @@
   });
   const ponchoBase = $derived(poncho?.startsWith('rojo') ? C.ponchoRojo : C.ponchoNegro);
   const ponchoBorde = $derived(poncho === 'negro_bordes_rojos' ? C.ponchoRojo : poncho === 'rojo_bordes_negros' ? C.ponchoNegro : ponchoBase);
-  const tapaPelo = $derived(cabeza === 'casco' || cabeza.startsWith('casco_medico') || cabeza === 'cofia');
-  const largoManga = $derived(mangas === 'larga' ? 80 : mangas === 'arremangada' ? 64 : mangas === 'corta' ? 55 : 39);
+  const finManga = $derived(mangas === 'larga' ? 1 : mangas === 'arremangada' ? 0.72 : mangas === 'corta' ? 0.36 : 0);
+
+  const HOMBRO = { x: 33.5, y: 38 };
+  const CODO = { x: 25, y: 61 };
+  const MUNECA = { x: 19.5, y: 83 };
+
+  function punto(t: number, lado: 1 | -1) {
+    const tramo = t <= 0.5 ? t / 0.5 : (t - 0.5) / 0.5;
+    const [a, b] = t <= 0.5 ? [HOMBRO, CODO] : [CODO, MUNECA];
+    const x = a.x + (b.x - a.x) * tramo;
+    const y = a.y + (b.y - a.y) * tramo;
+    return { x: lado === 1 ? x : 100 - x, y };
+  }
+
+  function brazo(hasta: number, lado: 1 | -1): string {
+    const p0 = punto(0, lado);
+    if (hasta <= 0.5) {
+      const p = punto(hasta, lado);
+      return `M${p0.x} ${p0.y}L${p.x} ${p.y}`;
+    }
+    const codo = punto(0.5, lado);
+    const p = punto(hasta, lado);
+    return `M${p0.x} ${p0.y}L${codo.x} ${codo.y}L${p.x} ${p.y}`;
+  }
 
   function zona(nombre: Zona) {
     return {
@@ -44,152 +71,222 @@
       onclick: onzona ? () => onzona(nombre) : undefined,
     };
   }
+
+  const trazo = { stroke: TINTA, 'stroke-opacity': 0.55, 'stroke-width': 0.9, 'stroke-linejoin': 'round' } as const;
 </script>
 
-<svg width={size} height={size * 2} viewBox="0 0 80 160" role="img" aria-label={label ?? 'Figura del personaje'} class="muneco">
+<svg
+  width={size * 1.25}
+  height={size * 2}
+  viewBox="0 0 100 160"
+  role="img"
+  aria-label={label ?? 'Figura del personaje'}
+  class="muneco"
+  class:muneco--silueta={silueta}
+>
+  <defs>
+    <filter id={`borde-${uid}`} x="-15%" y="-8%" width="130%" height="116%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.15" result="grueso" />
+      <feFlood class="muneco__borde" />
+      <feComposite in2="grueso" operator="in" result="contorno" />
+      <feMerge><feMergeNode in="contorno" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+  <ellipse class="muneco__suelo" cx="50" cy="146" rx="22" ry="3.2" />
+  <g filter={silueta ? undefined : `url(#borde-${uid})`}>
   <g {...zona('espalda')}>
-    {#if u.espalda === 'mochila_radar_blanca'}
-      <rect x="18" y="38" width="44" height="36" rx="4" fill={C.gorraBlanca} />
-      <path d="M58 30a8 8 0 0 1 8 8" fill="none" stroke={C.gorraBlanca} stroke-width="2" />
-    {:else if u.espalda === 'mochila_radio_camuflada'}
-      <rect x="18" y="38" width="44" height="36" rx="4" fill={C.casco} />
-      <path d="M60 38V12" stroke={C.borcegui} stroke-width="1.4" />
+    {#if u.espalda === 'mochila_radar_blanca' || u.espalda === 'mochila_radio_camuflada'}
+      {@const color = u.espalda === 'mochila_radar_blanca' ? C.gorraBlanca : C.casco}
+      <rect x="30" y="40" width="40" height="34" rx="5" fill={color} {...trazo} />
+      {#if u.espalda === 'mochila_radio_camuflada'}
+        <path d="M66 41V14" stroke={C.borceguiNegro} stroke-width="1.4" stroke-linecap="round" />
+        <circle cx="66" cy="13" r="1.6" fill={C.borceguiNegro} />
+      {:else}
+        <path d="M60 40a10 10 0 0 1 12-10" fill="none" stroke={C.gorraBlanca} stroke-width="2.2" stroke-linecap="round" />
+      {/if}
     {/if}
   </g>
 
   <g {...zona('pelo')}>
     {#if !tapaPelo && peinado === 'princesa'}
-      <path d="M28 18c0-10 5-15 12-15s12 5 12 15v20H28z" fill={pelo} />
+      <path d="M38.5 16c0-9 5-13.5 11.5-13.5S61.5 7 61.5 16v24c0 2-1.5 3-3.5 3H42c-2 0-3.5-1-3.5-3z" fill={pelo} {...trazo} />
     {:else if !tapaPelo && peinado === 'coleta'}
-      <path d="M50 14c6 4 8 14 5 26-1 3-4 3-4 0 1-9 0-17-4-22z" fill={pelo} />
+      <path d="M58 12c7 3 9 13 6 25-.6 2.4-3.4 2.2-3.4-.2.4-8-.6-15-4.6-20z" fill={pelo} {...trazo} />
     {:else if !tapaPelo && peinado === 'afro'}
-      <circle cx="40" cy="17" r="15" fill={pelo} />
+      <circle cx="50" cy="16.5" r="14.5" fill={pelo} {...trazo} />
     {/if}
   </g>
 
+  <g {...zona('piel')}>
+    {#each [1, -1] as const as lado (lado)}
+      <path d={brazo(1, lado)} fill="none" stroke={TINTA} stroke-opacity="0.55" stroke-width="9.8" stroke-linecap="round" stroke-linejoin="round" />
+      <path d={brazo(1, lado)} fill="none" stroke={piel} stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx={lado === 1 ? 17.8 : 82.2} cy="88" r="4.6" fill={piel} {...trazo} />
+    {/each}
+    <path d="M45.5 26h9v10h-9z" fill={piel} {...trazo} />
+    <path d="M45.5 31.5c3 1.6 6 1.6 9 0" fill="none" stroke={TINTA} stroke-opacity="0.28" stroke-width="1.6" />
+    <ellipse cx="50" cy="17" rx="9.2" ry="10.6" fill={piel} {...trazo} />
+  </g>
+
   <g {...zona('pantalon')}>
-    <rect x="24" y="84" width="15" height={corto ? 24 : 52} rx="2.5" fill={ropaPantalon} />
-    <rect x="41" y="84" width="15" height={corto ? 24 : 52} rx="2.5" fill={ropaPantalon} />
+    <path d="M36.5 80h13l-.8 {corto ? 24 : 54}H37.6z" fill={ropaPantalon} {...trazo} />
+    <path d="M50.5 80h13l-1.1 {corto ? 24 : 54}H51.3z" fill={ropaPantalon} {...trazo} />
     {#if corto}
-      <rect x="26" y="108" width="11" height="26" fill={piel} />
-      <rect x="43" y="108" width="11" height="26" fill={piel} />
+      <path d="M37.9 104h10.4l-.6 30H38.6zM51.7 104h10.4l-.7 30H52.3z" fill={piel} {...trazo} />
+    {:else}
+      <path d="M43 92v38M57 92v38" stroke={TINTA} stroke-opacity="0.22" stroke-width="0.8" />
+      <rect x="39" y="96" width="7" height="8" rx="1" fill="none" stroke={TINTA} stroke-opacity="0.3" stroke-width="0.8" />
+      <rect x="54" y="96" width="7" height="8" rx="1" fill="none" stroke={TINTA} stroke-opacity="0.3" stroke-width="0.8" />
     {/if}
   </g>
 
   <g {...zona('calzado')}>
-    <path d="M24 131h15v12h-17.5c0-4 1-6 2.5-7z" fill={borcegui} />
-    <path d="M56 131H41v12h17.5c0-4-1-6-2.5-7z" fill={borcegui} />
-  </g>
-
-  <g {...zona('piel')}>
-    <rect x="11" y="39" width="10" height="44" rx="5" fill={piel} />
-    <rect x="59" y="39" width="10" height="44" rx="5" fill={piel} />
-    <circle cx="16" cy="85" r="4.5" fill={piel} />
-    <circle cx="64" cy="85" r="4.5" fill={piel} />
-    <rect x="36" y="28" width="8" height="11" fill={piel} />
-    <ellipse cx="40" cy="19" rx="10" ry="11.5" fill={piel} />
+    <path d="M37.4 130h11.2v12.5c0 1.6-1 2.5-2.6 2.5H33.6c-1.8 0-2.3-2-.9-3.2l4.7-3.8z" fill={borcegui} {...trazo} />
+    <path d="M62.6 130H51.4v12.5c0 1.6 1 2.5 2.6 2.5h12.4c1.8 0 2.3-2 .9-3.2l-4.7-3.8z" fill={borcegui} {...trazo} />
+    <path d="M38 133.5h10M52 133.5h10" stroke="#fff" stroke-opacity="0.12" stroke-width="1" />
   </g>
 
   <g {...zona('torso')}>
-    {#if largoManga > 39}
-      <rect x="10.5" y="38" width="11" height={largoManga - 38} rx="5" fill={ropaTorso} />
-      <rect x="58.5" y="38" width="11" height={largoManga - 38} rx="5" fill={ropaTorso} />
-      {#if mangas === 'arremangada'}
-        <rect x="10" y={largoManga - 4} width="12" height="4" rx="2" fill={ropaTorso} stroke="#000" stroke-opacity=".25" />
-        <rect x="58" y={largoManga - 4} width="12" height="4" rx="2" fill={ropaTorso} stroke="#000" stroke-opacity=".25" />
-      {/if}
+    {#if finManga > 0}
+      {#each [1, -1] as const as lado (lado)}
+        <path d={brazo(finManga, lado)} fill="none" stroke={TINTA} stroke-opacity="0.55" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d={brazo(finManga, lado)} fill="none" stroke={ropaTorso} stroke-width="9.6" stroke-linecap="round" stroke-linejoin="round" />
+        {#if mangas === 'arremangada'}
+          {@const a = punto(finManga - 0.08, lado)}
+          {@const b = punto(finManga, lado)}
+          <path d={`M${a.x} ${a.y}L${b.x} ${b.y}`} fill="none" stroke={TINTA} stroke-opacity="0.55" stroke-width="12.6" />
+          <path d={`M${a.x} ${a.y}L${b.x} ${b.y}`} fill="none" stroke={ropaTorso} stroke-width="10.8" />
+        {/if}
+      {/each}
     {/if}
-    <rect x="21" y="36" width="38" height="51" rx="7" fill={ropaTorso} stroke={u.ribete === 'borde_negro' ? '#111' : 'none'} stroke-width="2" />
+    <path
+      d="M38 33.5h24c4.2 0 7.4 2.8 7.4 6.8L66 80H34l-3.4-39.7c0-4 3.2-6.8 7.4-6.8z"
+      fill={ropaTorso}
+      stroke={u.ribete === 'borde_negro' ? '#111' : TINTA}
+      stroke-opacity={u.ribete === 'borde_negro' ? 1 : 0.55}
+      stroke-width={u.ribete === 'borde_negro' ? 1.8 : 0.9}
+      stroke-linejoin="round"
+    />
     {#if u.torso === 'camisa'}
-      <path d="M33 36l7 8 7-8" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.5" />
-      <path d="M40 44v40" stroke="#000" stroke-opacity=".2" stroke-width="1.2" />
+      <path d="M43.5 33.5l6.5 8 6.5-8" fill={ropaTorso} stroke={TINTA} stroke-opacity="0.5" stroke-width="0.9" stroke-linejoin="round" />
+      <path d="M50 41.5V79" stroke={TINTA} stroke-opacity="0.3" stroke-width="0.9" />
+      {#each [48, 56, 64, 72] as y (y)}<circle cx="51.6" cy={y} r="0.75" fill={TINTA} fill-opacity="0.45" />{/each}
+      <path d="M37.5 45.5h8v7.5h-8zM54.5 45.5h8v7.5h-8z" fill="none" stroke={TINTA} stroke-opacity="0.32" stroke-width="0.8" />
+      <path d="M37.5 48h8M54.5 48h8" stroke={TINTA} stroke-opacity="0.32" stroke-width="0.8" />
     {:else}
-      <path d="M34 36.5a6 5 0 0 0 12 0" fill={piel} />
+      <path d="M44.5 33.6a5.5 4.6 0 0 0 11 0" fill={piel} stroke={TINTA} stroke-opacity="0.45" stroke-width="0.8" />
     {/if}
+    <path d="M34.2 76.5h31.6l-.2 4H34.4z" fill={TINTA} fill-opacity="0.55" />
+    <rect x="47.6" y="76.2" width="4.8" height="4.6" rx="0.8" fill={C.galon} fill-opacity="0.8" />
   </g>
 
   {#if chaleco}
     <g {...zona('chaleco')}>
       {#if chaleco === 'tactico'}
-        <rect x="24.5" y="41" width="31" height="41" rx="4" fill={ropaChaleco} />
-        <path d="M27 65h26M33.5 65v12M40 65v12M46.5 65v12" stroke="#000" stroke-opacity=".3" stroke-width="1.3" />
-        <path d="M30 41v-4M50 41v-4" stroke={ropaChaleco} stroke-width="4" />
+        <path d="M37 38h26l1.6 38H35.4z" fill={ropaChaleco} {...trazo} />
+        <path d="M40.5 34.5V40M59.5 34.5V40" stroke={ropaChaleco} stroke-width="4.2" stroke-linecap="round" />
+        <path d="M40.5 34.5V40M59.5 34.5V40" stroke={TINTA} stroke-opacity="0.35" stroke-width="0.8" />
+        {#each [37.5, 46.3, 55.1] as x (x)}
+          <rect {x} y="60" width="7.4" height="11.5" rx="1.2" fill={ropaChaleco} stroke={TINTA} stroke-opacity="0.5" stroke-width="0.85" />
+          <path d={`M${x} 63.5h7.4`} stroke={TINTA} stroke-opacity="0.4" stroke-width="0.8" />
+        {/each}
+        <path d="M37.6 50h24.8" stroke={TINTA} stroke-opacity="0.3" stroke-width="0.8" />
       {:else}
-        <path d="M24.5 40h8v42h-8zM47.5 40h8v42h-8z" fill={ropaChaleco} />
-        <rect x="24.5" y="72" width="31" height="6" fill={ropaChaleco} />
+        <path d="M38 34.5l6 1.5-2 40h-6.4zM62 34.5l-6 1.5 2 40h6.4z" fill={ropaChaleco} {...trazo} />
+        <path d="M36 66h28v5.5H36z" fill={ropaChaleco} {...trazo} />
+        <rect x="38.5" y="62.5" width="6" height="8" rx="1" fill={ropaChaleco} stroke={TINTA} stroke-opacity="0.5" stroke-width="0.8" />
+        <rect x="55.5" y="62.5" width="6" height="8" rx="1" fill={ropaChaleco} stroke={TINTA} stroke-opacity="0.5" stroke-width="0.8" />
       {/if}
     </g>
   {/if}
 
   {#if poncho}
     <g {...zona('chaleco')}>
-      <path d="M40 33L7 84h66z" fill={ponchoBase} stroke={ponchoBorde} stroke-width="3" stroke-linejoin="round" />
+      <path d="M50 31.5c-6 0-11 1.8-14 4.6L21 66.5c-1 2.2.6 4.5 3 4.6L50 74l26-2.9c2.4-.1 4-2.4 3-4.6L64 36.1c-3-2.8-8-4.6-14-4.6z" fill={ponchoBase} {...trazo} />
+      <path d="M22.6 67.6L50 70.6l27.4-3" fill="none" stroke={ponchoBorde} stroke-width="3.2" stroke-linecap="round" />
+      <path d="M44.5 33.2l5.5 4.4 5.5-4.4" fill="none" stroke={ponchoBorde} stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
     </g>
   {/if}
 
   <g {...zona('brazo')}>
     {#if u.brazo === 'brazalete_medico'}
-      <rect x="10.5" y="50" width="11" height="7" fill={C.gorraBlanca} />
-      <path d="M16 51.2v4.6M13.7 53.5h4.6" stroke={C.cruzMedica} stroke-width="1.6" />
+      {@const p = punto(0.32, 1)}
+      <g transform={`translate(${p.x} ${p.y}) rotate(20)`}>
+        <rect x="-5.4" y="-3.6" width="10.8" height="7.2" rx="1" fill={C.gorraBlanca} {...trazo} />
+        <path d="M0 -2.2v4.4M-2.2 0h4.4" stroke={C.cruzMedica} stroke-width="1.5" />
+      </g>
     {/if}
   </g>
 
   <g {...zona('hombros')}>
-    {#each [12.5, 60.5] as x (x)}
-      {#if u.hombros === 'sargento'}
-        <path d={`M${x} 43h7M${x + 0.8} 46h5.4M${x + 1.6} 49h3.8`} stroke={C.galon} stroke-width="1.7" stroke-linecap="round" />
-      {:else if u.hombros === 'cabo_primero'}
-        <path d={`M${x} 42.5l3.5 2 3.5-2M${x} 45.5l3.5 2 3.5-2M${x} 48.5l3.5 2 3.5-2`} fill="none" stroke={C.galon} stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-      {:else if u.hombros === 'cabo'}
-        <path d={`M${x} 46h7`} stroke={C.galon} stroke-width="2" stroke-linecap="round" />
-      {/if}
+    {#each [1, -1] as const as lado (lado)}
+      {@const p = punto(0.18, lado)}
+      <g transform={`translate(${p.x} ${p.y}) rotate(${lado * 21})`}>
+        {#if u.hombros === 'sargento'}
+          <path d="M-3.6 -3h7.2M-3.6 0h7.2M-3.6 3h7.2" stroke={C.galon} stroke-width="1.5" stroke-linecap="round" />
+        {:else if u.hombros === 'cabo_primero'}
+          <path d="M-3.4 -3.6l3.4 2 3.4-2M-3.4 -0.6l3.4 2 3.4-2M-3.4 2.4l3.4 2 3.4-2" fill="none" stroke={C.galon} stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+        {:else if u.hombros === 'cabo'}
+          <path d="M-3.6 0h7.2" stroke={C.galon} stroke-width="1.9" stroke-linecap="round" />
+        {/if}
+      </g>
     {/each}
   </g>
 
   {#if u.cuello_clerical === 'alzacuello'}
-    <rect x="37" y="33" width="6" height="4" rx="1" fill={C.gorraBlanca} />
+    <rect x="47" y="31.6" width="6" height="3.6" rx="0.8" fill={C.gorraBlanca} {...trazo} />
   {/if}
 
   {#if !tapaPelo}
     <g {...zona('pelo')}>
       {#if peinado === 'pelado'}
-        <path d="M30.5 15c1-6 5-8.5 9.5-8.5s8.5 2.5 9.5 8.5c-3-3-6-4-9.5-4s-6.5 1-9.5 4z" fill={pelo} opacity=".35" />
+        <path d="M40.8 15.5c.9-6.4 4.8-9.4 9.2-9.4s8.3 3 9.2 9.4c-2.8-3.2-5.8-4.4-9.2-4.4s-6.4 1.2-9.2 4.4z" fill={pelo} opacity="0.4" />
       {:else if peinado.startsWith('muy_corto')}
-        <path d={peinado === 'muy_corto' ? 'M30 16c0-7 4.5-10 10-10s10 3 10 10c-2.5-3.5-6-4.8-10-4.8S32.5 12.5 30 16z' : peinado === 'muy_corto_2' ? 'M30 17c0-8 4.5-11 10-11s10 3 10 11c-1.5-2.5-4.5-6-10-6s-8.5 3.5-10 6z' : 'M30 15c0-6 4.5-9 10-9s10 3 10 9c-2-1.8-5-3-10-3s-8 1.2-10 3z'} fill={pelo} />
+        <path
+          d={peinado === 'muy_corto'
+            ? 'M40.5 16c0-7 4.3-10.2 9.5-10.2S59.5 9 59.5 16c-2.4-3.6-5.6-5-9.5-5s-7.1 1.4-9.5 5z'
+            : peinado === 'muy_corto_2'
+              ? 'M40.5 17.5c0-8.4 4.3-11.7 9.5-11.7s9.5 3.3 9.5 11.7c-1.5-3-4.4-6.4-9.5-6.4s-8 3.4-9.5 6.4z'
+              : 'M40.6 14.8c0-6 4.3-9 9.4-9s9.4 3 9.4 9c-2-1.9-4.9-3.1-9.4-3.1s-7.4 1.2-9.4 3.1z'}
+          fill={pelo}
+          {...trazo}
+        />
       {:else}
-        <path d="M29.5 18c0-9 5-12.5 10.5-12.5S50.5 9 50.5 18c-3-5-6.5-6.5-10.5-6.5S32.5 13 29.5 18z" fill={pelo} />
+        <path d="M40 18.5c0-9.4 4.6-13 10-13s10 3.6 10 13c-2.8-5.2-6.2-6.8-10-6.8s-7.2 1.6-10 6.8z" fill={pelo} {...trazo} />
         {#if peinado === 'rodete'}
-          <circle cx="40" cy="6" r="5" fill={pelo} />
+          <circle cx="50" cy="5.2" r="4.6" fill={pelo} {...trazo} />
         {:else if peinado === 'afro'}
-          <path d="M26 20c-2-12 5-17 14-17s16 5 14 17c-3-7-8-10-14-10s-11 3-14 10z" fill={pelo} />
+          <path d="M36.5 20c-2-12.4 4.8-17.6 13.5-17.6S65.5 7.6 63.5 20c-2.9-7-7.7-10-13.5-10s-10.6 3-13.5 10z" fill={pelo} {...trazo} />
         {/if}
       {/if}
     </g>
   {/if}
 
   <g {...zona('cabeza')}>
-    {#if cabeza === 'casco' || cabeza.startsWith('casco_medico')}
-      <path d="M28.5 19c0-11 5-15.5 11.5-15.5S51.5 8 51.5 19z" fill={colorCabeza} />
-      <rect x="26.5" y="17.5" width="27" height="3.5" rx="1.75" fill={colorCabeza} stroke="#000" stroke-opacity=".2" />
+    {#if casco}
+      <path d="M38.6 18.6c0-10.6 4.8-15 11.4-15s11.4 4.4 11.4 15z" fill={colorCabeza} {...trazo} />
+      <path d="M36.4 17.4h27.2c1 0 1.8.8 1.8 1.8s-.8 1.8-1.8 1.8H36.4c-1 0-1.8-.8-1.8-1.8s.8-1.8 1.8-1.8z" fill={colorCabeza} {...trazo} />
+      <path d="M42 9.5c2-2.6 4.8-3.8 8-3.8" fill="none" stroke="#fff" stroke-opacity="0.18" stroke-width="1.4" stroke-linecap="round" />
       {#if cabeza === 'casco_medico_frontal'}
-        <path d="M40 8v7M36.5 11.5h7" stroke={C.cruzMedica} stroke-width="2.2" />
+        <path d="M50 8.4v6.6M46.7 11.7h6.6" stroke={C.cruzMedica} stroke-width="2.1" />
       {:else if cabeza === 'casco_medico_lateral'}
-        <path d="M47 9.5v5M44.5 12h5" stroke={C.cruzMedica} stroke-width="1.8" />
+        <path d="M56.6 9.6v4.8M54.2 12h4.8" stroke={C.cruzMedica} stroke-width="1.8" />
       {/if}
     {:else if cabeza === 'gorra' || cabeza === 'gorra_blanca'}
-      <path d="M29.5 16c0-8 4.5-11 10.5-11s10.5 3 10.5 11z" fill={colorCabeza} />
+      <path d="M39.6 15.6c0-7.8 4.4-10.8 10.4-10.8s10.4 3 10.4 10.8z" fill={colorCabeza} {...trazo} />
       {#if u.cabeza_reves !== 'al_reves'}
-        <ellipse cx="40" cy="17" rx="12.5" ry="2.6" fill={colorCabeza} stroke="#000" stroke-opacity=".25" />
+        <path d="M38 15.2h24c.9 0 1.4 1 .8 1.7-1.6 1.6-6.6 2.6-12.8 2.6s-11.2-1-12.8-2.6c-.6-.7-.1-1.7.8-1.7z" fill={colorCabeza} {...trazo} />
       {:else}
-        <rect x="29" y="15" width="22" height="2.4" rx="1.2" fill="#000" fill-opacity=".25" />
+        <path d="M40 14.6h20" stroke={TINTA} stroke-opacity="0.35" stroke-width="1.6" />
       {/if}
     {:else if cabeza === 'boina'}
-      <path d="M28 14.5c.8-7.5 7.5-11 15.5-10.5 7.5.5 11.5 4 11 9L28.5 15.5z" fill={colorCabeza} />
-      <circle cx="33.5" cy="11.5" r="1.8" fill={C.emblema} />
+      <path d="M38.2 14.6c.8-7.6 7.4-11.2 15.4-10.6 7.4.6 11.6 4.2 11 9.2L38.6 15.8z" fill={colorCabeza} {...trazo} />
+      <circle cx="43.6" cy="11.2" r="1.9" fill={C.emblema} />
     {:else if cabeza === 'cofia'}
-      <path d="M27.5 19c0-10 5.5-15 12.5-15s12.5 5 12.5 15l3 20h-31z" fill={colorCabeza} />
-      <ellipse cx="40" cy="21" rx="9" ry="9.5" fill={piel} />
+      <path d="M37.6 19c0-10.2 5.4-15.2 12.4-15.2S62.4 8.8 62.4 19l3.4 21H34.2z" fill={colorCabeza} {...trazo} />
+      <ellipse cx="50" cy="21" rx="8.6" ry="9.4" fill={piel} {...trazo} />
     {/if}
+  </g>
   </g>
 </svg>
 
@@ -197,6 +294,20 @@
   .muneco {
     display: block;
     overflow: visible;
+  }
+
+  .muneco__borde {
+    flood-color: var(--color-line-strong);
+  }
+
+  .muneco__suelo {
+    fill: var(--color-moss-700);
+    opacity: 0.55;
+  }
+
+  .muneco--silueta :global(*) {
+    fill: var(--color-moss-700) !important;
+    stroke: var(--color-moss-700) !important;
   }
 
   .zona--viva {

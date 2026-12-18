@@ -1,5 +1,6 @@
 import type { Personaje } from '../api';
-import { categoriaDe, etiquetaDe } from '../etiquetas';
+import { categoriaDe } from '../etiquetas';
+import { nombreDeTag } from '../nombres.svelte';
 
 export interface Aspecto {
   clave: string;
@@ -25,7 +26,7 @@ const identidad: Fabrica = () => ({
   etiqueta: 'Identidad',
   leer: ({ identidad: i }) => [
     i.sobrenombre ? `${i.nombre} «${i.sobrenombre}»` : i.nombre,
-    `${etiquetaDe(i.genero)}, ${i.edad} años`,
+    `${i.genero.toLowerCase()}, ${i.edad} años`,
   ],
   exigir: () => [],
   conservar: (destino, origen) => ({
@@ -38,7 +39,7 @@ function porCategoria(categoria: string, etiqueta: string, fijableEnMotor = fals
   return () => ({
     clave: categoria,
     etiqueta,
-    leer: (personaje) => tagsDe(personaje, categoria).map(etiquetaDe),
+    leer: (personaje) => tagsDe(personaje, categoria).map(nombreDeTag),
     exigir: (personaje) => (fijableEnMotor ? tagsDe(personaje, categoria) : []),
     conservar: (destino, origen) => reemplazarCategoria(destino, origen, categoria),
   });
@@ -50,10 +51,10 @@ const fenotipo: Fabrica = () => ({
   clave: 'fenotipo',
   etiqueta: 'Fenotipo',
   leer: (personaje) => {
-    const valor = (categoria: string) => tagsDe(personaje, categoria).map(etiquetaDe)[0];
-    const [ascendencia, piel, pelo] = CATEGORIAS_DE_FENOTIPO.map(valor);
-    if (!ascendencia) return [];
-    return [ascendencia, `Piel ${piel?.toLowerCase()}`, `Pelo ${pelo?.toLowerCase()}`];
+    return CATEGORIAS_DE_FENOTIPO.flatMap((categoria) => {
+      const tag = tagsDe(personaje, categoria)[0];
+      return tag ? [`${categoria} ${nombreDeTag(tag).toLowerCase()}`] : [];
+    });
   },
   exigir: () => [],
   conservar: (destino, origen) =>

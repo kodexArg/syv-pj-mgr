@@ -157,3 +157,9 @@ export function puestoDeJuego(rango: string | undefined): string {
 export function conUniforme(tags: string[], uniforme: string[]): string[] {
   return [...tags.filter((t) => !t.startsWith(PREFIJO_UNIFORME)), ...uniforme];
 }
+
+export function nombreDeValor(paso: Paso, slug: string | undefined): string {
+  if (!slug) return '';
+  const opcion = OPCIONES_DE_PASO[paso]?.find((o) => slugDeValor(o) === slug);
+  return (opcion ?? legible(slug)).toLowerCase();
+}

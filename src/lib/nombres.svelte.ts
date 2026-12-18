@@ -5,6 +5,7 @@ interface Nombres {
   rangos: Rango[];
   facciones: Faccion[];
   ejercitos: EjercitoDeJuego[];
+  etiquetas?: Record<string, string>;
 }
 
 const RUTAS = '/meta/rangos, /meta/facciones y /ejercitos';
@@ -47,4 +48,22 @@ export function ejercitos(): Ejercito[] {
 
 export function ejercitoDe(faccion: string): Ejercito | undefined {
   return ejercitos().find((e) => e.faccion === faccion);
+}
+
+const TILDES: Record<string, string> = {
+  caucasica: 'caucásica',
+  castano: 'castaño',
+  castano_oscuro: 'castaño oscuro',
+  castano_claro: 'castaño claro',
+  triguena: 'trigueña',
+  marron: 'marrón',
+  ejercito_regular: 'ejército regular',
+};
+
+export function conTildes(slug: string): string {
+  return TILDES[slug] ?? slug.replaceAll('_', ' ');
+}
+
+export function nombreDeTag(tag: string): string {
+  return estado.nombres?.etiquetas?.[tag] ?? conTildes(tag.slice(tag.lastIndexOf('/') + 1));
 }

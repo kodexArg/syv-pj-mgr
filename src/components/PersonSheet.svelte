@@ -1,9 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { api, type Personaje } from '../lib/api';
-  import { aparienciaDe, COLORES_DE_PIEZA, legible, tela, type Zona } from '../lib/apariencia';
-  import { ejercitoDe, nombreDeRango } from '../lib/nombres.svelte';
-  import { etiquetaDe } from '../lib/etiquetas';
+  import { aparienciaDe, COLORES_DE_PIEZA, legible, nombreDeValor, tela, type Zona } from '../lib/apariencia';
+  import { ejercitoDe, nombreDeFaccion, nombreDeRango, nombreDeTag } from '../lib/nombres.svelte';
   import { insigniaDeCabeza, insigniaDeRango, rangoDe, type Insignia as NombreDeInsignia } from '../lib/insignias';
   import AttributeGauge from './AttributeGauge.svelte';
   import Insignia from './Insignia.svelte';
@@ -26,47 +25,125 @@
   const u = $derived(apariencia.uniforme);
   const rango = $derived(rangoDe(personaje.tags));
   const ejercito = $derived(ejercitoDe(personaje.filiacion.faccion));
+  const valor = (categoria: string) => personaje.tags.find((t) => t.startsWith(`${categoria}/`));
+  const todos = (categoria: string) => personaje.tags.filter((t) => t.startsWith(`${categoria}/`));
 
   interface Fila {
-    zona: Zona;
     etiqueta: string;
     valor: string;
+    zona?: Zona;
     tono?: { hex: string; forma: 'circulo' | 'cuadro'; nombre: string; enJuego: boolean };
     icono?: NombreDeInsignia;
   }
 
-  const filas = $derived.by<Fila[]>(() => {
+  const fenotipo = $derived.by<Fila[]>(() => {
+    const ascendencia = valor('ascendencia');
+    return [
+      { etiqueta: 'sexo', valor: personaje.identidad.genero.toLowerCase() },
+      { etiqueta: 'edad', valor: `${personaje.identidad.edad} años` },
+      ...(ascendencia ? [{ etiqueta: 'ascendencia', valor: nombreDeTag(ascendencia).toLowerCase() }] : []),
+      { etiqueta: 'piel', valor: apariencia.piel.nombre, zona: 'piel' as Zona, tono: { ...apariencia.piel, forma: 'circulo' as const } },
+      {
+        etiqueta: 'pelo',
+        valor: `${apariencia.pelo.nombre}${u.peinado && !['casco', 'cofia'].some((c) => (u.cabeza ?? '').startsWith(c)) ? `, ${nombreDeValor('peinado', u.peinado)}` : ''}`,
+        zona: 'pelo' as Zona,
+        tono: { ...apariencia.pelo, forma: 'circulo' as const },
+      },
+    ];
+  });
+
+  const uniforme = $derived.by<Fila[]>(() => {
     const lista: Fila[] = [
-      { zona: 'piel', etiqueta: 'piel', valor: apariencia.piel.nombre, tono: { ...apariencia.piel, forma: 'circulo' } },
-      { zona: 'pelo', etiqueta: 'pelo', valor: `${apariencia.pelo.nombre}${u.peinado ? ` · ${legible(u.peinado)}` : ''}`, tono: { ...apariencia.pelo, forma: 'circulo' } },
-      { zona: 'cabeza', etiqueta: 'cabeza', valor: legible(u.cabeza_variante ?? u.cabeza ?? 'nada') + (u.cabeza_reves === 'al_reves' ? ' al revés' : ''), icono: insigniaDeCabeza(u.cabeza ?? 'nada') },
-      { zona: 'torso', etiqueta: legible(u.torso ?? 'torso'), valor: `${legible(u.mangas ?? '')} · ${tela(u.color_torso).nombre}`, tono: { ...tela(u.color_torso), forma: 'cuadro' } },
+      {
+        etiqueta: 'cabeza',
+        valor: `${nombreDeValor('cabeza', u.cabeza_variante ?? u.cabeza ?? 'nada')}${u.cabeza_reves === 'al_reves' ? ', al revés' : ''}`,
+        zona: 'cabeza',
+        icono: insigniaDeCabeza(u.cabeza ?? 'nada'),
+      },
+      {
+        etiqueta: nombreDeValor('torso', u.torso ?? 'camisa'),
+        valor: `${tela(u.color_torso).nombre}, manga ${nombreDeValor('mangas', u.mangas ?? 'larga')}`,
+        zona: 'torso',
+        tono: { ...tela(u.color_torso), forma: 'cuadro' },
+      },
     ];
     if (u.poncho && u.poncho !== 'ninguno') {
       const hex = u.poncho.startsWith('rojo') ? COLORES_DE_PIEZA.ponchoRojo : COLORES_DE_PIEZA.ponchoNegro;
-      lista.push({ zona: 'chaleco', etiqueta: 'poncho', valor: legible(u.poncho), tono: { hex, forma: 'cuadro', nombre: legible(u.poncho), enJuego: true } });
+      lista.push({ etiqueta: 'poncho', valor: legible(u.poncho), zona: 'chaleco', tono: { hex, forma: 'cuadro', nombre: legible(u.poncho), enJuego: true } });
     } else if (u.chaleco && u.chaleco !== 'ninguno') {
-      lista.push({ zona: 'chaleco', etiqueta: 'chaleco', valor: `${legible(u.chaleco)} · ${tela(u.color_chaleco).nombre}`, tono: { ...tela(u.color_chaleco), forma: 'cuadro' } });
+      lista.push({ etiqueta: 'chaleco', valor: `${nombreDeValor('chaleco', u.chaleco)}, ${tela(u.color_chaleco).nombre}`, zona: 'chaleco', tono: { ...tela(u.color_chaleco), forma: 'cuadro' } });
     }
-    lista.push({ zona: 'pantalon', etiqueta: 'pantalón', valor: `${legible(u.pantalon ?? 'largo')} · ${tela(u.tela).nombre}`, tono: { ...tela(u.tela), forma: 'cuadro' } });
-    lista.push({ zona: 'calzado', etiqueta: 'calzado', valor: legible(u.calzado ?? 'borcegui'), tono: { hex: u.calzado === 'borcegui_negro' ? COLORES_DE_PIEZA.borceguiNegro : COLORES_DE_PIEZA.borcegui, forma: 'cuadro', nombre: 'borceguí', enJuego: true } });
-    if (u.hombros && u.hombros !== 'ninguna') lista.push({ zona: 'hombros', etiqueta: 'hombros', valor: legible(u.hombros), icono: insigniaDeRango(u.hombros) });
-    if (u.espalda && u.espalda !== 'nada') lista.push({ zona: 'espalda', etiqueta: 'espalda', valor: legible(u.espalda) });
-    if (u.brazo && u.brazo !== 'nada') lista.push({ zona: 'brazo', etiqueta: 'brazo', valor: legible(u.brazo), icono: 'cruz-medica' });
-    if (u.cuello_clerical === 'alzacuello') lista.push({ zona: 'torso', etiqueta: 'cuello', valor: 'alzacuello', icono: 'cruz' });
+    lista.push({ etiqueta: 'pantalón', valor: `${nombreDeValor('pantalon', u.pantalon ?? 'largo')}, ${tela(u.tela).nombre}`, zona: 'pantalon', tono: { ...tela(u.tela), forma: 'cuadro' } });
+    lista.push({
+      etiqueta: 'calzado',
+      valor: nombreDeValor('calzado', u.calzado ?? 'borcegui'),
+      zona: 'calzado',
+      tono: { hex: u.calzado === 'borcegui_negro' ? COLORES_DE_PIEZA.borceguiNegro : COLORES_DE_PIEZA.borcegui, forma: 'cuadro', nombre: 'borceguí', enJuego: true },
+    });
+    if (u.hombros && u.hombros !== 'ninguna') lista.push({ etiqueta: 'galones', valor: nombreDeRango(u.hombros, personaje.filiacion.faccion).toLowerCase(), zona: 'hombros', icono: insigniaDeRango(u.hombros) });
+    if (u.espalda && u.espalda !== 'nada') lista.push({ etiqueta: 'espalda', valor: legible(u.espalda), zona: 'espalda' });
+    if (u.brazo && u.brazo !== 'nada') lista.push({ etiqueta: 'brazo', valor: legible(u.brazo), zona: 'brazo', icono: 'cruz-medica' });
+    if (u.cuello_clerical === 'alzacuello') lista.push({ etiqueta: 'cuello', valor: 'alzacuello', zona: 'torso', icono: 'cruz' });
     return lista;
   });
 
-  const rasgos = $derived(personaje.tags.filter((t) => /^(habilidad|aspecto|rasgo|entrenamiento)\//.test(t)));
+  const oficio = $derived.by(() =>
+    [
+      { etiqueta: 'especialidad', valores: personaje.identidad.especialidad ? [personaje.identidad.especialidad] : [] },
+      { etiqueta: 'subfacción', valores: todos('subfaccion').map(nombreDeTag) },
+      { etiqueta: 'entrenamiento', valores: todos('entrenamiento').map(nombreDeTag) },
+      { etiqueta: 'habilidades', valores: todos('habilidad').map(nombreDeTag) },
+      { etiqueta: 'aspectos', valores: todos('aspecto').map(nombreDeTag) },
+      { etiqueta: 'rasgos', valores: todos('rasgo').map(nombreDeTag) },
+      { etiqueta: 'equipo', valores: todos('equipo').map(nombreDeTag) },
+    ].filter((g) => g.valores.length),
+  );
+
+  const MARCAS = Array.from({ length: 9 }, (_, i) => i);
 </script>
 
-<article class="ficha flex flex-col gap-5 rounded-lg border border-line bg-canvas p-5" class:luz-celeste={ejercito?.tono === 'confederacion'} class:luz-rojo={ejercito?.tono === 'rojo'}>
-  <header class="flex flex-col gap-2">
+{#snippet especificacion(titulo: string, filas: Fila[])}
+  <section class="flex flex-col" aria-label={titulo}>
+    <h3 class="rotulo mb-1.5 text-subtle">{titulo}</h3>
+    <ul class="flex flex-col">
+      {#each filas as fila (fila.etiqueta)}
+        <li>
+          <button
+            type="button"
+            class="fila grid min-h-7 w-full grid-cols-[auto_minmax(1rem,1fr)_auto_1rem] items-center gap-x-2 rounded-xs px-1 text-left"
+            class:fila--activa={fila.zona && zonaActiva === fila.zona}
+            disabled={!onzona || !fila.zona}
+            title={onzona && fila.zona ? `Buscar gente con ${fila.etiqueta} ${fila.valor}` : undefined}
+            onclick={() => fila.zona && onzona?.(fila.zona)}
+          >
+            <span class="text-[0.8125rem] text-muted lowercase">{fila.etiqueta}</span>
+            <span class="guia" aria-hidden="true"></span>
+            <span class="truncate text-right text-[0.8125rem] font-bold text-ink">{fila.valor}</span>
+            <span class="grid place-items-center text-amber-500">
+              {#if fila.tono}
+                <ToneSwatch tono={{ slug: fila.etiqueta, nombre: fila.tono.nombre, hex: fila.tono.hex, enJuego: fila.tono.enJuego }} forma={fila.tono.forma} size="sm" />
+              {:else if fila.icono}
+                <Insignia nombre={fila.icono} size={15} />
+              {/if}
+            </span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/snippet}
+
+<article class="ficha flex flex-col rounded-lg border border-line bg-canvas" class:luz-celeste={ejercito?.tono === 'confederacion'} class:luz-rojo={ejercito?.tono === 'rojo'}>
+  <header class="flex flex-col gap-1.5 border-b border-line px-5 pt-4 pb-4">
     <div class="flex items-center justify-between gap-3">
       <span class="flex min-w-0 items-center gap-2 text-sm font-bold text-muted">
-        <span class="text-amber-500"><Insignia nombre={insigniaDeRango(rango)} size={18} /></span>
+        <span class="text-amber-500"><Insignia nombre={insigniaDeRango(rango)} size={20} /></span>
         <span class="truncate lowercase">{puesto ?? nombreDeRango(personaje.filiacion.rango, personaje.filiacion.faccion)}</span>
-        <span class="size-2 shrink-0 rounded-full" class:bg-confederacion={ejercito?.tono === 'confederacion'} class:bg-rojo={ejercito?.tono === 'rojo'} title={ejercito?.nombre}></span>
+        <span class="text-line-strong" aria-hidden="true">·</span>
+        <span class="flex items-center gap-1.5 truncate lowercase">
+          <span class="size-2 shrink-0 rounded-full" class:bg-confederacion={ejercito?.tono === 'confederacion'} class:bg-rojo={ejercito?.tono === 'rojo'}></span>
+          {ejercito?.nombre ?? nombreDeFaccion(personaje.filiacion.faccion)}
+        </span>
       </span>
       {#if personaje.identidad.slug}<PatentBadge patente={personaje.identidad.slug} />{/if}
     </div>
@@ -74,68 +151,65 @@
       {personaje.identidad.nombre}
       {#if personaje.identidad.sobrenombre}<span class="text-accent-soft">«{personaje.identidad.sobrenombre}»</span>{/if}
     </h2>
-    <p class="flex flex-wrap gap-x-3 font-mono text-xs text-subtle tabular-nums">
-      <span>{etiquetaDe(personaje.identidad.genero)}, {personaje.identidad.edad}</span>
-      {#if escuadra}<span class="text-accent-soft">en {escuadra}</span>{:else}<span>sin escuadra</span>{/if}
+    <p class="text-sm text-subtle">
+      {#if escuadra}en <b class="font-bold text-accent-soft normal-case">{escuadra}</b>{:else}sin escuadra{/if}
     </p>
   </header>
 
-  <div class="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-4">
-    <div class="escenario grid h-64 place-items-end justify-center rounded-md pb-3">
+  <div class="grid grid-cols-[7.75rem_minmax(0,1fr)] gap-4 px-5 pt-4">
+    <figure class="lamina relative grid h-[17rem] place-items-end justify-center overflow-hidden rounded-md border border-line pb-2">
+      <span class="regla absolute inset-y-3 left-1.5 flex flex-col justify-between" aria-hidden="true">
+        {#each MARCAS as marca (marca)}<span class="regla__marca" class:regla__marca--larga={marca % 4 === 0}></span>{/each}
+      </span>
       {#if personaje.retrato}
-        <img src={api.retratoDe(personaje.identidad.slug ?? '')} alt={`Retrato de ${personaje.identidad.nombre}`} class="h-60 w-32 rounded-sm object-cover" />
+        <img src={api.retratoDe(personaje.identidad.slug ?? '')} alt={`Retrato de ${personaje.identidad.nombre}`} class="h-full w-full object-cover" />
       {:else}
-        <Soldier {apariencia} size={104} {zonaActiva} {onzona} label={`Figura de ${personaje.identidad.nombre}`} />
+        <Soldier {apariencia} size={96} {zonaActiva} {onzona} label={`Figura de ${personaje.identidad.nombre}, tocá una prenda para buscar gente igual`} />
       {/if}
+    </figure>
+    <div class="flex min-w-0 flex-col gap-3">
+      {@render especificacion('fenotipo', fenotipo)}
     </div>
-    <ul class="flex flex-col gap-0.5">
-      {#each filas as fila (fila.etiqueta)}
-        <li>
-          <button
-            type="button"
-            class="fila grid h-8 w-full cursor-pointer grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-2.5 rounded-sm border-[1.5px] border-transparent px-2 text-left text-[0.8125rem] text-muted"
-            class:fila--activa={zonaActiva === fila.zona}
-            disabled={!onzona}
-            title={onzona ? `Buscar gente con ${fila.etiqueta}: ${fila.valor}` : undefined}
-            onclick={() => onzona?.(fila.zona)}
-          >
-            <span class="grid place-items-center text-ink">
-              {#if fila.tono}
-                <ToneSwatch tono={{ slug: fila.zona, nombre: fila.tono.nombre, hex: fila.tono.hex, enJuego: fila.tono.enJuego }} forma={fila.tono.forma} size="sm" />
-              {:else if fila.icono}
-                <Insignia nombre={fila.icono} size={16} />
-              {:else}
-                <span class="size-1.5 rounded-full bg-line-strong"></span>
-              {/if}
-            </span>
-            <span class="truncate"><b class="font-extrabold text-ink lowercase">{fila.etiqueta}</b> · {fila.valor}</span>
-          </button>
-        </li>
-      {/each}
-    </ul>
   </div>
 
-  <dl class="grid grid-cols-3 gap-2">
-    <AttributeGauge stat="cuerpo" value={personaje.atributos.cuerpo} />
-    <AttributeGauge stat="mente" value={personaje.atributos.mente} />
-    <AttributeGauge stat="alma" value={personaje.atributos.alma} />
-  </dl>
-  <p class="-mt-2 flex gap-4 font-mono text-xs text-subtle tabular-nums">
-    <span>fatiga {personaje.fatiga_max}</span><span>moral {personaje.moral_max}</span><span>fuerza {personaje.fza_aportada}</span>
-  </p>
+  <div class="px-5 pt-3">
+    {@render especificacion('uniforme', uniforme)}
+  </div>
 
-  {#if rasgos.length}
-    <ul class="flex flex-wrap gap-1.5" aria-label="Rasgos">
-      {#each rasgos as rasgo (rasgo)}
-        <li class="rounded-xs border border-line px-1.5 py-0.5 text-xs text-muted lowercase">{etiquetaDe(rasgo)}</li>
-      {/each}
-    </ul>
+  <div class="flex flex-col gap-2 px-5 pt-4">
+    <h3 class="rotulo text-subtle">atributos</h3>
+    <dl class="grid grid-cols-3 gap-2">
+      <AttributeGauge stat="cuerpo" value={personaje.atributos.cuerpo} />
+      <AttributeGauge stat="mente" value={personaje.atributos.mente} />
+      <AttributeGauge stat="alma" value={personaje.atributos.alma} />
+    </dl>
+    <dl class="derivados grid grid-cols-3 rounded-md border border-line">
+      <div class="flex items-baseline justify-between gap-2 px-3 py-2"><dt class="text-xs text-muted lowercase">fatiga</dt><dd class="font-mono text-sm font-bold text-ink tabular-nums">{personaje.fatiga_max}</dd></div>
+      <div class="flex items-baseline justify-between gap-2 border-x border-line px-3 py-2"><dt class="text-xs text-muted lowercase">moral</dt><dd class="font-mono text-sm font-bold text-ink tabular-nums">{personaje.moral_max}</dd></div>
+      <div class="flex items-baseline justify-between gap-2 px-3 py-2"><dt class="text-xs text-muted lowercase">fuerza</dt><dd class="font-mono text-sm font-bold text-ink tabular-nums">{personaje.fza_aportada}</dd></div>
+    </dl>
+  </div>
+
+  {#if oficio.length}
+    <section class="flex flex-col gap-1.5 px-5 pt-4" aria-label="oficio">
+      <h3 class="rotulo text-subtle">oficio</h3>
+      <dl class="flex flex-col gap-1.5">
+        {#each oficio as grupo (grupo.etiqueta)}
+          <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-2">
+            <dt class="text-[0.8125rem] text-muted lowercase">{grupo.etiqueta}</dt>
+            <dd class="flex flex-wrap gap-1">
+              {#each grupo.valores as v (v)}<span class="rounded-xs border border-line px-1.5 py-px text-xs text-ink">{v}</span>{/each}
+            </dd>
+          </div>
+        {/each}
+      </dl>
+    </section>
   {/if}
 
-  {#if acciones}<div class="flex flex-wrap gap-2">{@render acciones()}</div>{/if}
+  {#if acciones}<div class="flex flex-wrap items-center gap-2 px-5 pt-5">{@render acciones()}</div>{/if}
 
   {#if personaje.historia}
-    <details class="group border-t border-line pt-3">
+    <details class="group mx-5 mt-4 border-t border-line pt-3">
       <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-muted lowercase [&::-webkit-details-marker]:hidden">
         historia
         <svg aria-hidden="true" class="size-4 transition-transform duration-200 ease-settle group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
@@ -143,22 +217,43 @@
       <p class="mt-3 max-w-[68ch] text-[0.9375rem] leading-[1.6] text-cream-200">{personaje.historia}</p>
     </details>
   {/if}
+  <div class="h-5"></div>
 </article>
 
 <style>
-  .escenario {
+  .lamina {
     background: linear-gradient(var(--color-surface), var(--color-band));
+  }
+
+  .regla__marca {
+    display: block;
+    width: 0.25rem;
+    height: 1px;
+    background: var(--color-line-strong);
+  }
+
+  .regla__marca--larga {
+    width: 0.5rem;
+  }
+
+  .guia {
+    align-self: end;
+    margin-bottom: 0.4rem;
+    border-bottom: 1px dotted var(--color-line-strong);
+  }
+
+  .fila:not(:disabled) {
+    cursor: pointer;
   }
 
   .fila:not(:disabled):hover,
   .fila--activa {
-    border-color: var(--color-line);
     background: var(--color-surface);
-    color: var(--color-ink);
   }
 
-  .fila:disabled {
-    cursor: default;
+  .fila:not(:disabled):hover .guia,
+  .fila--activa .guia {
+    border-bottom-color: var(--color-accent-soft);
   }
 
   .fila:focus-visible {

@@ -1,7 +1,7 @@
 import { armarArranque, type Arranque } from './arranque';
 import { lectorDelBackend, type Entorno } from './backend';
 
-const CLAVE = 'https://syv-pj-mgr.internal/cache/arranque';
+const CLAVE = 'https://syv-pj-mgr.internal/cache/arranque/v2';
 const FRESCO_MS = 15_000;
 const VIDA_S = 60 * 60 * 24 * 7;
 

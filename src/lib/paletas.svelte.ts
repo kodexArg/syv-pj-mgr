@@ -1,3 +1,4 @@
+import { conTildes } from './nombres.svelte';
 import { ErrorApi, RUTA_DE_PALETAS, type PaletasDeUniforme, type TonoDePaleta } from './api';
 
 export interface Tono {
@@ -8,18 +9,10 @@ export interface Tono {
   indice?: number;
 }
 
-const NOMBRES_CON_TILDE: Record<string, string> = {
-  castano_oscuro: 'castaño oscuro',
-  castano: 'castaño',
-  castano_claro: 'castaño claro',
-  triguena: 'trigueña',
-  marron: 'marrón',
-};
-
 const estado = $state<{ paletas: PaletasDeUniforme | null; error: string | null }>({ paletas: null, error: null });
 
 export function nombreDeTono(slug: string): string {
-  return NOMBRES_CON_TILDE[slug] ?? slug.replaceAll('_', ' ');
+  return conTildes(slug);
 }
 
 function aTono(tono: TonoDePaleta): Tono {
