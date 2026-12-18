@@ -26,7 +26,7 @@ export const PELOS: Tono[] = [
   tono('castano_claro', 'castaño claro', '#a7774a'),
   tono('rubio', 'rubio', '#d9b77c'),
   tono('canoso', 'canoso', '#8a8a8a'),
-  tono('pelirrojo', 'pelirrojo', '#9a4a24', false),
+  tono('pelirrojo', 'pelirrojo', '#8e3b1f'),
 ];
 
 export const TELAS: Tono[] = [
