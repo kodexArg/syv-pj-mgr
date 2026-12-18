@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ApiAlert from './ApiAlert.svelte';
-  import { cargarPaletas } from '../lib/paletas.svelte';
-  import { cargarNombres, ejercitoDe } from '../lib/nombres.svelte';
-  import { api, ErrorApi, type EjercitoDeJuego, type Escuadra, type Personaje } from '../lib/api';
+  import { ejercitoDe } from '../lib/nombres.svelte';
+  import { arranque, cargarArranque, escuadras as escuadrasDelAlmacen, personajes as personasDelAlmacen } from '../lib/almacen.svelte';
+  import type { EjercitoDeJuego, Escuadra } from '../lib/api';
   import { canonizada, ocupados } from '../lib/escuadras';
-  import { leerCanonizados, slugDe } from '../lib/personas';
+  import { slugDe } from '../lib/personas';
   import SquadCard from './SquadCard.svelte';
   import ToolButton from './ToolButton.svelte';
 
@@ -15,11 +15,10 @@
 
   let { escuadrasHref }: Props = $props();
 
-  let ejercitos = $state<EjercitoDeJuego[]>([]);
-  let escuadras = $state<Escuadra[]>([]);
-  let personajes = $state<Personaje[]>([]);
-  let leyendo = $state(true);
-  let error = $state<string | undefined>();
+  const ejercitos = $derived<EjercitoDeJuego[]>(arranque()?.ejercitos ?? []);
+  const escuadras = $derived(escuadrasDelAlmacen());
+  const personajes = $derived(personasDelAlmacen());
+  let leyendo = $state(!arranque());
 
   const porSlug = $derived(new Map(personajes.map((p) => [slugDe(p), p])));
 
@@ -28,18 +27,12 @@
   }
 
   onMount(async () => {
-    try {
-      [ejercitos, escuadras, personajes] = await Promise.all([api.ejercitos(), api.escuadras(), leerCanonizados(), cargarPaletas(), cargarNombres()]);
-    } catch (causa) {
-      error = causa instanceof ErrorApi || causa instanceof Error ? causa.message : 'No se pudo leer la API';
-    } finally {
-      leyendo = false;
-    }
+    await cargarArranque();
+    leyendo = false;
   });
 </script>
 
 <ApiAlert class="mb-5" />
-{#if error}<p role="alert" class="mb-5 rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>{/if}
 
 <div class="grid items-start gap-6 lg:grid-cols-2">
   {#each ejercitos as ejercito (ejercito.slug)}

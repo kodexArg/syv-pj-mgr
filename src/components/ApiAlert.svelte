@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errorDeArranque } from '../lib/almacen.svelte';
   import { errorDeNombres } from '../lib/nombres.svelte';
   import { errorDePaletas } from '../lib/paletas.svelte';
 
@@ -9,7 +10,7 @@
 
   let { mensajes, class: clase = '' }: Props = $props();
 
-  const textos = $derived(mensajes ?? [errorDeNombres(), errorDePaletas()].filter((m): m is string => Boolean(m)));
+  const textos = $derived(mensajes ?? [errorDeArranque(), errorDeNombres(), errorDePaletas()].filter((m): m is string => Boolean(m)));
 </script>
 
 {#each textos as texto (texto)}

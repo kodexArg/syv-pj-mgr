@@ -13,7 +13,7 @@
     TAMANOS_DE_ESCUADRA,
   } from '../lib/escuadras';
   import { cumple, limpio } from '../lib/filtro';
-  import { leerCanonizados, slugDe } from '../lib/personas';
+  import { slugDe } from '../lib/personas';
   import ArmyChoice from './ArmyChoice.svelte';
   import ConfirmButton from './ConfirmButton.svelte';
   import FilterBar from './FilterBar.svelte';
@@ -21,8 +21,8 @@
   import SquadBench from './SquadBench.svelte';
   import SquadCard from './SquadCard.svelte';
   import ApiAlert from './ApiAlert.svelte';
-  import { cargarPaletas } from '../lib/paletas.svelte';
-  import { cargarNombres, ejercitos } from '../lib/nombres.svelte';
+  import { ejercitos } from '../lib/nombres.svelte';
+  import { arranque, cargarArranque, escuadras as escuadrasDelAlmacen, personajes as personasDelAlmacen, ponerEscuadra, quitarEscuadra } from '../lib/almacen.svelte';
   import SquadDock from './SquadDock.svelte';
   import StepNav from './StepNav.svelte';
   import ToolButton from './ToolButton.svelte';
@@ -34,16 +34,16 @@
 
   let { href, ejercitosHref }: Props = $props();
 
-  let personajes = $state<Personaje[]>([]);
-  let escuadras = $state<Escuadra[]>([]);
-  let tipos = $state<EscuadraTipo[]>([]);
-  let rangos = $state<Rango[]>([]);
+  const personajes = $derived(personasDelAlmacen());
+  const escuadras = $derived(escuadrasDelAlmacen());
+  const tipos = $derived<EscuadraTipo[]>(arranque()?.tipos ?? []);
+  const rangos = $derived<Rango[]>(arranque()?.rangos ?? []);
   let slug = $state<string | null>(null);
   let paso = $state(0);
   let borrador = $state<ReturnType<typeof borradorDe> | undefined>();
   let sucio = $state(false);
   let guardando = $state(false);
-  let leyendo = $state(true);
+  let leyendo = $state(!arranque());
   let error = $state<string | undefined>();
   let nuevoNombre = $state('');
   let nuevoEjercito = $state(FACCIONES_DE_JUEGO[0].faccion);
@@ -85,7 +85,7 @@
   }
 
   function reemplazar(nueva: Escuadra) {
-    escuadras = escuadras.some((e) => e.slug === nueva.slug) ? escuadras.map((e) => (e.slug === nueva.slug ? nueva : e)) : [...escuadras, nueva];
+    ponerEscuadra(nueva);
   }
 
   async function guardar(): Promise<boolean> {
@@ -107,7 +107,6 @@
 
   async function irA(indice: number) {
     if (!(await guardar())) return;
-    if (indice === 2 || indice === 3) escuadras = await api.escuadras();
     navegar(slug, indice);
   }
 
@@ -134,7 +133,7 @@
         restricciones: {},
         puestos: puestosDeTipo(tipo, nuevoTamano),
       });
-      escuadras = [...escuadras, nueva];
+      ponerEscuadra(nueva);
       nuevoNombre = '';
       navegar(nueva.slug, 0);
     } catch (causa) {
@@ -155,7 +154,7 @@
     if (!escuadra) return;
     try {
       await api.borrarEscuadra(escuadra.slug);
-      escuadras = escuadras.filter((e) => e.slug !== escuadra.slug);
+      quitarEscuadra(escuadra.slug);
       navegar(null);
     } catch (causa) {
       error = mensaje(causa, 'No se pudo borrar la escuadra');
@@ -164,7 +163,7 @@
 
   onMount(async () => {
     try {
-      [personajes, escuadras, tipos, rangos] = await Promise.all([leerCanonizados(), api.escuadras(), api.escuadrasTipo(), api.rangos(), cargarPaletas(), cargarNombres()]);
+      await cargarArranque();
       const url = new URL(location.href);
       const pedido = url.searchParams.get('escuadra');
       const pedidoPaso = Math.min(3, Math.max(0, Number(url.searchParams.get('paso') ?? 1) - 1));

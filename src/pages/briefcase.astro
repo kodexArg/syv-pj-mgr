@@ -81,6 +81,7 @@ import SquadDock from '../components/SquadDock.svelte';
 import StepNav from '../components/StepNav.svelte';
 import ToneSwatch from '../components/ToneSwatch.svelte';
 import ApiAlert from '../components/ApiAlert.svelte';
+import Splash from '../components/Splash.svelte';
 import { env } from 'cloudflare:workers';
 import { aparienciaDe } from '../lib/apariencia';
 import { reenviarAlBackend } from '../lib/backend';
@@ -181,6 +182,7 @@ const specimens: SpecimenMeta[] = [
   { id: 'muneco', section: 'cadena-de-mando', title: 'Muñeco', file: 'Soldier.svelte', description: 'Sin rostro, vestido con las paletas y prendas exactas de Cadena de Mando.' },
   { id: 'insignias', section: 'cadena-de-mando', title: 'Insignias', file: 'Insignia.svelte', description: 'Grados con galones y soles, funciones y prendas, en un solo trazo de 1.8.' },
   { id: 'tonos', section: 'cadena-de-mando', title: 'Tonos', file: 'ToneSwatch.svelte', description: 'Piel, pelo y telas leídos de GET /meta/uniforme/paletas; borde punteado si un valor no está en la paleta.', layout: 'stack' },
+  { id: 'splash', section: 'cadena-de-mando', title: 'Splash de la tropa', file: 'Splash.svelte', description: 'Lo primero que se ve sin copia local: la tropa se forma mientras llega /api/arranque, y se va sola cuando hay datos.', layout: 'stack' },
   { id: 'aviso-api', section: 'cadena-de-mando', title: 'Aviso de la API', file: 'ApiAlert.svelte', description: 'Lo que ve el usuario si la API no entrega paletas o nombres; no hay tabla de reserva.', layout: 'stack' },
   { id: 'soldado-formacion', section: 'cadena-de-mando', title: 'Soldado en formación', file: 'SoldierTile.svelte' },
   { id: 'formacion', section: 'cadena-de-mando', title: 'Formación', file: 'Formation.svelte', layout: 'stack' },
@@ -878,6 +880,9 @@ const features = [
         <div class="flex gap-2">{pieles().map((t) => <ToneSwatch tono={t} size="lg" />)}</div>
         <div class="flex gap-2">{pelos().map((t) => <ToneSwatch tono={t} size="lg" />)}</div>
         <div class="flex gap-2">{telas().map((t) => <ToneSwatch tono={t} size="lg" forma="cuadro" />)}</div>
+      </Specimen>
+      <Specimen {...specimen('splash')}>
+        <Splash forzado incrustado />
       </Specimen>
       <Specimen {...specimen('aviso-api')}>
         <ApiAlert mensajes={[mensajeDeNombres(new Error('la API respondió 503')), mensajeDePaletas(new Error('la API respondió 503'))]} />

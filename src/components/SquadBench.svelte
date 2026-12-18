@@ -5,7 +5,7 @@
   import { FACCIONES_DE_JUEGO } from '../lib/cadena-de-mando';
   import { canonizada, FACCION_DE_EJERCITO, filtroDePuesto, motivoParaPuesto } from '../lib/escuadras';
   import { combinar, conTagDeCategoria, cumple, type Filtro } from '../lib/filtro';
-  import { asignaciones, leerCanonizados, slugDe } from '../lib/personas';
+  import { asignaciones, slugDe } from '../lib/personas';
   import ConfirmButton from './ConfirmButton.svelte';
   import FilterBar from './FilterBar.svelte';
   import Formation from './Formation.svelte';
@@ -13,8 +13,8 @@
   import SquadDock from './SquadDock.svelte';
   import ToolButton from './ToolButton.svelte';
   import ApiAlert from './ApiAlert.svelte';
-  import { cargarPaletas } from '../lib/paletas.svelte';
-  import { cargarNombres, ejercitoDe, ejercitos } from '../lib/nombres.svelte';
+  import { ejercitoDe, ejercitos } from '../lib/nombres.svelte';
+  import { arranque, cargarArranque, escuadras as escuadrasDelAlmacen, personajes as personasDelAlmacen, ponerEscuadra, sumarPersonajes } from '../lib/almacen.svelte';
 
   interface Props {
     escuadraInicial?: string;
@@ -27,14 +27,14 @@
 
   const LOTE = 16;
 
-  let personajes = $state<Personaje[]>([]);
-  let escuadras = $state<Escuadra[]>([]);
+  const personajes = $derived(personasDelAlmacen());
+  const escuadras = $derived(escuadrasDelAlmacen());
   let filtro = $state<Filtro>({});
   let seleccionado = $state<string | undefined>();
   let activa = $state<string | undefined>();
   let puestoActivo = $state<number | undefined>();
   let ocupado = $state<number | undefined>();
-  let leyendo = $state(true);
+  let leyendo = $state(!arranque());
   let error = $state<string | undefined>();
   let aviso = $state<string | undefined>();
   let soloLibres = $state(false);
@@ -58,7 +58,7 @@
   }
 
   function reemplazar(nueva: Escuadra) {
-    escuadras = escuadras.map((e) => (e.slug === nueva.slug ? nueva : e));
+    ponerEscuadra(nueva);
   }
 
   async function asignar(orden: number, slug: string | null) {
@@ -119,7 +119,7 @@
       const { personajes: hojas } = await api.hojas(new URLSearchParams({ ejercito: ejercito.nombre, semilla }));
       const sinPuesto = hojas.slice(0, LOTE).map((h) => ({ ...h, tags: h.tags.filter((t) => !t.startsWith('cadena_de_mando/')) }));
       const nuevos = await api.canonizarVarios(sinPuesto);
-      personajes = [...personajes, ...nuevos.filter((n) => !porSlug.has(slugDe(n)))];
+      sumarPersonajes(nuevos);
       aviso = `${nuevos.length} disponibles nuevos en ${ejercito.nombre}.`;
     } catch (causa) {
       error = mensaje(causa, 'No se pudo generar gente');
@@ -128,7 +128,7 @@
 
   onMount(async () => {
     try {
-      [personajes, escuadras] = await Promise.all([leerCanonizados(), api.escuadras(), cargarPaletas(), cargarNombres()]);
+      await cargarArranque();
       activa = escuadraInicial && escuadras.some((e) => e.slug === escuadraInicial) ? escuadraInicial : borradores[0]?.slug;
       if (puestoInicial) puestoActivo = puestoInicial;
     } catch (causa) {

@@ -18,8 +18,8 @@
   import Soldier from './Soldier.svelte';
   import ToolButton from './ToolButton.svelte';
   import ApiAlert from './ApiAlert.svelte';
-  import { cargarPaletas } from '../lib/paletas.svelte';
-  import { cargarNombres, ejercitos } from '../lib/nombres.svelte';
+  import { ejercitos } from '../lib/nombres.svelte';
+  import { arranque, cargarArranque, sumarPersonajes } from '../lib/almacen.svelte';
 
   interface Props {
     personasHref: string;
@@ -27,8 +27,8 @@
 
   let { personasHref }: Props = $props();
 
-  let rangos = $state<Rango[]>([]);
-  let escuadras = $state<EscuadraTipo[]>([]);
+  const rangos = $derived<Rango[]>(arranque()?.rangos ?? []);
+  const escuadras = $derived<EscuadraTipo[]>(arranque()?.tipos ?? []);
   let faccion = $state(FACCIONES_DE_JUEGO[Math.floor(Math.random() * FACCIONES_DE_JUEGO.length)].faccion);
   let rango = $state('');
   let personaje = $state<Personaje | undefined>();
@@ -144,6 +144,7 @@
     error = undefined;
     try {
       personaje = await api.canonizar(personaje);
+      sumarPersonajes([personaje]);
     } catch (causa) {
       error = causa instanceof Error ? causa.message : 'No se pudo canonizar';
     } finally {
@@ -152,11 +153,7 @@
   }
 
   onMount(async () => {
-    try {
-      [rangos, escuadras] = await Promise.all([api.rangos(), api.escuadrasTipo(), cargarPaletas(), cargarNombres()]);
-    } catch (causa) {
-      error = causa instanceof Error ? causa.message : 'No se pudo leer la API';
-    }
+    await cargarArranque();
     await aleatorizar();
   });
 </script>

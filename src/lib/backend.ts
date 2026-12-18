@@ -1,7 +1,7 @@
 const CABECERAS_REENVIADAS = ['accept', 'content-type', 'cf-access-jwt-assertion'];
 const ORIGEN_LOCAL = 'http://127.0.0.1:8010';
 
-interface Entorno {
+export interface Entorno {
   BACKEND?: { fetch: typeof fetch };
   API_ORIGEN_LOCAL?: string;
 }
@@ -29,4 +29,14 @@ export async function reenviarAlBackend(request: Request, ruta: string, entorno:
     status: respuesta.status,
     headers: { 'content-type': respuesta.headers.get('content-type') ?? 'application/json' },
   });
+}
+
+export function lectorDelBackend(entorno: Entorno, cabeceras: Headers = new Headers()) {
+  return async <T>(ruta: string): Promise<T> => {
+    const [camino, consulta = ''] = ruta.split('?');
+    const pedido = new Request(`https://syv-pj-mgr.internal/${consulta ? `?${consulta}` : ''}`, { headers: cabeceras });
+    const respuesta = await reenviarAlBackend(pedido, camino.replace(/^\//, ''), entorno);
+    if (!respuesta.ok) throw new Error(`${camino} respondió ${respuesta.status}`);
+    return (await respuesta.json()) as T;
+  };
 }
