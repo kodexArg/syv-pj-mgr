@@ -12,14 +12,17 @@
   import PersonSheet from './PersonSheet.svelte';
   import SquadDock from './SquadDock.svelte';
   import ToolButton from './ToolButton.svelte';
+  import PaletteAlert from './PaletteAlert.svelte';
+  import { cargarPaletas } from '../lib/paletas.svelte';
 
   interface Props {
     escuadraInicial?: string;
     puestoInicial?: number;
     escuadrasHref: string;
+    avisarPaletas?: boolean;
   }
 
-  let { escuadraInicial, puestoInicial, escuadrasHref }: Props = $props();
+  let { escuadraInicial, puestoInicial, escuadrasHref, avisarPaletas = true }: Props = $props();
 
   const LOTE = 16;
 
@@ -124,7 +127,7 @@
 
   onMount(async () => {
     try {
-      [personajes, escuadras] = await Promise.all([leerCanonizados(), api.escuadras()]);
+      [personajes, escuadras] = await Promise.all([leerCanonizados(), api.escuadras(), cargarPaletas()]);
       activa = escuadraInicial && escuadras.some((e) => e.slug === escuadraInicial) ? escuadraInicial : borradores[0]?.slug;
       if (puestoInicial) puestoActivo = puestoInicial;
     } catch (causa) {
@@ -179,6 +182,7 @@
       {/if}
     </section>
 
+    {#if avisarPaletas}<PaletteAlert />{/if}
     {#if error}<p role="alert" class="rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>{/if}
     {#if aviso}<p role="status" class="rounded-md border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm text-ink">{aviso}</p>{/if}
 

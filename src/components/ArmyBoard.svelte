@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import PaletteAlert from './PaletteAlert.svelte';
+  import { cargarPaletas } from '../lib/paletas.svelte';
   import { api, ErrorApi, type EjercitoDeJuego, type Escuadra, type Personaje } from '../lib/api';
   import { ejercitoDe } from '../lib/cadena-de-mando';
   import { canonizada, ocupados } from '../lib/escuadras';
@@ -27,7 +29,7 @@
 
   onMount(async () => {
     try {
-      [ejercitos, escuadras, personajes] = await Promise.all([api.ejercitos(), api.escuadras(), leerCanonizados()]);
+      [ejercitos, escuadras, personajes] = await Promise.all([api.ejercitos(), api.escuadras(), leerCanonizados(), cargarPaletas()]);
     } catch (causa) {
       error = causa instanceof ErrorApi || causa instanceof Error ? causa.message : 'No se pudo leer la API';
     } finally {
@@ -36,6 +38,7 @@
   });
 </script>
 
+<PaletteAlert class="mb-5" />
 {#if error}<p role="alert" class="mb-5 rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>{/if}
 
 <div class="grid items-start gap-6 lg:grid-cols-2">

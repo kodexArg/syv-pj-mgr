@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Personaje } from '../lib/api';
-  import { legible, PELOS, PIELES, tela } from '../lib/apariencia';
+  import { legible, tela, type Tono } from '../lib/apariencia';
+  import { pelos, pieles, sinPaleta } from '../lib/paletas.svelte';
   import { EJERCITOS } from '../lib/cadena-de-mando';
   import { etiquetaDe } from '../lib/etiquetas';
   import { vacio, type Filtro } from '../lib/filtro';
@@ -94,11 +95,11 @@
   {/if}
 {/snippet}
 
-{#snippet tonos(clave: ClaveDeFaceta, etiqueta: string, paleta: typeof PIELES, forma: 'circulo' | 'cuadro' = 'circulo')}
+{#snippet tonos(clave: ClaveDeFaceta, etiqueta: string, paleta: Tono[], forma: 'circulo' | 'cuadro' = 'circulo')}
   {@const cuenta = cuentas(clave)}
   {#snippet contenido()}
     <span class="rotulo mr-1">{etiqueta}</span>
-    {#each paleta.filter((t, i, todos) => cuenta.has(t.slug) || todos.findIndex((o) => o.hex === t.hex) === i) as tono (tono.slug)}
+    {#each [...paleta, ...[...cuenta.keys()].filter((slug) => !paleta.some((t) => t.slug === slug)).map(sinPaleta)] as tono (tono.slug)}
       <ToneSwatch
         {tono}
         {forma}
@@ -141,8 +142,8 @@
     {#each PRINCIPALES as [clave, etiqueta] (clave)}
       {@render chips(clave, etiqueta)}
     {/each}
-    {@render tonos('tag:piel', 'piel', PIELES)}
-    {@render tonos('tag:pelo', 'pelo', PELOS)}
+    {@render tonos('tag:piel', 'piel', pieles())}
+    {@render tonos('tag:pelo', 'pelo', pelos())}
     <button type="button" class="chip" aria-expanded={abierto} onclick={() => (abierto = !abierto)}>
       {abierto ? 'menos filtros' : 'más filtros'}
     </button>

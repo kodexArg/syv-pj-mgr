@@ -81,12 +81,28 @@ import SquadCard from '../components/SquadCard.svelte';
 import SquadDock from '../components/SquadDock.svelte';
 import StepNav from '../components/StepNav.svelte';
 import ToneSwatch from '../components/ToneSwatch.svelte';
-import { aparienciaDe, PELOS, PIELES, TELAS } from '../lib/apariencia';
+import PaletteAlert from '../components/PaletteAlert.svelte';
+import { env } from 'cloudflare:workers';
+import { aparienciaDe } from '../lib/apariencia';
+import { reenviarAlBackend } from '../lib/backend';
+import { RUTA_DE_PALETAS } from '../lib/api';
+import { fallaDePaletas, fijarPaletas, mensajeDePaletas, pelos, pieles, telas } from '../lib/paletas.svelte';
 import { INSIGNIAS, type Insignia as NombreDeInsignia } from '../lib/insignias';
 import ConfirmButton from '../components/ConfirmButton.svelte';
 import PatentBadge from '../components/PatentBadge.svelte';
 import Workspace from '../components/Workspace.astro';
 import { escuadraDeMuestra, mapaDeMuestra, personajeDeMuestra, personajeMedicoDeMuestra, personajesDeMuestra } from '../lib/fixtures/personaje';
+
+export const prerender = false;
+
+try {
+  const pedido = new Request(new URL(Astro.url.pathname, Astro.url), { headers: Astro.request.headers });
+  const respuesta = await reenviarAlBackend(pedido, RUTA_DE_PALETAS.slice(1), import.meta.env.DEV ? {} : env);
+  if (!respuesta.ok) throw new Error(`la API respondió ${respuesta.status}`);
+  fijarPaletas(await respuesta.json());
+} catch (causa) {
+  fallaDePaletas(causa);
+}
 
 const nombresDeInsignia = Object.keys(INSIGNIAS) as NombreDeInsignia[];
 const sinAccion = () => undefined;
@@ -158,7 +174,8 @@ const specimens: SpecimenMeta[] = [
   { id: 'ficha-personaje', section: 'cadena-de-mando', title: 'Ficha de personaje', file: 'CharacterSheet.svelte', layout: 'stack' },
   { id: 'muneco', section: 'cadena-de-mando', title: 'Muñeco', file: 'Soldier.svelte', description: 'Sin rostro, vestido con las paletas y prendas exactas de Cadena de Mando.' },
   { id: 'insignias', section: 'cadena-de-mando', title: 'Insignias', file: 'Insignia.svelte', description: 'Grados con galones y soles, funciones y prendas, en un solo trazo de 1.8.' },
-  { id: 'tonos', section: 'cadena-de-mando', title: 'Tonos', file: 'ToneSwatch.svelte', description: 'Piel, pelo y telas del juego; borde punteado si syv-pj tiene un valor sin traducción.', layout: 'stack' },
+  { id: 'tonos', section: 'cadena-de-mando', title: 'Tonos', file: 'ToneSwatch.svelte', description: 'Piel, pelo y telas leídos de GET /meta/uniforme/paletas; borde punteado si un valor no está en la paleta.', layout: 'stack' },
+  { id: 'aviso-paletas', section: 'cadena-de-mando', title: 'Aviso de paletas', file: 'PaletteAlert.svelte', description: 'Lo que ve el usuario si la API no entrega las paletas; no hay tabla de reserva.', layout: 'stack' },
   { id: 'soldado-formacion', section: 'cadena-de-mando', title: 'Soldado en formación', file: 'SoldierTile.svelte' },
   { id: 'formacion', section: 'cadena-de-mando', title: 'Formación', file: 'Formation.svelte', layout: 'stack' },
   { id: 'barra-filtros', section: 'cadena-de-mando', title: 'Barra de filtros', file: 'FilterBar.svelte', description: 'Cada opción cuenta cuántos quedan; lo fijo por la escuadra va punteado.', layout: 'stack' },
@@ -851,9 +868,13 @@ const features = [
         {nombresDeInsignia.map((nombre) => <span class="flex w-20 flex-col items-center gap-1.5 text-ink"><Insignia nombre={nombre} size={24} /><span class="font-mono text-[0.625rem] text-subtle">{nombre}</span></span>)}
       </Specimen>
       <Specimen {...specimen('tonos')}>
-        <div class="flex gap-2">{PIELES.map((t) => <ToneSwatch tono={t} size="lg" />)}</div>
-        <div class="flex gap-2">{PELOS.map((t) => <ToneSwatch tono={t} size="lg" />)}</div>
-        <div class="flex gap-2">{TELAS.map((t) => <ToneSwatch tono={t} size="lg" forma="cuadro" />)}</div>
+        <PaletteAlert />
+        <div class="flex gap-2">{pieles().map((t) => <ToneSwatch tono={t} size="lg" />)}</div>
+        <div class="flex gap-2">{pelos().map((t) => <ToneSwatch tono={t} size="lg" />)}</div>
+        <div class="flex gap-2">{telas().map((t) => <ToneSwatch tono={t} size="lg" forma="cuadro" />)}</div>
+      </Specimen>
+      <Specimen {...specimen('aviso-paletas')}>
+        <PaletteAlert mensaje={mensajeDePaletas(new Error('la API respondió 503'))} />
       </Specimen>
       <Specimen {...specimen('soldado-formacion')}>
         <SoldierTile personaje={personajeDeMuestra} selected />

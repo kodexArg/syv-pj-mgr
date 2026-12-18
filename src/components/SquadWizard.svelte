@@ -20,6 +20,8 @@
   import PostEditor from './PostEditor.svelte';
   import SquadBench from './SquadBench.svelte';
   import SquadCard from './SquadCard.svelte';
+  import PaletteAlert from './PaletteAlert.svelte';
+  import { cargarPaletas } from '../lib/paletas.svelte';
   import SquadDock from './SquadDock.svelte';
   import StepNav from './StepNav.svelte';
   import ToolButton from './ToolButton.svelte';
@@ -161,7 +163,7 @@
 
   onMount(async () => {
     try {
-      [personajes, escuadras, tipos, rangos] = await Promise.all([leerCanonizados(), api.escuadras(), api.escuadrasTipo(), api.rangos()]);
+      [personajes, escuadras, tipos, rangos] = await Promise.all([leerCanonizados(), api.escuadras(), api.escuadrasTipo(), api.rangos(), cargarPaletas()]);
       const url = new URL(location.href);
       const pedido = url.searchParams.get('escuadra');
       const pedidoPaso = Math.min(3, Math.max(0, Number(url.searchParams.get('paso') ?? 1) - 1));
@@ -174,6 +176,7 @@
   });
 </script>
 
+<PaletteAlert class="mb-5" />
 {#if error}<p role="alert" class="mb-5 rounded-md border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>{/if}
 
 {#if !escuadra}
@@ -279,7 +282,7 @@
         </ol>
       </section>
     {:else if paso === 2}
-      <SquadBench escuadraInicial={escuadra.slug} escuadrasHref={href} />
+      <SquadBench escuadraInicial={escuadra.slug} escuadrasHref={href} avisarPaletas={false} />
     {:else}
       <section class="flex flex-col gap-5" aria-label="Canonizar">
         <SquadDock {escuadra} personajes={porSlug} />

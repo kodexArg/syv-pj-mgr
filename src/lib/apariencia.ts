@@ -1,45 +1,7 @@
 import type { Personaje } from './api';
+import { pelos, pieles, sinPaleta, telas, type Tono } from './paletas.svelte';
 
-export interface Tono {
-  slug: string;
-  nombre: string;
-  hex: string;
-  enJuego: boolean;
-}
-
-const tono = (slug: string, nombre: string, hex: string, enJuego = true): Tono => ({ slug, nombre, hex, enJuego });
-
-export const PIELES: Tono[] = [
-  tono('muy_clara', 'muy clara', '#f1d3b8'),
-  tono('clara', 'clara', '#e0b48f'),
-  tono('oliva', 'oliva', '#c68a62'),
-  tono('triguena', 'trigueña', '#9a6342'),
-  tono('morena', 'morena', '#6b4129'),
-  tono('oscura', 'oscura', '#43281a'),
-  tono('muy_oscura', 'muy oscura', '#43281a'),
-];
-
-export const PELOS: Tono[] = [
-  tono('negro', 'negro', '#1c1612'),
-  tono('castano_oscuro', 'castaño oscuro', '#3b2a1e'),
-  tono('castano', 'castaño', '#6b4a2f'),
-  tono('castano_claro', 'castaño claro', '#a7774a'),
-  tono('rubio', 'rubio', '#d9b77c'),
-  tono('canoso', 'canoso', '#8a8a8a'),
-  tono('pelirrojo', 'pelirrojo', '#8e3b1f'),
-];
-
-export const TELAS: Tono[] = [
-  tono('verde_oliva', 'verde oliva', '#5a5f3a'),
-  tono('negro', 'negro', '#26262a'),
-  tono('caqui', 'caqui', '#a89674'),
-  tono('marron', 'marrón', '#7a5c3e'),
-  tono('mostaza', 'mostaza', '#a07a45'),
-  tono('gris_verdoso', 'gris verdoso', '#6b7060'),
-  tono('gris', 'gris', '#6e7075'),
-  tono('azul_marino', 'azul marino', '#1f2a44'),
-  tono('blanco', 'blanco', '#edede6'),
-];
+export type { Tono } from './paletas.svelte';
 
 export const COLORES_DE_PIEZA = {
   casco: '#4b5232',
@@ -90,8 +52,8 @@ export interface Apariencia {
 
 const PREFIJO_UNIFORME = 'uniforme/';
 
-function buscar(tonos: Tono[], slug: string | undefined, porDefecto: number): Tono {
-  return tonos.find((t) => t.slug === slug) ?? tonos[porDefecto];
+function tonoDe(paleta: Tono[], indice: number | undefined, slug: string | undefined): Tono {
+  return paleta.find((t) => indice !== undefined && t.indice === indice) ?? paleta.find((t) => t.slug === slug) ?? sinPaleta(slug ?? 'sin dato');
 }
 
 function valorDeCategoria(tags: string[], categoria: string): string | undefined {
@@ -110,15 +72,16 @@ export function uniformeDe(tags: string[]): Uniforme {
 
 export function aparienciaDe(personaje: Personaje): Apariencia {
   return {
-    piel: buscar(PIELES, valorDeCategoria(personaje.tags, 'piel'), 1),
-    pelo: buscar(PELOS, valorDeCategoria(personaje.tags, 'pelo'), 0),
+    piel: tonoDe(pieles(), personaje.aspecto?.piel, valorDeCategoria(personaje.tags, 'piel')),
+    pelo: tonoDe(pelos(), personaje.aspecto?.color_pelo, valorDeCategoria(personaje.tags, 'pelo')),
     genero: personaje.identidad.genero,
     uniforme: uniformeDe(personaje.tags),
   };
 }
 
 export function tela(slug: string | undefined, porDefecto = 'verde_oliva'): Tono {
-  return TELAS.find((t) => t.slug === slug) ?? buscar(TELAS, porDefecto, 0);
+  const paleta = telas();
+  return paleta.find((t) => t.slug === slug) ?? paleta.find((t) => t.slug === porDefecto) ?? sinPaleta(slug ?? porDefecto);
 }
 
 export function tagDeUniforme(paso: Paso, valor: string): string {
