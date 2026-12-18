@@ -39,7 +39,7 @@
   const fenotipo = $derived.by<Fila[]>(() => {
     const ascendencia = valor('ascendencia');
     return [
-      { etiqueta: 'sexo', valor: personaje.identidad.genero.toLowerCase() },
+      { etiqueta: 'sexo', valor: personaje.identidad.genero.toLowerCase().replaceAll('_', ' ') },
       { etiqueta: 'edad', valor: `${personaje.identidad.edad} años` },
       ...(ascendencia ? [{ etiqueta: 'ascendencia', valor: nombreDeTag(ascendencia).toLowerCase() }] : []),
       { etiqueta: 'piel', valor: apariencia.piel.nombre, zona: 'piel' as Zona, tono: { ...apariencia.piel, forma: 'circulo' as const } },
