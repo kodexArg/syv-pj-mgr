@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { COLORES_DE_PIEZA as C, tela, type Apariencia, type Zona } from '../lib/apariencia';
+  import { COLORES_DE_PIEZA as C, esChico, tela, type Apariencia, type Zona } from '../lib/apariencia';
 
   interface Props {
     apariencia: Apariencia;
@@ -23,6 +23,9 @@
   const borcegui = $derived(u.calzado === 'borcegui_negro' ? C.borceguiNegro : C.borcegui);
   const cabeza = $derived(u.cabeza ?? 'nada');
   const peinado = $derived(u.peinado ?? 'muy_corto');
+  const chico = $derived(esChico(apariencia.genero));
+  const barba = $derived(chico && u.barba && u.barba !== 'ninguna' ? u.barba : undefined);
+  const bigote = $derived(chico && u.bigote === 'si');
   const mangas = $derived(u.mangas ?? 'larga');
   const corto = $derived(u.pantalon === 'corto' || u.pantalon === 'bermuda');
   const poncho = $derived(u.poncho && u.poncho !== 'ninguno' ? u.poncho : undefined);
@@ -235,6 +238,21 @@
 
   {#if u.cuello_clerical === 'alzacuello'}
     <rect x="47" y="31.6" width="6" height="3.6" rx="0.8" fill={C.gorraBlanca} {...trazo} />
+  {/if}
+
+  {#if barba || bigote}
+    <g {...zona('pelo')}>
+      {#if barba === 'suave'}
+        <path d="M41 15.5C41 22 44 27.8 50 27.8S59 22 59 15.5C58.4 21.4 55.2 25.6 50 25.6S41.6 21.4 41 15.5z" fill={pelo} {...trazo} opacity="0.62" />
+      {:else if barba === 'completa'}
+        <path d="M40.7 14.5C40.3 22 43.5 28.8 50 29.2S59.7 22 59.3 14.5C58.4 20.4 55.2 24.2 50 24.2S41.6 20.4 40.7 14.5z" fill={pelo} {...trazo} />
+      {:else if barba === 'candado_suave'}
+        <path fill-rule="evenodd" d="M44.2 24.2a5.8 4.4 0 1 0 11.6 0a5.8 4.4 0 1 0-11.6 0zM46.4 23.4a3.6 1.5 0 1 0 7.2 0a3.6 1.5 0 1 0-7.2 0z" fill={pelo} {...trazo} opacity="0.85" />
+      {/if}
+      {#if bigote}
+        <path d="M43.5 22.8C45.5 20.4 48.5 20.6 50 22C51.5 20.6 54.5 20.4 56.5 22.8C54.5 23.8 51.5 23.4 50 22.8C48.5 23.4 45.5 23.8 43.5 22.8z" fill={pelo} {...trazo} />
+      {/if}
+    </g>
   {/if}
 
   {#if !tapaPelo}

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { api, type Personaje } from '../lib/api';
-  import { aparienciaDe, COLORES_DE_PIEZA, legible, nombreDeValor, tela, type Zona } from '../lib/apariencia';
+  import { aparienciaDe, COLORES_DE_PIEZA, esChico, legible, nombreDeValor, tela, type Zona } from '../lib/apariencia';
   import { ejercitoDe, nombreDeFaccion, nombreDeRango, nombreDeTag } from '../lib/nombres.svelte';
   import { insigniaDeCabeza, insigniaDeRango, rangoDe, type Insignia as NombreDeInsignia } from '../lib/insignias';
   import AttributeGauge from './AttributeGauge.svelte';
@@ -38,6 +38,13 @@
 
   const fenotipo = $derived.by<Fila[]>(() => {
     const ascendencia = valor('ascendencia');
+    const vello = [
+      esChico(personaje.identidad.genero) && u.barba && u.barba !== 'ninguna' ? `barba ${nombreDeValor('barba', u.barba)}` : '',
+      esChico(personaje.identidad.genero) && u.bigote === 'si' ? 'bigote' : '',
+    ]
+      .filter(Boolean)
+      .map((parte) => `, ${parte}`)
+      .join('');
     return [
       { etiqueta: 'sexo', valor: personaje.identidad.genero.toLowerCase().replaceAll('_', ' ') },
       { etiqueta: 'edad', valor: `${personaje.identidad.edad} años` },
@@ -45,7 +52,7 @@
       { etiqueta: 'piel', valor: apariencia.piel.nombre, zona: 'piel' as Zona, tono: { ...apariencia.piel, forma: 'circulo' as const } },
       {
         etiqueta: 'pelo',
-        valor: `${apariencia.pelo.nombre}${u.peinado && !['casco', 'cofia'].some((c) => (u.cabeza ?? '').startsWith(c)) ? `, ${nombreDeValor('peinado', u.peinado)}` : ''}`,
+        valor: `${apariencia.pelo.nombre}${u.peinado && !['casco', 'cofia'].some((c) => (u.cabeza ?? '').startsWith(c)) ? `, ${nombreDeValor('peinado', u.peinado)}` : ''}${vello}`,
         zona: 'pelo' as Zona,
         tono: { ...apariencia.pelo, forma: 'circulo' as const },
       },

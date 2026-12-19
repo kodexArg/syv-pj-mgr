@@ -3,7 +3,7 @@
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { api, type EscuadraTipo, type Personaje, type Rango } from '../lib/api';
   import { FACCIONES_DE_JUEGO } from '../lib/cadena-de-mando';
-  import { aparienciaDe, conUniforme, puestoDeJuego, type Zona } from '../lib/apariencia';
+  import { aparienciaDe, conUniforme, esChico, pasoDisponible, puestoDeJuego, type Zona } from '../lib/apariencia';
   import { EJERCITO_DE_FACCION } from '../lib/escuadras';
   import { rangoDe } from '../lib/insignias';
   import OutfitPicker from './OutfitPicker.svelte';
@@ -59,9 +59,9 @@
     const { tags } = await api.aspecto({
       ejercito,
       puesto: puestoDeJuego(rangoDe(base.tags)),
-      sexo: base.identidad.genero.toLowerCase() === 'femenino' ? 'Chica' : 'Chico',
+      sexo: esChico(base.identidad.genero) ? 'Chico' : 'Chica',
       semilla,
-      fijos: [...fijos.entries()],
+      fijos: [...fijos.entries()].filter(([paso]) => pasoDisponible(paso, base.identidad.genero)),
     });
     return { ...base, tags: conUniforme(base.tags, tags) };
   }
@@ -241,7 +241,7 @@
           </div>
           <div class="flex min-w-0 flex-col gap-4">
             {#if zona}
-              <OutfitPicker {zona} uniforme={aparienciaDe(personaje).uniforme} {fijos} ocupado={vistiendo} error={errorDeVestido} onelegir={fijarPrenda} onsoltar={(paso) => fijos.delete(paso)} />
+              <OutfitPicker {zona} uniforme={aparienciaDe(personaje).uniforme} genero={personaje.identidad.genero} {fijos} ocupado={vistiendo} error={errorDeVestido} onelegir={fijarPrenda} onsoltar={(paso) => fijos.delete(paso)} />
             {/if}
             <CharacterSheet {personaje} {estadoDe} onalternar={alternar} />
           </div>
