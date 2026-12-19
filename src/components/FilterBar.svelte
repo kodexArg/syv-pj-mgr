@@ -3,7 +3,7 @@
   import type { Personaje } from '../lib/api';
   import { legible, tela, type Tono } from '../lib/apariencia';
   import { sinPaleta } from '../lib/paletas.svelte';
-  import { ejercitos as ejercitosDeJuego, nombreDeRango } from '../lib/nombres.svelte';
+  import { ejercitos as ejercitosDeJuego, nombreDeRango, ordenDeRango } from '../lib/nombres.svelte';
   import { vacio, type Filtro } from '../lib/filtro';
   import { insigniaDeCabeza, insigniaDeRango, type Insignia as NombreDeInsignia } from '../lib/insignias';
   import { conFaceta, contar, facetaElegida, type ClaveDeFaceta } from '../lib/personas';
@@ -35,7 +35,8 @@
   }
 
   function opciones(clave: ClaveDeFaceta): [string, number][] {
-    return [...cuentas(clave).entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    const lista = [...cuentas(clave).entries()];
+    return clave === 'rango' ? lista.sort((a, b) => ordenDeRango(a[0]) - ordenDeRango(b[0])) : lista.sort((a, b) => a[0].localeCompare(b[0]));
   }
 
   const ICONOS: Partial<Record<ClaveDeFaceta, (valor: string) => NombreDeInsignia>> = {

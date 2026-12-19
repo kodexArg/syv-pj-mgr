@@ -69,8 +69,9 @@
   }
 
   .candado--puesto {
-    border-color: color-mix(in srgb, var(--color-celeste-500) 45%, transparent);
-    color: var(--color-celeste-300);
+    border-color: var(--sel-border);
+    background: var(--sel-bg);
+    color: var(--color-accent-soft);
   }
 
 </style>

@@ -250,7 +250,8 @@
         personajes={visibles}
         {seleccionado}
         {asignados}
-        atenuar={(p) => asignados.has(slugDe(p)) || (deEscuadra !== undefined && !cumple(p, deEscuadra))}
+        atenuar={(p) => asignados.has(slugDe(p)) || (deEscuadra !== undefined && escuadra !== undefined && p.filiacion.faccion === FACCION_DE_EJERCITO[escuadra.ejercito] && !cumple(p, deEscuadra))}
+        nota={(faccion) => (escuadra && faccion !== FACCION_DE_EJERCITO[escuadra.ejercito] ? `no entra en ${escuadra.nombre}` : undefined)}
         lote={asistente ? undefined : LOTE}
         ongenerar={asistente ? undefined : generar}
         onelegir={(p, e) => {
@@ -293,7 +294,7 @@
           <ToolButton variant="ghost" size="sm" alinear="fin" class="ml-auto" onclick={cerrarFicha}>cerrar</ToolButton>
         {/snippet}
       </PersonSheet>
-    {:else if asistente && escuadra}
+    {:else if escuadra && !canonizada(escuadra)}
       <section class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4" aria-label="Puestos libres">
         <div class="flex items-baseline justify-between gap-3">
           <h2 class="text-[0.9375rem] font-extrabold text-ink lowercase">puestos libres</h2>
@@ -303,7 +304,7 @@
           <button type="button" class="libre grid w-full cursor-pointer grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-xs px-1.5 py-1.5 text-left text-sm" class:libre--activo={puestoActivo === p.orden} onclick={() => tocarPuesto(p.orden)}>
             <span class="font-mono text-xs text-subtle tabular-nums">{p.orden}</span>
             <span class="truncate font-bold text-ink lowercase">{p.nombre}</span>
-            <span class="font-mono text-xs tabular-nums" class:text-warning={cumplen === 0} class:text-subtle={cumplen > 0}>{cumplen} {cumplen === 1 ? 'cumple' : 'cumplen'}</span>
+            <span class="text-xs" class:text-warning={cumplen === 0} class:text-subtle={cumplen > 0}><b class="font-mono font-normal tabular-nums">{cumplen}</b> {cumplen === 1 ? 'cumple' : 'cumplen'}</span>
           </button>
         {:else}
           <p class="text-sm text-muted">Todos los puestos están ocupados. Seguí al paso 4 para canonizar.</p>
