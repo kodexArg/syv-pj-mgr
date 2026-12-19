@@ -6,7 +6,7 @@ interface Props {
   description?: string;
   href?: string;
   headingLevel?: 2 | 3 | 4;
-  tone?: 'surface' | 'canvas';
+  tone?: 'surface' | 'canvas' | 'destacada';
   padding?: 'sm' | 'md' | 'lg';
   as?: 'div' | 'article' | 'section' | 'li';
   class?: string;
@@ -27,7 +27,8 @@ const Root = href ? 'a' : as;
 const Heading = `h${headingLevel}`;
 
 const tones = {
-  surface: 'bg-canvas luz',
+  surface: 'bg-surface',
+    destacada: 'bg-canvas luz',
   canvas: 'bg-canvas',
 };
 
@@ -48,7 +49,7 @@ const hasBody = Astro.slots.has('default');
     'group/card relative flex flex-col gap-4 rounded-lg border border-line',
     tones[tone],
     paddings[padding],
-    href && 'transition-colors duration-150 ease-settle hover:border-accent/70',
+    href && 'transition-colors duration-150 ease-settle hover:border-accent/70 hover:bg-raised',
     className,
   ]}
 >
@@ -57,7 +58,7 @@ const hasBody = Astro.slots.has('default');
     (title || description) && (
       <div class="flex flex-col gap-1.5">
         {title && (
-          <Heading class="flex items-baseline justify-between gap-3 text-lg font-extrabold tracking-[-0.01em] text-ink lowercase">
+          <Heading class="flex items-baseline justify-between gap-3 text-[0.9375rem] font-extrabold tracking-[-0.01em] text-ink lowercase">
             {title}
             {href && (
               <Icon name="arrow-right" size={18} class="shrink-0 self-center text-accent transition-transform duration-150 ease-settle group-hover/card:translate-x-1" />

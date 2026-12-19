@@ -45,6 +45,8 @@
   const puesto = $derived(escuadra?.puestos.find((p) => p.orden === puestoActivo));
   const fijo = $derived<Filtro>(escuadra && puesto ? filtroDePuesto(escuadra, puesto) : {});
   const deEscuadra = $derived<Filtro | undefined>(escuadra ? combinar(escuadra.restricciones, { faccion: FACCION_DE_EJERCITO[escuadra.ejercito] }) : undefined);
+  const fijoVista = $derived<Filtro>(asistente && escuadra ? combinar({ faccion: FACCION_DE_EJERCITO[escuadra.ejercito] }, fijo) : fijo);
+  const libres = $derived(escuadra ? escuadra.puestos.filter((p) => !p.personaje).map((p) => ({ puesto: p, cumplen: personajes.filter((q) => !asignados.has(slugDe(q)) && !motivoParaPuesto(escuadra, p, q)).length })) : []);
   const efectivo = $derived(asistente && deEscuadra ? combinar(combinar(filtro, fijo), deEscuadra) : combinar(filtro, fijo));
   const delAlcance = $derived(asistente && deEscuadra ? personajes.filter((p) => cumple(p, deEscuadra)) : personajes);
   const visibles = $derived(personajes.filter((p) => cumple(p, efectivo) && (!soloLibres || !asignados.has(slugDe(p)))));
@@ -182,7 +184,7 @@
 
 <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_27rem]">
   <section class="flex min-w-0 flex-col gap-5" aria-label="Personas disponibles" inert={esMovil && Boolean(elegido)}>
-    <FilterBar personajes={delAlcance} {filtro} {fijo} onfiltro={(nuevo) => (filtro = nuevo)}>
+    <FilterBar personajes={delAlcance} {filtro} fijo={fijoVista} onfiltro={(nuevo) => (filtro = nuevo)}>
       <button type="button" class="libres" class:libres--activo={soloLibres} aria-pressed={soloLibres} onclick={() => (soloLibres = !soloLibres)}>solo sin escuadra</button>
       <span class="ml-auto font-mono text-xs text-subtle tabular-nums" aria-live="polite">
         {leyendo ? 'leyendo…' : `${visibles.length} de ${delAlcance.length}`}{puesto ? ` · cumplen el puesto ${puesto.orden}` : ''}
@@ -291,6 +293,22 @@
           <ToolButton variant="ghost" size="sm" alinear="fin" class="ml-auto" onclick={cerrarFicha}>cerrar</ToolButton>
         {/snippet}
       </PersonSheet>
+    {:else if asistente && escuadra}
+      <section class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4" aria-label="Puestos libres">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 class="text-[0.9375rem] font-extrabold text-ink lowercase">puestos libres</h2>
+          <span class="font-mono text-xs text-subtle tabular-nums">{libres.length}</span>
+        </div>
+        {#each libres as { puesto: p, cumplen } (p.orden)}
+          <button type="button" class="libre grid w-full cursor-pointer grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-xs px-1.5 py-1.5 text-left text-sm" class:libre--activo={puestoActivo === p.orden} onclick={() => tocarPuesto(p.orden)}>
+            <span class="font-mono text-xs text-subtle tabular-nums">{p.orden}</span>
+            <span class="truncate font-bold text-ink lowercase">{p.nombre}</span>
+            <span class="font-mono text-xs tabular-nums" class:text-warning={cumplen === 0} class:text-subtle={cumplen > 0}>{cumplen} {cumplen === 1 ? 'cumple' : 'cumplen'}</span>
+          </button>
+        {:else}
+          <p class="text-sm text-muted">Todos los puestos están ocupados. Seguí al paso 4 para canonizar.</p>
+        {/each}
+      </section>
     {:else}
       <div class="flex flex-col items-center gap-3 rounded-lg border border-dashed border-line-strong px-6 py-12 text-center">
         <p class="text-sm text-muted">Elegí a alguien de la formación para ver su ficha completa.</p>
@@ -301,6 +319,11 @@
 </div>
 
 <style>
+  .libre:hover,
+  .libre--activo {
+    background: var(--sel-bg);
+  }
+
   .libres {
     display: inline-flex;
     align-items: center;

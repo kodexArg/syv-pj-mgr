@@ -10,6 +10,8 @@ export default defineConfig({
   session: false,
   adapter: cloudflare(),
   redirects: {
+    '/': '/cadena-de-mando/personas',
+    '/cadena-de-mando': '/cadena-de-mando/personas',
     '/cadena-de-mando/ejercito': '/cadena-de-mando/personas',
     '/cadena-de-mando/plantel': '/cadena-de-mando/ejercitos',
     '/cadena-de-mando/ficha': '/cadena-de-mando/personas',
