@@ -25,6 +25,8 @@ export type Paso =
   | 'cabeza_variante'
   | 'cabeza_reves'
   | 'peinado'
+  | 'barba'
+  | 'bigote'
   | 'calzado'
   | 'tela'
   | 'pantalon'
@@ -115,6 +117,8 @@ export function tagDeZona(apariencia: Apariencia, zona: Zona): string | undefine
 export const OPCIONES_DE_PASO: Partial<Record<Paso, string[]>> = {
   cabeza: ['Nada', 'Casco', 'Gorra', 'Gorra blanca', 'Boina', 'Cofia', 'Casco médico frontal', 'Casco médico lateral'],
   peinado: ['Pelado', 'Muy corto', 'Muy corto 2', 'Muy corto 3', 'Princesa', 'Rodete', 'Coleta', 'Afro'],
+  barba: ['Ninguna', 'Suave', 'Completa', 'Candado suave'],
+  bigote: ['No', 'Sí'],
   torso: ['Camisa', 'Remera'],
   mangas: ['Larga', 'Arremangada', 'Corta'],
   chaleco: ['Ninguno', 'Táctico', 'Ligero'],
@@ -123,13 +127,23 @@ export const OPCIONES_DE_PASO: Partial<Record<Paso, string[]>> = {
 };
 
 export const PASOS_DE_ZONA: Partial<Record<Zona, { paso: Paso; color?: Paso }[]>> = {
-  pelo: [{ paso: 'peinado' }],
+  pelo: [{ paso: 'peinado' }, { paso: 'barba' }, { paso: 'bigote' }],
   cabeza: [{ paso: 'cabeza' }],
   torso: [{ paso: 'torso', color: 'color_torso' }, { paso: 'mangas' }],
   chaleco: [{ paso: 'chaleco', color: 'color_chaleco' }],
   pantalon: [{ paso: 'pantalon', color: 'tela' }],
   calzado: [{ paso: 'calzado' }],
 };
+
+const PASOS_SOLO_CHICO: Paso[] = ['barba', 'bigote'];
+
+export function esChico(genero: string): boolean {
+  return genero.toLowerCase() !== 'femenino';
+}
+
+export function pasoDisponible(paso: Paso | string, genero: string): boolean {
+  return esChico(genero) || !PASOS_SOLO_CHICO.includes(paso as Paso);
+}
 
 export function slugDeValor(valor: string): string {
   return valor

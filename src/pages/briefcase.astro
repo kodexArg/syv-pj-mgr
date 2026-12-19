@@ -93,7 +93,7 @@ import { INSIGNIAS, type Insignia as NombreDeInsignia } from '../lib/insignias';
 import ConfirmButton from '../components/ConfirmButton.svelte';
 import PatentBadge from '../components/PatentBadge.svelte';
 import Workspace from '../components/Workspace.astro';
-import { escuadraDeMuestra, mapaDeMuestra, personajeDeMuestra, personajeMedicoDeMuestra, personajesDeMuestra } from '../lib/fixtures/personaje';
+import { escuadraDeMuestra, mapaDeMuestra, personajeChicaConVelloDeMuestra, personajeDeMuestra, personajeMedicoDeMuestra, personajesConVelloDeMuestra, personajesDeMuestra } from '../lib/fixtures/personaje';
 
 export const prerender = false;
 
@@ -186,6 +186,7 @@ const specimens: SpecimenMeta[] = [
   { id: 'segmentado', section: 'cadena-de-mando', title: 'Control segmentado', file: 'Segmented.svelte', description: 'Una sola elección entre pocas opciones (7, 11 o 16 puestos); flechas para moverse, foco visible.', layout: 'stack' },
   { id: 'splash', section: 'cadena-de-mando', title: 'Splash de la tropa', file: 'Splash.svelte', description: 'Lo primero que se ve sin copia local: la tropa se forma mientras llega /api/arranque, y se va sola cuando hay datos.', layout: 'stack' },
   { id: 'aviso-api', section: 'cadena-de-mando', title: 'Aviso de la API', file: 'ApiAlert.svelte', description: 'Lo que ve el usuario si la API no entrega paletas o nombres; no hay tabla de reserva.', layout: 'stack' },
+  { id: 'muneco-vello', section: 'cadena-de-mando', title: 'Muñeco con barba y bigote', file: 'Soldier.svelte', description: 'Las cuatro barbas por los dos bigotes, con el color del pelo; una Chica nunca los muestra.' },
   { id: 'soldado-formacion', section: 'cadena-de-mando', title: 'Soldado en formación', file: 'SoldierTile.svelte' },
   { id: 'formacion', section: 'cadena-de-mando', title: 'Formación', file: 'Formation.svelte', layout: 'stack' },
   { id: 'barra-filtros', section: 'cadena-de-mando', title: 'Barra de filtros', file: 'FilterBar.svelte', description: 'Cada opción cuenta cuántos quedan; lo fijo por la escuadra va punteado.', layout: 'stack' },
@@ -873,6 +874,9 @@ const features = [
       </Specimen>
       <Specimen {...specimen('muneco')}>
         {personajesDeMuestra.map((p) => <Soldier apariencia={aparienciaDe(p)} size={100} label={p.identidad.nombre} />)}
+      </Specimen>
+      <Specimen {...specimen('muneco-vello')}>
+        {[...personajesConVelloDeMuestra, personajeChicaConVelloDeMuestra].map((p) => <span class="flex flex-col items-center gap-1.5 text-ink"><Soldier apariencia={aparienciaDe(p)} size={100} label={p.identidad.nombre} /><span class="max-w-28 text-center font-mono text-[0.625rem] text-subtle">{p.identidad.nombre.toLowerCase()} · {p.identidad.sobrenombre}</span></span>)}
       </Specimen>
       <Specimen {...specimen('insignias')}>
         {nombresDeInsignia.map((nombre) => <span class="flex w-20 flex-col items-center gap-1.5 text-ink"><Insignia nombre={nombre} size={24} /><span class="font-mono text-[0.625rem] text-subtle">{nombre}</span></span>)}

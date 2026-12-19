@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { OPCIONES_DE_PASO, PASOS_DE_ZONA, slugDeValor, legible, type Uniforme, type Zona } from '../lib/apariencia';
+  import { OPCIONES_DE_PASO, PASOS_DE_ZONA, pasoDisponible, slugDeValor, legible, type Uniforme, type Zona } from '../lib/apariencia';
   import { telas } from '../lib/paletas.svelte';
   import ToneSwatch from './ToneSwatch.svelte';
 
@@ -7,15 +7,16 @@
     zona: Zona;
     uniforme: Uniforme;
     fijos: Map<string, string>;
+    genero?: string;
     ocupado?: boolean;
     error?: string;
     onelegir: (paso: string, valor: string) => void;
     onsoltar: (paso: string) => void;
   }
 
-  let { zona, uniforme, fijos, ocupado = false, error, onelegir, onsoltar }: Props = $props();
+  let { zona, uniforme, fijos, genero = 'masculino', ocupado = false, error, onelegir, onsoltar }: Props = $props();
 
-  const pasos = $derived(PASOS_DE_ZONA[zona] ?? []);
+  const pasos = $derived((PASOS_DE_ZONA[zona] ?? []).filter(({ paso }) => pasoDisponible(paso, genero)));
 </script>
 
 <div class="flex flex-col gap-3 rounded-md border border-line bg-surface p-3" aria-busy={ocupado}>

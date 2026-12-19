@@ -51,6 +51,28 @@ export const personajeCapellanDeMuestra = muestra('Q03ETXO9', 'Sor Inés Barrion
   ...uniforme({ cabeza: 'cofia', peinado: 'rodete', calzado: 'borcegui_negro', tela: 'negro', pantalon: 'largo', torso: 'camisa', color_torso: 'negro', mangas: 'larga', poncho: 'ninguno', chaleco: 'ninguno', hombros: 'ninguna' }),
 ]);
 
+const BARBAS = ['ninguna', 'suave', 'completa', 'candado_suave'];
+const BIGOTES = ['no', 'si'];
+const PELOS = ['negro', 'castano_oscuro', 'castano', 'rubio', 'canoso', 'pelirrojo', 'castano_claro', 'negro'];
+const PIELES = ['clara', 'triguena', 'morena', 'muy_clara', 'oliva', 'clara', 'triguena', 'oscura'];
+
+export const personajesConVelloDeMuestra: Personaje[] = BARBAS.flatMap((barba, b) =>
+  BIGOTES.map((bigote, g) =>
+    muestra(`BARBA-${barba}-${bigote}`, `Barba ${barba.replaceAll('_', ' ')}`, bigote === 'si' ? 'con bigote' : 'sin bigote', 'fuerzas_armadas', 'soldado_linea', [
+      `piel/${PIELES[b * 2 + g]}`,
+      `pelo/${PELOS[b * 2 + g]}`,
+      ...uniforme({ cabeza: 'nada', peinado: 'muy_corto', barba, bigote, calzado: 'borcegui', tela: 'verde_oliva', pantalon: 'largo', torso: 'camisa', color_torso: 'verde_oliva', mangas: 'larga', poncho: 'ninguno', chaleco: 'ninguno', hombros: 'ninguna' }),
+    ]),
+  ),
+);
+
+export const personajeChicaConVelloDeMuestra: Personaje = muestra('BARBA-CHICA', 'Chica con barba fijada', 'nunca se ve', 'fuerzas_armadas', 'soldado_linea', [
+  'genero/femenino',
+  'piel/clara',
+  'pelo/castano_oscuro',
+  ...uniforme({ cabeza: 'nada', peinado: 'coleta', barba: 'completa', bigote: 'si', calzado: 'borcegui', tela: 'verde_oliva', pantalon: 'largo', torso: 'remera', color_torso: 'verde_oliva', mangas: 'corta', poncho: 'ninguno', chaleco: 'ninguno', hombros: 'ninguna' }),
+]);
+
 export const personajesDeMuestra = [personajeDeMuestra, personajeCriptografoDeMuestra, personajeCapellanDeMuestra, personajeRojoDeMuestra, personajeMedicoDeMuestra];
 
 export const mapaDeMuestra = new Map(personajesDeMuestra.map((p) => [p.identidad.slug ?? '', p]));
