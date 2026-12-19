@@ -58,6 +58,13 @@
   const delEjercito = $derived(personajes.filter((p) => !faccion || p.tags.includes(`faccion/${faccion}`)));
   const cumplenEscuadra = $derived(delEjercito.filter((p) => cumple(p, borrador?.restricciones ?? {})).length);
   const rangosDelEjercito = $derived(rangos.filter((r) => r.faccion === faccion));
+  const vacantes = $derived.by(() => {
+    if (!escuadra) return '';
+    const cuenta = new Map<string, number>();
+    for (const p of escuadra.puestos) if (!p.personaje) cuenta.set(p.nombre.toLowerCase(), (cuenta.get(p.nombre.toLowerCase()) ?? 0) + 1);
+    return [...cuenta].map(([n, c]) => (c > 1 ? `${n} ×${c}` : n)).join(', ');
+  });
+
   const PASOS = $derived([
     { titulo: 'nombre y requisitos', listo: Boolean(escuadra?.nombre) },
     { titulo: 'puestos', listo: Boolean(escuadra?.puestos.length) },
@@ -188,7 +195,7 @@
   <div class="flex flex-col gap-8">
     <section class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5" aria-label="Nueva escuadra">
       <h2 class="text-[0.9375rem] font-extrabold lowercase">nueva escuadra</h2>
-      <div class="flex flex-wrap items-end gap-4">
+      <div class="flex flex-wrap items-end gap-4 max-sm:flex-col max-sm:items-stretch">
         <label class="flex w-full max-w-sm min-w-60 flex-col gap-2">
           <span class="rotulo">nombre</span>
           <input class="h-11 rounded-md border-[1.5px] border-transparent border-b-line bg-canvas px-3 text-[0.9375rem] font-bold text-ink placeholder:font-normal placeholder:text-subtle focus:border-b-accent focus:outline-none" placeholder="p. ej. Sección Norte" bind:value={nuevoNombre} bind:this={campoNombre} />
@@ -203,7 +210,7 @@
           <span class="rotulo">puestos</span>
           <Segmented opciones={TAMANOS_DE_ESCUADRA} valor={nuevoTamano} etiqueta="Cantidad de puestos" onelegir={(n) => (nuevoTamano = n)} />
         </div>
-        <ToolButton class="h-11!" disabled={leyendo} onclick={crear}>crear y seguir</ToolButton>
+        <ToolButton class="h-11! max-sm:w-full" disabled={leyendo} onclick={crear}>crear y seguir</ToolButton>
       </div>
     </section>
 
@@ -234,11 +241,14 @@
   </div>
 {:else if borrador}
   <div class="flex flex-col gap-6">
-    <nav class="flex min-w-0 items-baseline gap-2 text-2xl font-extrabold tracking-[-0.02em]" aria-label="Ruta">
-      <button type="button" class="cursor-pointer text-muted lowercase transition-colors hover:text-accent-soft" onclick={async () => { if (await guardar()) navegar(null); }}>todas</button>
-      <span class="text-line-strong" aria-hidden="true">/</span>
-      <h2 class="truncate text-ink normal-case">{borrador.nombre}</h2>
-    </nav>
+    <div class="flex min-w-0 flex-col gap-1">
+      <nav class="flex items-center gap-1.5 text-sm font-bold text-muted lowercase" aria-label="Ruta">
+        <button type="button" class="cursor-pointer transition-colors hover:text-accent-soft" onclick={async () => { if (await guardar()) navegar(null); }}>escuadras</button>
+        <span class="text-line-strong" aria-hidden="true">/</span>
+        <span class="text-subtle">{cerrada ? 'canonizada' : 'borrador'}</span>
+      </nav>
+      <h2 class="truncate text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] text-ink normal-case">{borrador.nombre}</h2>
+    </div>
 
     <div class="flex flex-col gap-2">
       <StepNav pasos={PASOS} actual={paso} onpaso={irA} />
@@ -299,32 +309,32 @@
     {:else if paso === 2}
       <SquadBench escuadraInicial={escuadra.slug} escuadrasHref={href} asistente />
     {:else}
-      <section class="flex flex-col gap-5" aria-label="Canonizar">
-        <SquadDock {escuadra} personajes={porSlug} />
+      <section class="flex max-w-[52rem] flex-col gap-4" aria-label="Canonizar">
+        <SquadDock {escuadra} personajes={porSlug} conteo={false} />
         <p class="text-sm text-muted">
-          {ocupados(escuadra)} de {escuadra.puestos.length} puestos ocupados.{ocupados(escuadra) < escuadra.puestos.length ? ' Las vacantes se pueden canonizar así, vacías.' : ''}
+          <b class="font-mono font-bold text-ink tabular-nums">{ocupados(escuadra)} de {escuadra.puestos.length}</b> puestos ocupados{vacantes ? ` · vacantes: ${vacantes}` : '.'}
+          {#if !cerrada && vacantes}<span class="block text-xs text-subtle">Las vacantes se pueden canonizar así, vacías.</span>{/if}
         </p>
-        <div class="flex flex-wrap gap-2">
-          {#if cerrada}
-            <ToolButton href={ejercitosHref}>ver en ejércitos</ToolButton>
-          {:else}
-            <ConfirmButton label="canonizar escuadra" variant="primary" title={`¿Canonizar ${escuadra.nombre}?`} confirmLabel="Canonizar" onconfirm={canonizar}>
-              <p>La escuadra queda congelada con sus {ocupados(escuadra)} personas, y Cadena de Mando la toma como la escuadra vigente de su ejército. Es persistente.</p>
-            </ConfirmButton>
-            <ConfirmButton label="borrar" variant="danger" title={`¿Borrar ${escuadra.nombre}?`} confirmLabel="Borrar" onconfirm={borrar}>
-              <p>Se borra el borrador. Las personas quedan libres para otra escuadra.</p>
-            </ConfirmButton>
-          {/if}
-        </div>
       </section>
     {/if}
 
-    {#if paso < 3}
-      <div class="flex justify-between gap-2 border-t border-line pt-4">
-        <ToolButton variant="ghost" alinear="inicio" disabled={paso === 0} onclick={() => irA(paso - 1)}>anterior</ToolButton>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+      <ToolButton variant="ghost" alinear="inicio" disabled={paso === 0} onclick={() => irA(paso - 1)}>anterior</ToolButton>
+      {#if paso < 3}
         <ToolButton busy={guardando} onclick={() => irA(paso + 1)}>{sucio ? 'guardar y seguir' : 'seguir'}</ToolButton>
-      </div>
-    {/if}
+      {:else if cerrada}
+        <ToolButton href={ejercitosHref}>ver en ejércitos</ToolButton>
+      {:else}
+        <div class="flex items-center gap-2">
+          <ConfirmButton label="borrar" variant="ghost" class="text-danger! hover:text-danger!" title={`¿Borrar ${escuadra.nombre}?`} confirmLabel="borrar" onconfirm={borrar}>
+            <p>Se borra el borrador. Las personas quedan libres para otra escuadra.</p>
+          </ConfirmButton>
+          <ConfirmButton label="canonizar escuadra" variant="primary" title={`¿Canonizar ${escuadra.nombre}?`} confirmLabel="canonizar" onconfirm={canonizar}>
+            <p>La escuadra queda congelada con sus {ocupados(escuadra)} personas, y Cadena de Mando la toma como la escuadra vigente de su ejército. Es persistente.</p>
+          </ConfirmButton>
+        </div>
+      {/if}
+    </div>
   </div>
 {/if}
 

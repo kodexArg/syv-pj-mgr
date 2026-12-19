@@ -21,7 +21,7 @@ const links = [
 ---
 
 <BaseLayout title={`${title} · SyV`} description={description} noindex>
-  <SiteHeader slot="header" brand="SyV · Personajes" sub="personajes" links={links} />
+  <SiteHeader slot="header" brand="SyV · Personajes" sub="personajes" href="/cadena-de-mando/personas" links={links} />
   <Splash client:only="svelte" transition:persist="splash" />
   <slot />
   <SiteFooter

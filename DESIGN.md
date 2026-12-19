@@ -228,7 +228,7 @@ Piel, pelo y telas llegan de la API (`GET /meta/uniforme/paletas`, en `src/lib/p
 
 ## Layout
 
-Contenedor centrado de 72rem (`max-w-6xl`) con 24px de margen lateral; el área de trabajo lleva 32-40px de aire vertical. En Personas, desde `xl` la grilla es formación fluida a la izquierda y ficha fija de 27rem (432px) a la derecha; por debajo, la ficha cae debajo. Ejércitos usa dos columnas desde `lg`. La escuadra en armado reparte sus puestos en una grilla de columnas iguales calculadas por cantidad de puestos; el asistente de escuadras pone sus pasos en una grilla de columnas iguales.
+Contenedor centrado de 72rem (`max-w-6xl`) con 24px de margen lateral; el área de trabajo lleva 32-40px de aire vertical. Cada página abre con un encabezado compacto (`PageIntro compacto`: título de 28px y una línea de contexto). En Personas, desde `xl` la grilla es formación fluida a la izquierda y ficha fija de 27rem (432px) a la derecha; por debajo, la ficha es una hoja inferior modal (70dvh, fondo oscuro detrás, agarradera) que entra deslizándose. Ejércitos usa dos columnas desde `lg`. La escuadra en borrador reparte sus puestos en una grilla de columnas iguales calculadas por cantidad de puestos; el asistente de escuadras pone sus pasos en una grilla de columnas iguales.
 
 Ritmo de espacio en base 4px: 6-8px dentro de piezas chicas (chips, muñecos), 12-16px entre filas y dentro de tarjetas, 20-24px de padding de panel y entre bloques mayores. La densidad es alta a propósito: el muñeco de la formación mide 44px de ancho por 88px de alto en una baldosa de 88px.
 
@@ -265,11 +265,11 @@ Una fila por ejército con encabezado (punto de bando, nombre, contador mono) y 
 ### Ficha (`PersonSheet`)
 Ficha técnica, no tabla. Encabezado separado por hairline: insignia de grado, puesto, ejército y patente; nombre en headline. Lámina de 272px con una regla de marcas a la izquierda y el muñeco a 96px; a su lado, la especificación de fenotipo. Debajo, el uniforme. Cada fila de especificación es rótulo, guía punteada, valor en negrita alineado a la derecha y muestra o ícono al final; las filas con zona filtran la formación por esa prenda. Luego atributos (medidores y la fila de fatiga, moral y fuerza en mono) y el oficio con los nombres de catálogo que da la API. Los valores concuerdan con el sustantivo del rótulo: «ascendencia caucásica», «piel trigueña», «pelo castaño».
 
-### Escuadra en armado (`SquadDock`)
-Puestos de 128px de alto, con el muñeco a 30px, con insignia del puesto y orden en mono. Vacío: borde punteado musgo. Lleno: sólido hairline sobre lienzo. Apto: borde olivo y fondo al 12%. No cumple: borde ámbar al 60% con el motivo en texto ámbar. Activo: borde olivo suave.
+### Escuadra en borrador (`SquadDock`)
+Puestos de 128px de alto, con el muñeco a 30px, con insignia del puesto y orden en mono. Vacío: borde punteado musgo. Lleno: sólido hairline sobre lienzo. Apto: borde olivo y fondo al 12%. No cumple: borde ámbar al 60% con el motivo en texto ámbar. Activo: `--sel-border` y `--sel-bg`. Quitar es un botón de 24px con área ampliada, Delete o Backspace sobre el puesto, y siempre se puede deshacer.
 
 ### Chips de filtro (`FilterBar`)
-32px de alto, radio 4px, hairline, label en minúscula con contador en mono. Activo: borde olivo y fondo al 14%. Fijo (impuesto por el puesto): borde punteado y cursor bloqueado. Los grupos se separan con hairline vertical y llevan rótulo.
+Un grupo por fila: rótulo en mono a la izquierda (5.5rem) y chips de 32px a la derecha. Chip: radio 4px, hairline, ícono o texto en minúscula y contador en mono; el activo suma su nombre al ícono. Activo: `--sel-border` y `--sel-bg`. Fijo (impuesto por el puesto): borde punteado y cursor bloqueado. Lo fijo por la escuadra no se repite como grupo. La última fila junta «más filtros», «limpiar · N», los conmutadores extra y el conteo «N de M».
 
 ### Muestra de tono (`ToneSwatch`)
 Círculo (piel, pelo) o cuadrado (tela) en 14, 20 o 24px con inset crema al 32%. Sin personas: opacidad 25% y deshabilitada. Fuera del juego: contorno ámbar punteado.
@@ -278,10 +278,13 @@ Círculo (piel, pelo) o cuadrado (tela) en 14, 20 o 24px con inset crema al 32%.
 Radio 4px, peso 800, minúscula, alturas 32, 40 y 48px. Primario: olivo con texto tinta; hover olivo claro; presionado olivo prensado y baja 1px. Secundario: hairline con texto olivo suave, hover borde olivo. Fantasma: sin borde, arena. Peligro: rojo tierra al 60%. Deshabilitado: opacidad 40%. Ocupado: spinner de 14px.
 
 ### Pasos (`StepNav`)
-48px de alto, radio 4px, número en círculo de 28px que pasa a tilde al completarse. Actual: borde olivo y fondo al 14%. Listo: texto olivo suave.
+48px de alto, radio 4px, número en mono dentro de un círculo de 28px que pasa a tilde al completarse; un conector de 24px entre pasos, olivo hasta el actual. Actual: `--sel-border` y `--sel-bg`. Listo: texto olivo suave. Arriba, la ruta «todas / nombre»; abajo a la derecha, el estado de guardado.
+
+### Control segmentado (`Segmented`)
+Una elección entre pocas opciones (7, 11 o 16 puestos). Grupo con hairline de 36 o 44px, opciones en mono separadas por hairline; la activa con `--sel-bg` y un inset de `--sel-border`. Flechas para moverse (roving tabindex); deshabilitado al 40%.
 
 ### Tarjeta de escuadra y tablero de ejércitos (`SquadCard`, `ArmyBoard`)
-Tarjeta de radio 12px con nombre, contador mono y estado (borrador en hairline, canonizada en olivo al 50%), y los puestos en miniatura: muñecos de 18px o silueta punteada con insignia. El tablero es un panel de superficie con halo de bando que separa lo vigente de lo que está en armado.
+Tarjeta de radio 12px con nombre, contador mono y estado (borrador en hairline, canonizada en olivo al 50%), y los puestos en miniatura: muñecos de 18px o silueta punteada con insignia. El tablero es un panel de superficie con halo de bando que separa lo vigente de los borradores; sin vigente, el estado vacío llena la tarjeta y ofrece la escuadra nueva de ese ejército.
 
 ### Patente (`PatentBadge`)
 24px de alto, radio 2px, mono con tracking 0.08em, borde olivo al 50% y fondo al 10%, punto olivo delante.
@@ -290,12 +293,15 @@ Tarjeta de radio 12px con nombre, contador mono y estado (borrador en hairline, 
 
 ### Do:
 - **Do** mostrar a cada persona como muñeco de pie sobre la línea de suelo (`inset 0 -1.5px 0` musgo), nunca como fila de tabla.
-- **Do** vestir al muñeco y a las muestras solo con `PIELES`, `PELOS`, `TELAS` y `COLORES_DE_PIEZA`.
+- **Do** vestir al muñeco y a las muestras solo con las paletas de la API y `COLORES_DE_PIEZA`.
 - **Do** usar una insignia de `src/lib/insignias.ts` (grilla 24, trazo 1.7) antes que una palabra para puestos, grados y prendas.
 - **Do** marcar el bando con celeste (#8fb8d6) o rojo tierra (#d9694e) en punto de 8px y halo `luz-celeste` / `luz-rojo`.
 - **Do** señalar lo que no cumple con ámbar (#e0a23c) y decir el motivo.
 - **Do** dibujar lo vacío con borde punteado musgo (#4e564a) y lo lleno con borde sólido.
-- **Do** usar el anillo de foco de 2px olivo suave con 2px de separación en todo control propio.
+- **Do** dejar el foco al anillo global (2px olivo, 2px de separación); ningún componente define el suyo salvo para meterlo adentro cuando el borde lo recortaría.
+- **Do** usar `--sel-border` y `--sel-bg` para todo lo seleccionado (chips, segmentos, pasos, puesto activo); solo la elección de ejército usa el tono del bando.
+- **Do** hablar con un solo vocabulario: «borrador» o «canonizada», «sortear», «personas»; rótulos en minúscula también en el código.
+- **Do** reservar el movimiento para dos momentos: el splash que forma la tropa (la formación entra de a uno una vez por sesión) y la hoja móvil.
 
 ### Don't:
 - **Don't** usar el verde neón (#34e867) como relleno, texto o borde.

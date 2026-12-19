@@ -217,7 +217,7 @@
   h2,
   h3 {
     text-transform: lowercase;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     hyphens: auto;
   }
 

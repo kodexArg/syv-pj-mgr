@@ -16,11 +16,11 @@ interface Props {
 const { text, links = [], label = 'Pie de página' } = Astro.props;
 ---
 
-<footer class="border-t border-line bg-band/60 py-8">
-  <Container class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-subtle">
-    <p class="flex items-center gap-3">
+<footer class="border-t border-line bg-band/60 py-4">
+  <Container class="flex flex-nowrap items-center justify-between gap-x-6 text-xs text-subtle">
+    <p class="flex min-w-0 items-center gap-3">
       <Logo size="sm" wordmark={false} variant="clerical" class="opacity-70" />
-      <span class="lowercase">{text}</span>
+      <span class="truncate lowercase">{text}</span>
     </p>
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
       {links.length > 0 && (
@@ -28,7 +28,7 @@ const { text, links = [], label = 'Pie de página' } = Astro.props;
           <ul class="flex flex-wrap items-center gap-x-5 gap-y-2">
             {links.map((link) => (
               <li>
-                <a href={link.href} class="font-bold lowercase text-muted transition-colors duration-150 hover:text-accent-soft">{link.label}</a>
+                <a href={link.href} class="whitespace-nowrap lowercase text-subtle transition-colors duration-150 hover:text-accent-soft">{link.label}</a>
               </li>
             ))}
           </ul>

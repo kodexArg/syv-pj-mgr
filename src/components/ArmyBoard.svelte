@@ -35,7 +35,7 @@
 
 <ApiAlert class="mb-5" />
 
-<div class="grid items-stretch gap-6 lg:grid-cols-2">
+<div class="grid items-start gap-6 lg:grid-cols-2">
   {#each ejercitos as ejercito (ejercito.slug)}
     {@const tono = ejercitoDe(ejercito.faccion)?.tono}
     {@const propias = escuadras.filter((e) => e.ejercito === ejercito.slug)}
@@ -43,7 +43,7 @@
     {@const actual = vigente(canon)}
     {@const borradores = propias.filter((e) => !canonizada(e))}
     <section class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5" class:luz-celeste={tono === 'confederacion'} class:luz-rojo={tono === 'rojo'} aria-label={ejercito.nombre}>
-      <header class="flex items-baseline justify-between gap-3">
+      <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 class="flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.02em] lowercase">
           <span class="size-2.5 rounded-full" class:bg-confederacion={tono === 'confederacion'} class:bg-rojo={tono === 'rojo'}></span>{ejercito.nombre}
         </h2>
@@ -56,9 +56,9 @@
           <SquadCard escuadra={actual} personajes={porSlug} href={`${escuadrasHref}?escuadra=${actual.slug}&paso=4`} />
         </div>
       {:else if !leyendo}
-        <div class="flex flex-1 flex-col items-center justify-center gap-3 rounded-md border border-dashed border-line-strong px-4 py-7 text-center">
+        <div class="flex flex-col items-center gap-3 rounded-md border border-dashed border-line-strong px-4 py-7 text-center">
           <p class="text-sm font-bold text-ink">todavía no hay escuadra vigente</p>
-          <p class="max-w-xs text-xs text-muted">Canonizá una escuadra de {ejercito.nombre.toLowerCase()} para que entre al juego.</p>
+          <p class="mx-auto max-w-[40ch] text-xs text-balance text-muted">Canonizá una escuadra de {ejercito.nombre.toLowerCase()} para que entre al juego.</p>
           <ToolButton variant="secondary" size="sm" href={`${escuadrasHref}?ejercito=${ejercito.faccion}`}>nueva escuadra de {ejercito.nombre.toLowerCase()}</ToolButton>
         </div>
       {/if}
