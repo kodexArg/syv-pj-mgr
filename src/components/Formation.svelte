@@ -15,11 +15,12 @@
     asignados?: Map<string, { escuadra: { nombre: string } }>;
     atenuar?: (personaje: Personaje) => boolean;
     lote?: number;
+    nota?: (faccion: string) => string | undefined;
     ongenerar?: (faccion: string) => void;
     onelegir: (personaje: Personaje, evento?: MouseEvent) => void;
   }
 
-  let { personajes, seleccionado, asignados, atenuar, lote, ongenerar, onelegir }: Props = $props();
+  let { personajes, seleccionado, asignados, atenuar, lote, nota, ongenerar, onelegir }: Props = $props();
 
   const entrar = !yaFormo;
   onMount(() => {
@@ -42,6 +43,7 @@
           <span class="size-2 rounded-full" class:bg-confederacion={ejercito.tono === 'confederacion'} class:bg-rojo={ejercito.tono === 'rojo'}></span>
           {ejercito.nombre}
           <span class="font-mono text-xs font-normal text-subtle tabular-nums">{gente.length}</span>
+          {#if nota?.(ejercito.faccion)}<span class="text-xs font-normal text-subtle normal-case">· {nota(ejercito.faccion)}</span>{/if}
         </h2>
         {#if ongenerar && lote}
             <ConfirmButton label={`generar ${lote}`} title={`¿Generar ${lote} para ${ejercito.nombre}?`} confirmLabel="generar y canonizar" size="sm" variant="secondary" onconfirm={() => ongenerar(ejercito.faccion)}>

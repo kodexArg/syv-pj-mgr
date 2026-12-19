@@ -43,6 +43,7 @@
 
 <style>
   .segmento__opcion {
+    flex: 1 1 0;
     color: var(--color-muted);
     cursor: pointer;
     transition: background-color 150ms, color 150ms;

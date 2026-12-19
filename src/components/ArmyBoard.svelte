@@ -47,7 +47,7 @@
         <h2 class="flex items-center gap-2.5 text-2xl font-extrabold tracking-[-0.02em] lowercase">
           <span class="size-2.5 rounded-full" class:bg-confederacion={tono === 'confederacion'} class:bg-rojo={tono === 'rojo'}></span>{ejercito.nombre}
         </h2>
-        <span class="font-mono text-xs text-subtle tabular-nums">{canon.length} canonizadas · {borradores.length} {borradores.length === 1 ? 'borrador' : 'borradores'}</span>
+        <span class="text-xs text-subtle"><b class="font-mono font-normal tabular-nums">{canon.length}</b> {canon.length === 1 ? 'canonizada' : 'canonizadas'} · <b class="font-mono font-normal tabular-nums">{borradores.length}</b> {borradores.length === 1 ? 'borrador' : 'borradores'}</span>
       </header>
 
       {#if actual}

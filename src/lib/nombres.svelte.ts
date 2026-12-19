@@ -57,3 +57,9 @@ export function nombreDeTag(tag: string): string {
   if (tono) return tono.nombre;
   return estado.nombres?.etiquetas?.[tag] ?? tag.slice(tag.lastIndexOf('/') + 1).replaceAll('_', ' ');
 }
+
+export function ordenDeRango(slug: string): number {
+  const rangos = estado.nombres?.rangos ?? [];
+  const indice = rangos.findIndex((r) => r.slug === slug);
+  return indice === -1 ? Number.MAX_SAFE_INTEGER : indice;
+}

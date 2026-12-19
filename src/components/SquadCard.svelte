@@ -32,7 +32,7 @@
         {ocupados(escuadra)}/{escuadra.puestos.length}
       </p>
     </div>
-    <span class="estado inline-flex h-6 shrink-0 items-center gap-1.5 rounded-xs border px-2 font-mono text-xs font-bold tracking-[0.08em]" class:estado--canon={cerrada}>
+    <span class="estado inline-flex h-6 shrink-0 items-center gap-1.5 rounded-xs border px-2 text-xs font-bold" class:estado--canon={cerrada}>
       <span aria-hidden="true" class="size-1.5 rounded-full bg-current"></span>{cerrada ? 'canonizada' : 'borrador'}
     </span>
   </header>

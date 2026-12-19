@@ -75,8 +75,8 @@
   }
 
   .soldado--atenuado .suelo {
-    opacity: 0.32;
-    filter: saturate(0.5);
+    opacity: 0.55;
+    filter: saturate(0.6);
   }
 
   .soldado--atenuado .text-muted {

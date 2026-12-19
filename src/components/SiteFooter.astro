@@ -20,7 +20,7 @@ const { text, links = [], label = 'Pie de página' } = Astro.props;
   <Container class="flex flex-nowrap items-center justify-between gap-x-6 text-xs text-subtle">
     <p class="flex min-w-0 items-center gap-3">
       <Logo size="sm" wordmark={false} variant="clerical" class="opacity-70" />
-      <span class="truncate lowercase">{text}</span>
+      <span class="truncate lowercase max-sm:hidden">{text}</span>
     </p>
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
       {links.length > 0 && (
