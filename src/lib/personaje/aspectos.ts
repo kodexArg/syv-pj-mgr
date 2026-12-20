@@ -53,7 +53,7 @@ const fenotipo: Fabrica = () => ({
       return tag ? [`${categoria} ${nombreDeTag(tag).toLowerCase()}`] : [];
     });
   },
-  exigir: () => [],
+  exigir: (personaje) => CATEGORIAS_DE_FENOTIPO.flatMap((categoria) => tagsDe(personaje, categoria)),
   conservar: (destino, origen) =>
     CATEGORIAS_DE_FENOTIPO.reduce((personaje, categoria) => reemplazarCategoria(personaje, origen, categoria), destino),
 });
