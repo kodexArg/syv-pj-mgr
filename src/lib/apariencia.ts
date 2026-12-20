@@ -138,7 +138,7 @@ export const PASOS_DE_ZONA: Partial<Record<Zona, { paso: Paso; color?: Paso }[]>
 const PASOS_SOLO_CHICO: Paso[] = ['barba', 'bigote'];
 
 export function esChico(genero: string): boolean {
-  return genero.toLowerCase() !== 'femenino';
+  return genero.toLowerCase() === 'masculino';
 }
 
 export function pasoDisponible(paso: Paso | string, genero: string): boolean {

@@ -3,7 +3,7 @@
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { api, type EscuadraTipo, type Personaje, type Rango } from '../lib/api';
   import { FACCIONES_DE_JUEGO } from '../lib/cadena-de-mando';
-  import { aparienciaDe, conUniforme, esChico, pasoDisponible, puestoDeJuego, type Zona } from '../lib/apariencia';
+  import { aparienciaDe, conUniforme, pasoDisponible, puestoDeJuego, type Zona } from '../lib/apariencia';
   import { EJERCITO_DE_FACCION } from '../lib/escuadras';
   import { rangoDe } from '../lib/insignias';
   import OutfitPicker from './OutfitPicker.svelte';
@@ -59,7 +59,7 @@
     const { tags } = await api.aspecto({
       ejercito,
       puesto: puestoDeJuego(rangoDe(base.tags)),
-      sexo: esChico(base.identidad.genero) ? 'Chico' : 'Chica',
+      sexo: base.identidad.genero.toLowerCase() === 'femenino' ? 'Chica' : 'Chico',
       semilla,
       fijos: [...fijos.entries()].filter(([paso]) => pasoDisponible(paso, base.identidad.genero)),
     });
