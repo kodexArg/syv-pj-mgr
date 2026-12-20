@@ -27,7 +27,7 @@ export const personajeDeMuestra = muestra('K7Q2M9XA', 'Marina Aguirre', 'Ani', '
 
 export const personajeRojoDeMuestra = muestra('XX27FP6X', 'Celina Moyano', 'Flaca', 'ejercito_rojo', 'lider_revolucionario', [
   'genero/femenino',
-  'piel/triguena',
+  'piel/oliva',
   'pelo/castano',
   ...uniforme({ cabeza: 'boina', cabeza_variante: 'boina_roja', peinado: 'coleta', calzado: 'borcegui_negro', tela: 'negro', pantalon: 'largo', torso: 'remera', color_torso: 'verde_oliva', mangas: 'corta', escote: 'cuello_redondo', poncho: 'rojo_bordes_negros', chaleco: 'ninguno', hombros: 'sargento' }),
 ]);
@@ -47,14 +47,14 @@ export const personajeCriptografoDeMuestra = muestra('71PDBZ61', 'Ezequiel Bení
 export const personajeCapellanDeMuestra = muestra('Q03ETXO9', 'Sor Inés Barrionuevo', null, 'fuerzas_armadas', 'capellan', [
   'genero/femenino',
   'piel/oliva',
-  'pelo/canoso',
+  'pelo/castano_oscuro',
   ...uniforme({ cabeza: 'cofia', peinado: 'rodete', calzado: 'borcegui_negro', tela: 'negro', pantalon: 'largo', torso: 'camisa', color_torso: 'negro', mangas: 'larga', poncho: 'ninguno', chaleco: 'ninguno', hombros: 'ninguna' }),
 ]);
 
 const BARBAS = ['ninguna', 'suave', 'completa', 'candado_suave'];
 const BIGOTES = ['no', 'si'];
-const PELOS = ['negro', 'castano_oscuro', 'castano', 'rubio', 'canoso', 'pelirrojo', 'castano_claro', 'negro'];
-const PIELES = ['clara', 'triguena', 'morena', 'muy_clara', 'oliva', 'clara', 'triguena', 'oscura'];
+const PELOS = ['negro', 'castano_oscuro', 'castano', 'rubio', 'castano_claro', 'pelirrojo', 'castano_oscuro', 'negro'];
+const PIELES = ['clara', 'oliva', 'clara', 'muy_clara', 'muy_clara', 'muy_clara', 'morena', 'morena'];
 
 export const personajesConVelloDeMuestra: Personaje[] = BARBAS.flatMap((barba, b) =>
   BIGOTES.map((bigote, g) =>
